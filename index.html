@@ -731,17 +731,18 @@ html.print .grid .tile,html.print .grid .tile .tart,html.print .mfigs,html.print
 </style>
 
 <style id="eb-css">
-/* Exploding Banisa: a single-screen theatre at night; cards are hand-inked paper stickers */
+/* Exploding Banisa 2.0: a theatre at night. Hand fanned at the bottom, table in the middle, players on top.
+   Cards: colour band = what kind of card, big name, 3-word job. Drag up to play. */
 #eb{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;color:#fff;opacity:0;transform:translateY(16px);transition:opacity .25s,transform .25s;
-  background:var(--grain) 0 0/220px 220px,radial-gradient(120% 70% at 50% 0,#3A1F6B 0,transparent 70%),#141225;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);font-family:GolaSans,system-ui,sans-serif}
+  background:var(--grain) 0 0/220px 220px,radial-gradient(120% 70% at 50% 0,#3A1F6B 0,transparent 70%),#141225;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);font-family:GolaSans,system-ui,sans-serif;overflow:hidden}
 #eb.on{opacity:1;transform:none}
 #eb::before{content:"";position:absolute;inset:-20%;background:var(--ink-rays,none) center/cover no-repeat;opacity:.12;pointer-events:none}
 #eb>*{position:relative}
-.eb-top{display:flex;align-items:center;gap:10px;padding:10px 14px}
-.eb-logo{font:400 22px/1 GolaMark,sans-serif;letter-spacing:.01em;rotate:-2deg}.eb-logo span{color:#FFD23F}
+.eb-top{display:flex;align-items:center;gap:8px;padding:8px 12px}
+.eb-logo{font:400 21px/1 GolaMark,sans-serif;letter-spacing:.01em;rotate:-2deg}.eb-logo span{color:#FFD23F}
 .eb-code{margin-left:auto;font-size:13px;opacity:.85}.eb-code b{font:400 18px GolaMark,sans-serif;color:#FFD23F;letter-spacing:.08em}
-.eb-x{margin-left:auto;width:40px;height:40px;border-radius:46% 54% 50% 50%/55% 45% 55% 45%;border:2px solid #fff6;background:#ffffff14;color:#fff;font-size:17px}
-.eb-code+.eb-x{margin-left:6px}
+.eb-q,.eb-x{width:38px;height:38px;border-radius:46% 54% 50% 50%/55% 45% 55% 45%;border:2px solid #fff6;background:#ffffff14;color:#fff;font:400 18px GolaMark,sans-serif;flex:none}
+.eb-q{margin-left:auto}.eb-code+.eb-q{margin-left:6px}
 #eb .btn{font-family:GolaSans,sans-serif;font-weight:700}
 #eb .btn[disabled]{opacity:.45}
 .eb-menu{flex:1;overflow:auto;padding:4px 16px 24px;display:flex;flex-direction:column;gap:12px;max-width:560px;width:100%;margin:0 auto}
@@ -755,71 +756,120 @@ html.print .grid .tile,html.print .grid .tile .tart,html.print .mfigs,html.print
 .eb-step{width:40px;height:40px;border-radius:50%;border:2px solid #fff8;background:none;color:#fff;font-size:20px}
 .eb-n{font:400 20px GolaMark,sans-serif;min-width:70px;text-align:center}
 .eb-wide{width:100%}
-.eb-warn{background:#E0301E33;border:1.5px dashed #ff9b8a;border-radius:6px;padding:8px 10px;font-size:14px;margin:0}
-.dim{opacity:.7}.small{font-size:12px}
+.eb-warn{background:#E0301E33;border:1.5px dashed #ff9b8a;border-radius:6px;padding:8px 10px;font-size:14px;margin:0 12px}
+.eb-box .eb-warn{margin:0}
+.dim{opacity:.75}.small{font-size:12px}
 .eb-bigcode{font:400 64px/1 GolaMark,sans-serif;letter-spacing:.12em;color:#FFD23F;text-align:center;rotate:-2deg}
 .eb-seats{margin:0;padding-left:22px;font-size:17px;line-height:1.6}.eb-seats em{font-size:12px;opacity:.7}
-.eb-rules{background:#ffffff0c;border-radius:6px;padding:10px 12px}.eb-rules summary{font:400 18px GolaMark,sans-serif;cursor:pointer}.eb-rules p{font-size:14px;line-height:1.4}
-.eb-deckview{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-/* game table */
-.eb-game{flex:1;display:flex;flex-direction:column;min-height:0;max-width:560px;width:100%;margin:0 auto}
-.eb-game>.eb-me{margin-top:auto}
-.eb-opps{display:flex;gap:8px;overflow-x:auto;padding:4px 12px 8px;scrollbar-width:none}
-.eb-opp{flex:none;display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:7px;align-items:center;padding:6px 10px 6px 6px;border-radius:8px 14px 6px 16px/14px 6px 16px 8px;border:2px solid #ffffff30;background:#ffffff10;color:#fff;text-align:left;position:relative}
-.eb-opp .av{grid-row:1/3;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#FFD23F;color:#1b1b1b;font:400 17px GolaMark,sans-serif}
-.eb-opp b{font-size:13px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eb-opp small{font-size:11px;opacity:.8}
-.eb-opp em{position:absolute;top:-8px;right:-6px;background:#E0301E;color:#fff;font:400 13px GolaMark;padding:1px 6px;border-radius:9px;font-style:normal}
-.eb-opp.turn{border-color:#FFD23F;box-shadow:0 0 0 3px #FFD23F44}
-.eb-opp.out{opacity:.4;text-decoration:line-through}
-.eb-opp.pick{border-color:#fff;animation:ebpick .7s ease-in-out infinite alternate}
-@keyframes ebpick{to{translate:0 -3px;box-shadow:0 6px 0 #FFD23F}}
-.eb-table{display:flex;justify-content:center;align-items:center;gap:26px;padding:6px 0}
-.eb-deck{border:0;background:none;padding:0;position:relative}.eb-deck .ebk{width:96px;height:134px}
-.eb-deck.live .ebk{box-shadow:0 0 0 3px #FFD23F,6px 8px 0 #0008;animation:ebglow 1.1s ease-in-out infinite alternate}
-@keyframes ebglow{to{rotate:-2deg;translate:0 -3px}}
-.eb-deck.drew .ebk{animation:ebdrew .35s ease-out}@keyframes ebdrew{50%{translate:0 10px;rotate:3deg}}
-.eb-deck.shuf .ebk{animation:ebshuf .5s ease-in-out 2}@keyframes ebshuf{25%{rotate:-8deg}75%{rotate:8deg}}
-.eb-disc .ebc,.eb-disc .ebk{width:96px;height:134px;rotate:4deg}
+/* intro + help */
+.eb-intro{justify-content:center;text-align:center;gap:16px}
+.eb-dots{display:flex;justify-content:center;gap:6px}.eb-dots i{width:8px;height:8px;border-radius:4px;background:#fff4;transition:width .2s}.eb-dots i.on{background:#FFD23F;width:24px}
+.eb-slcards{display:flex;justify-content:center;gap:8px;min-height:160px;align-items:center}
+.eb-slcards{gap:5px}.eb-slcards .ebc{--w:min(92px,20vw);width:var(--w);height:calc(var(--w) * 1.45);animation:ebdeal .55s cubic-bezier(.2,1.6,.4,1) both;animation-delay:var(--d)}
+.eb-slcards .ebc:nth-child(odd){rotate:-4deg}.eb-slcards .ebc:nth-child(even){rotate:4deg}
+@keyframes ebdeal{from{translate:0 50px;rotate:-14deg;opacity:0}}
+.eb-slide h2{font:400 25px/1.1 GolaMark,sans-serif;color:#FFD23F;margin:14px auto 8px;max-width:360px}.eb-slide p{font-size:16px;line-height:1.4;margin:0 auto;max-width:340px}
+.eb-introbtns{justify-content:center}
+.eb-help h2{font:400 26px GolaMark,sans-serif;color:#FFD23F;margin:4px 0 0}
+.eb-steps{margin:0;padding-left:22px;font-size:15px;line-height:1.45}.eb-steps li{margin:4px 0}
+.eb-glossary{display:flex;flex-direction:column;gap:10px}.eb-gl{display:flex;gap:12px;align-items:center}.eb-gl p{margin:0;font-size:14px;line-height:1.35}.eb-gl p b{color:#FFD23F}
+/* cards: colour band = kind, big name, 3-word job */
+.ebc{position:relative;display:flex;flex-direction:column;border-radius:7px 11px 6px 12px/11px 6px 12px 7px;color:#1b1b1b;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  background:var(--ink-chip,none) 0 0/100% 100% no-repeat,var(--grain) 0 0/220px 220px,#fffdf6;box-shadow:3px 5px 0 #0008}
+.ebc>i{flex:0 0 46%;background:var(--c);color:#fff;display:grid;place-items:center;box-shadow:inset 0 -2px 0 #1b1b1b}
+.ebc>i svg{height:76%;width:auto;display:block}.ebi-e{font-size:34px}
+.ebc .cat{position:absolute;top:4px;left:4px;font:800 8px/1 GolaSans,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#0007;padding:2px 5px;border-radius:6px}
+.ebc b{display:block;font:400 13px/1.02 GolaHand,Bangers,sans-serif;text-transform:uppercase;text-align:center;padding:6px 4px 3px}
+.ebc em{display:block;font:800 11px/1.15 GolaSans,sans-serif;font-style:normal;text-align:center;padding:0 5px;color:#333}
+.ebc .cx{display:none}
+.eb-fan .ebc .cx{position:absolute;left:3px;top:3px;bottom:3px;width:23px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:3px 0;background:#fffdf6;color:#1b1b1b;border:1.5px solid #1b1b1b;border-radius:6px;overflow:hidden;z-index:1}
+.eb-fan .ebc .cx i{font-style:normal;font-size:14px;line-height:1}
+.eb-fan .ebc .cx span{writing-mode:vertical-rl;rotate:180deg;font:800 10px/1 GolaSans,sans-serif;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;flex:1;min-height:0}
+.eb-fan .ebc[data-cc=B] .cx{background:#1b1b1b;color:#fff;border-color:#fff}
+.eb-fan .ebc .cat{left:30px}.eb-fan .ebc b{font-size:11.5px;overflow-wrap:anywhere}.eb-fan .ebc b{padding-left:28px;padding-right:3px}.eb-fan .ebc em{padding-left:28px;padding-right:3px;font-size:10px}
+.ebc u{position:absolute;top:4px;right:4px;text-decoration:none;background:#FFD23F;color:#1b1b1b;font:400 13px/1.2 GolaMark,sans-serif;padding:0 5px;border-radius:8px;border:1.5px solid #1b1b1b}
+.ebc[data-cc=B]{background:#1b1b1b;color:#fff}.ebc[data-cc=B] em{color:#ffb3a8}
+.ebc.sm{width:84px;height:120px;flex:none}.ebc.sm b{font-size:12px}.ebc.sm em{font-size:9.5px}
+.ebc.xs{width:44px;height:62px;flex:none}.ebc.xs>i{flex-basis:100%}.ebc.xs b,.ebc.xs em,.ebc.xs .cat{display:none}
+.ebc.big{width:132px;height:192px;flex:none;rotate:-3deg}.ebc.big b{font-size:18px}.ebc.big em{font-size:13px}.ebc.big .cat{font-size:9.5px}
+.ebc.danger{box-shadow:0 0 0 3px #E0301E,3px 5px 0 #0008}
+.ebc i.art{padding:0;overflow:hidden}.ebc i.art img{width:100%;height:100%;object-fit:cover;display:block;mix-blend-mode:multiply}
+.ebc[data-cc=B] i.art img{filter:invert(1);mix-blend-mode:screen}
 .ebk{position:relative;display:grid;place-items:center;align-content:center;gap:2px;border-radius:7px 11px 6px 12px/11px 6px 12px 7px;border:2.5px solid #1b1b1b;color:#FFD23F;
   background:var(--ink-rays,none) center/180% no-repeat,radial-gradient(circle at 50% 40%,#5B2A8C,#1d0f33);box-shadow:5px 7px 0 #0007}
 .ebk i{width:46%}.ebk i svg{width:100%;display:block}.ebk b{font:400 20px GolaMark,sans-serif;color:#fff;letter-spacing:.06em}
 .ebk em{position:absolute;bottom:-10px;right:-10px;min-width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#1b1b1b;font:400 15px GolaMark;font-style:normal;border:2px solid #1b1b1b}
 .ebk.empty{color:#fff6;background:none;border-style:dashed;border-color:#fff4;box-shadow:none;font-size:13px}
-.eb-log{text-align:center;font-size:14px;margin:6px 14px 0;min-height:1.3em;opacity:.95}
+.ebk.art{align-content:start;padding-top:7%}.ebk i.art{width:80%;aspect-ratio:3/4;max-height:60%;overflow:hidden}.ebk i.art img{width:100%;height:100%;object-fit:cover;filter:invert(1);mix-blend-mode:screen;display:block}
+/* game table */
+.eb-game{flex:1;display:flex;flex-direction:column;min-height:0;max-width:560px;width:100%;margin:0 auto;position:relative}
+.eb-opps{display:flex;gap:8px;overflow-x:auto;padding:4px 12px 6px;scrollbar-width:none;flex:none}
+.eb-opp{flex:none;display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:7px;align-items:center;padding:6px 10px 6px 6px;border-radius:8px 14px 6px 16px/14px 6px 16px 8px;border:2px solid #ffffff30;background:#ffffff10;color:#fff;text-align:left;position:relative;overflow:hidden}
+.eb-opp .av{grid-row:1/3;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#FFD23F;color:#1b1b1b;font:400 17px GolaMark,sans-serif}
+.eb-opp b{font-size:13px;max-width:116px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eb-opp small{font-size:11px;opacity:.8}
+.eb-opp em{position:absolute;top:2px;right:2px;background:#E0301E;color:#fff;font:400 13px GolaMark;padding:1px 6px;border-radius:9px;font-style:normal}
+.eb-opp.turn{border-color:#FFD23F;box-shadow:0 0 0 3px #FFD23F44}
+.eb-opp.out{opacity:.45}.eb-opp.out b{text-decoration:line-through}
+.eb-opp.pick,.eb-game.want-target .eb-opp:not(.out){border-color:#fff;animation:ebpick .7s ease-in-out infinite alternate}
+.eb-opp.hot{background:#FFD23F;color:#1b1b1b;scale:1.08}
+@keyframes ebpick{to{box-shadow:0 0 0 4px #FFD23F}}
+.eb-table{flex:1;min-height:150px;display:flex;justify-content:center;align-items:center;gap:30px;margin:2px 12px;border-radius:18px;border:2.5px dashed transparent;transition:background .15s,border-color .15s}
+.eb-game.dragging .eb-table{border-color:#FFD23F99;background:#FFD23F10}
+.eb-table.hot{border-color:#FFD23F!important;background:#FFD23F2e!important}
+.eb-deckwrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+.eb-deck{border:0;background:none;padding:0;position:relative}.eb-deck .ebk{width:98px;height:138px}
+.eb-deck.live .ebk{box-shadow:0 0 0 3px #FFD23F,6px 8px 0 #0008;animation:ebglow 1.1s ease-in-out infinite alternate}
+@keyframes ebglow{to{rotate:-2deg;translate:0 -4px}}
+.eb-deck.shuf .ebk{animation:ebshuf .5s ease-in-out 2}@keyframes ebshuf{25%{rotate:-9deg}75%{rotate:9deg}}
+.eb-odds{font:800 12px GolaSans,sans-serif;padding:3px 9px;border-radius:10px;background:#ffffff1c;border:1.5px solid #fff4}.eb-odds.warm{background:#F26A1B}.eb-odds.hot{background:#E0301E;animation:ebpulse .8s ease-in-out infinite alternate}
+@keyframes ebpulse{to{scale:1.08}}
+.eb-disc{position:relative;display:grid;place-items:center}.eb-disc .ebc.sm,.eb-disc .ebk{width:92px;height:132px;rotate:4deg}
+.eb-disc.slam .ebc{animation:ebslam .32s cubic-bezier(.2,1.6,.4,1)}@keyframes ebslam{from{scale:1.3;rotate:-8deg}}
+.eb-dropmsg{position:absolute;bottom:-24px;white-space:nowrap;font:800 12px GolaSans;color:#FFD23F;opacity:0}.eb-game.dragging .eb-dropmsg{opacity:1}
+.eb-log{text-align:center;font-size:14px;margin:4px 14px 0;min-height:1.3em;opacity:.95}
 .eb-timer{color:#FFD23F;font-weight:700}
-.eb-pend{margin:6px 14px 0;padding:8px 12px;border-radius:6px 10px 5px 12px/10px 5px 12px 6px;background:#fff;color:#1b1b1b;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
-.eb-pend b{font-size:15px}.eb-pend .cutst{color:#E0301E;font:400 16px GolaMark}
-.eb-pend .bar{position:absolute;left:0;bottom:0;height:4px;background:#E0301E;width:100%;transform-origin:left;animation:ebbar var(--ms) linear forwards}
+.eb-pend{position:absolute;left:12px;right:12px;top:58px;z-index:25;padding:10px 12px 12px;border-radius:8px 12px 6px 14px/12px 6px 14px 8px;background:#fffdf6;color:#1b1b1b;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;box-shadow:5px 7px 0 #000a;overflow:hidden;animation:ebdrop .3s cubic-bezier(.2,1.6,.4,1)}
+@keyframes ebdrop{from{translate:0 -30px;opacity:0}}
+.eb-pend .pt b{display:block;font-size:15px;line-height:1.2}.eb-pend .pt small{font-size:12px;opacity:.75}.eb-pend .cutst{display:block;color:#E0301E;font:400 15px GolaMark}
+.eb-pend .bar{position:absolute;left:0;bottom:0;height:5px;background:#E0301E;width:100%;transform-origin:left;animation:ebbar var(--ms) linear forwards}
 @keyframes ebbar{to{transform:scaleX(0)}}
-.eb-cut{background:#E0301E!important;color:#fff!important;border-color:#1b1b1b!important}
-.eb-me{display:flex;align-items:baseline;gap:8px;padding:8px 16px 0}.eb-me b{font:400 18px GolaMark,sans-serif;color:#FFD23F}.eb-me small{font-size:12px;opacity:.8}
-.eb-hand{flex:none;min-height:200px;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:18px 16px 12px;align-items:center;scroll-snap-type:x proximity}
-.eb-bar{padding:4px 16px 12px;min-height:52px}.eb-msg{margin:0;font-size:15px;line-height:1.3}
+.eb-cuts{grid-column:1/-1}
+.eb-cut{background:#E0301E!important;color:#fff!important;border-color:#1b1b1b!important;font-size:16px!important;padding:10px 16px!important;animation:ebpulse .5s ease-in-out infinite alternate}
+.eb-rx{display:flex;gap:6px;overflow-x:auto;padding:6px 12px 2px;scrollbar-width:none;flex:none}
+.eb-rx button{flex:none;border:1.5px solid #fff5;background:#ffffff12;color:#fff;border-radius:14px;padding:4px 10px;font:700 12px GolaSans,sans-serif}
+.rxb{position:absolute;inset:0;display:grid;place-items:center;background:#fffdf6;color:#1b1b1b;font:400 15px/1 GolaHand,sans-serif;text-transform:uppercase;border-radius:inherit;opacity:0;pointer-events:none;transition:opacity .25s}
+.rxb.on{opacity:1}.rxb.pop{animation:ebrx .4s cubic-bezier(.2,1.6,.4,1)}@keyframes ebrx{from{scale:.3}}
+.eb-me{position:relative;display:flex;align-items:baseline;gap:8px;padding:4px 16px 0;flex:none}.eb-me b{font:400 18px GolaMark,sans-serif;color:#FFD23F}.eb-me small{font-size:11.5px;opacity:.8}
+.eb-me .rxb{inset:auto 16px auto auto;top:0;padding:4px 10px;border-radius:12px}
+/* the fanned hand */
+.eb-fan{position:relative;flex:none;height:calc(min(104px, 25vw) * 1.45 + 52px);margin:0 6px;touch-action:none}
+.eb-fan .ebc{--cw:min(104px,25vw);--tw:min(100% - 44px, calc(var(--n) * var(--cw) * .8));position:absolute;bottom:26px;width:var(--cw);height:calc(var(--cw) * 1.45);
+  left:calc(50% - var(--tw) / 2 + (var(--tw) - var(--cw)) * var(--j) / max(1, var(--n) - 1));rotate:var(--r);translate:0 var(--y);transform-origin:50% 100%;transition:translate .18s,rotate .18s,scale .18s,filter .2s;cursor:grab;touch-action:none}
+.eb-fan[data-n="1"] .ebc{left:calc(50% - var(--cw) / 2)}
+.eb-fan .ebc.no{filter:saturate(.3) brightness(.72)}
+.eb-game.myturn .eb-fan .ebc.ok{box-shadow:0 0 0 2.5px #FFD23F,3px 5px 0 #0008}
+.eb-fan .ebc.sel{translate:0 -34px;rotate:0deg;z-index:30;scale:1.05;filter:none}
+.eb-fan .ebc.lifted{opacity:.25}
+.eb-ghost{position:fixed!important;left:0!important;top:0!important;bottom:auto!important;margin:0!important;rotate:none!important;translate:none!important;z-index:200;pointer-events:none;box-shadow:0 0 0 3px #FFD23F,8px 14px 0 #000a!important;filter:none!important}
+.eb-pv{position:absolute;left:10px;right:10px;bottom:calc(min(104px, 25vw) * 1.45 + 118px);z-index:24;display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;background:#1d1438f2;border:2px solid #ffffff40;box-shadow:0 10px 30px #000a;animation:ebdrop .25s ease-out}
+.eb-pv .pvt{min-width:0}.eb-pv p{margin:0 0 8px;font-size:14px;line-height:1.35}.eb-pv .why{color:#ffd9a8;font-weight:700}
+.eb-tip{font-size:13px;color:#FFD23F}
+.eb-bar{padding:2px 16px 10px;min-height:44px;flex:none}.eb-msg{margin:0;font-size:14.5px;line-height:1.3}.eb-msg.mine{color:#fff}
+.eb-msg .coach{display:inline-block;animation:ebpulse .9s ease-in-out infinite alternate}
 .eb-go{font-size:16px}
-/* cards */
-.ebc{flex:none;width:118px;height:172px;padding:0 0 8px;display:flex;flex-direction:column;align-items:center;gap:4px;scroll-snap-align:start;cursor:pointer;color:#1b1b1b;text-align:center;
-  border:0;border-radius:6px 11px 5px 12px/11px 5px 12px 6px;background:var(--ink-chip,none) 0 0/100% 100% no-repeat,var(--grain) 0 0/220px 220px,#fffdf6;box-shadow:4px 6px 0 #0007;transition:translate .15s,rotate .15s}
-.ebc:nth-child(odd){rotate:-1.2deg}.ebc:nth-child(even){rotate:1deg}
-.ebc i{display:block;width:100%;height:62px;border-radius:6px 11px 0 0/11px 5px 0 0;background:var(--c);color:#fff;padding:8px 0 4px;box-shadow:inset 0 -2px 0 #1b1b1b}
-.ebc i svg{height:100%;width:auto;display:block;margin:auto}.ebi-e{font-size:36px;line-height:50px}
-.ebc b{font:400 15px/1 GolaHand,Bangers,sans-serif;text-transform:uppercase;padding:0 6px;letter-spacing:.01em}
-.ebc small{font-size:9.5px;line-height:1.2;padding:0 7px;opacity:.85}
-.ebc.sel{translate:0 -14px;rotate:0deg;box-shadow:0 0 0 3px #FFD23F,4px 12px 0 #0008}
-.ebc.sm{width:84px;height:118px;pointer-events:none}.ebc.sm i{height:50px}.ebc.sm b{font-size:12.5px}.ebc.sm small{font-size:8px}
-.eb-disc .ebc.sm{width:96px;height:134px}
 /* overlays */
-.eb-over{position:absolute;inset:0;background:#0b0816cc;display:grid;place-items:center;padding:16px;z-index:3}
+.eb-over{position:absolute;inset:0;background:#0b0816cc;display:grid;place-items:center;padding:16px;z-index:60;transform:translateZ(0)}
 .eb-card{background:var(--grain) 0 0/220px 220px,#fffdf6;color:#1b1b1b;border-radius:8px 14px 6px 16px/14px 6px 16px 8px;padding:16px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:10px;box-shadow:6px 8px 0 #000a;border:2.5px solid #1b1b1b}
-.eb-card h3{margin:0;font:400 22px/1.1 GolaMark,sans-serif}.eb-card p{margin:0;font-size:14px}
+.eb-card h3{margin:0;font:400 22px/1.1 GolaMark,sans-serif}.eb-card p{margin:0;font-size:14px}.eb-card .why{color:#E0301E;font-weight:800}
 .eb-card .btn:not(.dark){color:#1b1b1b}
-.eb-peekrow{display:flex;gap:8px;justify-content:center}.eb-peekrow small{display:block;text-align:center;font-size:11px;margin-bottom:3px}
+.eb-peekrow{display:flex;gap:8px;justify-content:center}.eb-peekrow small{display:block;text-align:center;font-size:11px;margin-bottom:3px;font-weight:800}
 #ebpos{width:100%;accent-color:#E0301E;padding:0!important;border:0!important;background:none!important}
 .eb-posl{font-weight:700;text-align:center}
 .eb-trophy{font-size:64px;text-align:center;line-height:1}
 .eb-say{font:400 17px/1.15 GolaHand,sans-serif;text-transform:uppercase;color:#E0301E}
-.eb-fx{position:absolute;inset:0;pointer-events:none;display:none;place-items:center;align-content:center;text-align:center;z-index:5;padding:20px}
+.eb-fx{position:absolute;inset:0;pointer-events:none;display:none;place-items:center;align-content:center;text-align:center;z-index:60;padding:20px}
 .eb-fx.on{display:grid}
-.eb-fx.boom{background:radial-gradient(circle,#FFD23F 0,#E0301E 35%,#140a1ef0 70%);animation:ebshake .45s linear 3}
+.eb-fx.boom{background:radial-gradient(circle,#FFD23F 0,#E0301E 35%,#140a1ef0 70%)}
 .eb-fx.boom>b{font-size:110px;line-height:1;animation:ebpop .4s cubic-bezier(.2,1.6,.4,1)}
 .eb-fx h2{margin:0;font:400 52px/1 GolaMark,sans-serif;color:#fff;-webkit-text-stroke:2px #1b1b1b;rotate:-4deg}
 .eb-fx p{margin:6px 0 0;font-size:17px;font-weight:700;text-shadow:0 2px 6px #000}
@@ -829,18 +879,21 @@ html.print .grid .tile,html.print .grid .tile .tart,html.print .mfigs,html.print
 .eb-fx .poster b{display:block;font:400 54px/1 GolaMark,sans-serif}.eb-fx .poster small{font-size:13px;font-weight:700;text-transform:uppercase}
 .eb-fx .stamp{font:400 40px/1 GolaMark,sans-serif;color:#E0301E;border:4px solid #E0301E;padding:6px 14px;border-radius:6px;rotate:-9deg;background:#fffdf6;animation:ebstamp .35s cubic-bezier(.2,1.6,.4,1)}
 .eb-fx.war .stamp{color:#F26A1B;border-color:#F26A1B}.eb-fx.small .stamp{font-size:30px;color:#8E2BB5;border-color:#8E2BB5}
+.eb-fx.yourturn .stamp{color:#1b1b1b;border-color:#1b1b1b;background:#FFD23F;font-size:36px}
 @keyframes ebpop{from{scale:.2;opacity:0}}
 @keyframes ebstamp{from{scale:2.4;opacity:0}}
-@keyframes ebshake{25%{translate:-8px 4px}50%{translate:6px -6px}75%{translate:-4px -2px}}
+#eb.shake .eb-root>main{animation:ebshake .42s linear 2}
+.eb-root{flex:1;min-height:0;display:flex;flex-direction:column}
+#eb>.eb-fx{position:absolute;will-change:transform;transform:translateZ(0)}
+@keyframes ebshake{25%{translate:-9px 4px}50%{translate:7px -6px}75%{translate:-4px -2px}}
+.eb-anim{position:absolute!important;inset:0;pointer-events:none;z-index:65;overflow:hidden;transform:translateZ(0)}
+.eb-fly{position:absolute;left:0;top:0;pointer-events:none}.eb-fly .ebc,.eb-fly .ebk{width:100%;height:100%}
+.eb-bit{position:absolute;left:0;top:0;width:9px;height:14px;pointer-events:none;border:1px solid #1b1b1b;border-radius:2px}
 .eb-pass .eb-bigcode{font-size:72px}
 .gamegrid .game.eb-feat{grid-column:1/-1;background:#141225;color:#fff;border-color:#1b1b1b}
 .gamegrid .game.eb-feat b{font-family:GolaMark,sans-serif;font-size:20px;color:#FFD23F}
 .gamegrid .game.eb-feat i .doo-i,.gamegrid .game.eb-feat i svg{width:40px;height:40px;color:#FFD23F}
-/* the artist's drawings: ink multiplied onto each card's colour (white ink on the dark cards and the back) */
-.ebc i.art{height:86px;padding:0;overflow:hidden}.ebc i.art img{width:100%;height:100%;object-fit:cover;display:block;mix-blend-mode:multiply}
-.ebc[data-cc=B] i.art img{filter:invert(1);mix-blend-mode:screen}
-.ebc.sm i.art{height:62px}
-.ebk.art{align-content:start;padding-top:7%}.ebk.art b{margin-top:2px}.ebk i.art{width:80%;aspect-ratio:3/4;max-height:60%;overflow:hidden}.ebk i.art img{width:100%;height:100%;object-fit:cover;filter:invert(1);mix-blend-mode:screen;display:block}
+@media (max-height:700px){.eb-table{min-height:120px}.eb-deck .ebk{width:84px;height:118px}.eb-disc .ebc.sm,.eb-disc .ebk{width:80px;height:114px}.eb-rx{padding-top:3px}.eb-rx button{padding:2px 8px}.eb-log{font-size:13px}}
 @media (prefers-reduced-motion:reduce){#eb *{animation:none!important;transition:none!important}}
 </style>
 
@@ -2176,7 +2229,7 @@ sheet.addEventListener('touchmove', e => { if (sy != null && e.touches[0].client
 let raf = 0; pager.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const i = Math.round(pager.scrollLeft / pager.clientWidth); if (i !== cur) setCur(i); }); }, {passive: true});
 const ro = new ResizeObserver(() => { if (D) pager.scrollTo({left: cur * pager.clientWidth, behavior: 'instant'}); }); ro.observe(pager);
 const deepDate = () => { const m = /^#d(2027-\d\d-\d\d)$/.exec(location.hash); if (!m || !byDate) return false; const i = +m[1].slice(5, 7) - 1; setCur(i, true); dateSheet(m[1]); return true; };
-window.addEventListener('hashchange', () => { if (location.hash === '#banisa' && D) return EB.open(); const jm = /^#join=([^&]+)/i.exec(location.hash); if (jm && D) return acceptInvite(decodeURIComponent(jm[1])); if (location.hash === '#gang' && D) return joined() ? castReveal() : gangLock('The gang'); if (location.hash === '#alarms' && D) return alarmsSheet(); if (location.hash === '#excuse') return excuseSheet(); if (location.hash === '#creator') { store.set('creator', !store.get('creator', false)); toast(store.get('creator', false) ? 'Creator mode on' : 'Creator mode off'); const y = pager.children[cur].scrollTop; render(); pager.children[cur].scrollTop = y; return; } if (location.hash === '#bingo') return bingoSheet(); if (location.hash === '#pinni') return pinniSheet(); if (location.hash === '#dle') return dleSheet(); if (location.hash === '#awards') return awSheet(); if (location.hash === '#awards-preview') { awPreview = true; return awSheet(); } if (deepDate()) return; const i = SLUG.indexOf(location.hash.slice(1)); if (i > -1 && i !== cur) go(i); });
+window.addEventListener('hashchange', () => { if (location.hash === '#banisa' && D) return EB.open(); const rm = /^#banisa-([a-z]{4})$/i.exec(location.hash); if (rm && D) return EB.join(rm[1]); const jm = /^#join=([^&]+)/i.exec(location.hash); if (jm && D) return acceptInvite(decodeURIComponent(jm[1])); if (location.hash === '#gang' && D) return joined() ? castReveal() : gangLock('The gang'); if (location.hash === '#alarms' && D) return alarmsSheet(); if (location.hash === '#excuse') return excuseSheet(); if (location.hash === '#creator') { store.set('creator', !store.get('creator', false)); toast(store.get('creator', false) ? 'Creator mode on' : 'Creator mode off'); const y = pager.children[cur].scrollTop; render(); pager.children[cur].scrollTop = y; return; } if (location.hash === '#bingo') return bingoSheet(); if (location.hash === '#pinni') return pinniSheet(); if (location.hash === '#dle') return dleSheet(); if (location.hash === '#awards') return awSheet(); if (location.hash === '#awards-preview') { awPreview = true; return awSheet(); } if (deepDate()) return; const i = SLUG.indexOf(location.hash.slice(1)); if (i > -1 && i !== cur) go(i); });
 
 // Box-office run: consecutive days the app was opened, with TFI milestone toasts.
 const RUN_MILES = {3: 'Hat-trick opening', 7: 'First week full', 25: 'Silver screen run', 50: '50 days centre', 100: '100 days centre 🎉', 175: 'Silver Jubilee 🏆', 365: 'Industry record. 365 days.'};
@@ -2226,7 +2279,7 @@ try { if (!NATIVE && 'serviceWorker' in navigator && (location.protocol === 'htt
     if (jm) { await acceptInvite(decodeURIComponent(jm[1])); return; }
     if (h0 === '#gang') { joined() ? castReveal() : gangLock('The gang'); return; }
     if (h0 === '#alarms') { alarmsSheet(); return; }
-    if (h0 === '#excuse') excuseSheet(); else if (h0 === '#banisa') EB.open(); else if (h0 === '#creator') { store.set('creator', !store.get('creator', false)); toast(store.get('creator', false) ? 'Creator mode on' : 'Creator mode off'); render(); } else if (h0 === '#bingo') bingoSheet(); else if (h0 === '#pinni') pinniSheet(); else if (h0 === '#dle') dleSheet(); else if (h0 === '#awards') awSheet(); else if (h0 === '#awards-preview') { awPreview = true; awSheet(); } else deepDate();
+    if (h0 === '#excuse') excuseSheet(); else if (h0 === '#banisa') EB.open(); else if (/^#banisa-[a-z]{4}$/i.test(h0)) EB.join(h0.slice(8)); else if (h0 === '#creator') { store.set('creator', !store.get('creator', false)); toast(store.get('creator', false) ? 'Creator mode on' : 'Creator mode off'); render(); } else if (h0 === '#bingo') bingoSheet(); else if (h0 === '#pinni') pinniSheet(); else if (h0 === '#dle') dleSheet(); else if (h0 === '#awards') awSheet(); else if (h0 === '#awards-preview') { awPreview = true; awSheet(); } else deepDate();
     const bd = people().find(p => p.birthday === TODAY.slice(5));
     if (bd && !store.get('entry:' + TODAY, false)) { store.set('entry:' + TODAY, true); heroEntry(bd.nick); }
     else if ((!h0 || SLUG.includes(h0.slice(1))) && !meGet() && !store.get('castLater', false)) castSheet();
@@ -2850,7 +2903,7 @@ const EB = (() => {
     5: {n: 'Interval Samosa', t: 'Two of a kind: steal a random card from a banisa.', c: '#B98B4E', i: 'samosa'}
   };
   const VAL = {D: 10, N: 7, A: 6, S: 6, T: 5, R: 4, F: 4, 1: 2, 2: 2, 3: 2, 4: 2, 5: 2};
-  const ORDER = 'DNASFRT12345B', WIN = 3000, TURN_MS = 45000, MAXP = 5;
+  const ORDER = 'DNASFRT12345B', WIN = 4000, TURN_MS = 45000, MAXP = 5;
   const BOTS = [['Darling', 'Prabhas'], ['Icon Star', 'Allu Arjun'], ['Superstar', 'Mahesh Babu'], ['Power Star', 'Pawan Kalyan'], ['Young Tiger', 'Jr NTR'], ['Megastar', 'Chiranjeevi'], ['Balayya', 'Balakrishna'], ['Mass Maharaja', 'Ravi Teja']];
   const SAY = {
     war: ['FAN WAR! Mee hero poster kanna maa cut-out double size!', 'Trending lo maa hashtag eh number one, mama.', 'Rendu turns aadu ra. Fan war ante ide.'],
@@ -3060,6 +3113,7 @@ const EB = (() => {
   }
   function commit() {
     G.s.ver++;
+    if (G.s.fx && (G.s.fx.k === 'boom' || G.s.fx.k === 'defuse') && G.s.fx.n !== G.pauseFx) { G.pauseFx = G.s.fx.n; G.botAt = Math.max(G.botAt || 0, Date.now() + 2300); }
     if (G.mode !== 'online') store.set('eb:last', {mode: G.mode, s: G.s, at: Date.now()});
     if (G.net && G.host) publish();
     paint();
@@ -3076,11 +3130,17 @@ const EB = (() => {
     const o = {eb: 1, pid: myPid, name: G.myName, host: G.host ? 1 : 0, code: G.code};
     if (G.host) { o.seats = G.seats; if (G.s) o.st = G.s; }
     if (a) G.lastAct = a; if (G.lastAct) o.act = G.lastAct;
+    if (G.rx) o.rx = G.rx;
     G.net.publish(o);
   }
   function onPeers(list) {
     if (!G || G.mode !== 'online') return;
     G.peers = list;
+    const rxNew = []; G.rxSeen = G.rxSeen || {};
+    for (const v of list) { const d = v.d || {}; if (v.me || d.eb !== 1 || typeof d.pid !== 'string' || d.pid === myPid) continue;
+      if (!d.rx || typeof d.rx.n !== 'number') { if (G.rxSeen[d.pid] === undefined) G.rxSeen[d.pid] = 0; continue; }
+      if (G.rxSeen[d.pid] !== undefined && d.rx.n > G.rxSeen[d.pid] && Date.now() - d.rx.n < 15000) rxNew.push([d.pid, +d.rx.k | 0]); G.rxSeen[d.pid] = Math.max(G.rxSeen[d.pid] || 0, d.rx.n); }
+    if (rxNew.length) setTimeout(() => rxNew.forEach(([pid, k]) => showRx(pid, k)), 0);
     if (G.host) {
       let ch = false;
       for (const v of list) {
@@ -3106,28 +3166,77 @@ const EB = (() => {
     try { G.net = await netOpen(code, onPeers, host); G.status = ''; publish(); loop(); paint(); }
     catch (e) { const m = String(e && e.message); G.status = m === 'claude-room' ? 'Online rooms inside Claude need you signed in and invited to the GOLA page by name (a public link can’t join rooms). Ask the person who shared GOLA to share it with you, or play on the GOLA phone app.' : m === 'code-taken' ? 'That room code is taken. Try again for a new one.' : m === 'no-room' ? `No room ${code} right now. Check the code, or ask the host to keep GOLA open.` : 'Couldn’t reach the internet for online rooms here. Try the GOLA phone app, or play vs bots / pass the phone.'; G.netFail = 1; paint(); }
   }
-  function leave() { clearInterval(tm); if (G && G.net) G.net.close(); G = null; if (el) { el.classList.remove('on'); setTimeout(() => { if (el && !G) { el.remove(); el = null; } }, 300); } }
+  function leave() { clearInterval(tm); if (G && G.net) G.net.close(); G = null; if (el) { el.classList.remove('on'); setTimeout(() => { if (el && !G) { el.remove(); el = null; root = fxNode = animNode = null; } }, 300); } }
 
-  // ---------- view ----------
+  // ---------- view (2.0: fanned hand, drag to play, clear cards, tutorial, coach, animations) ----------
+  const JOB = {B: 'You’re out!', D: 'Saves you once', N: 'Cancel a move', A: 'Next plays 2 turns', S: 'Skip your draw', F: 'Take a card', R: 'Shuffle the deck', T: 'See next 3 cards', 1: 'Pair = steal', 2: 'Pair = steal', 3: 'Pair = steal', 4: 'Pair = steal', 5: 'Pair = steal'};
+  const CAT = {B: 'Danger', D: 'Saver', N: 'Blocker', A: 'Attack', S: 'Escape', F: 'Steal', R: 'Mix-up', T: 'Peek', 1: 'Pair card', 2: 'Pair card', 3: 'Pair card', 4: 'Pair card', 5: 'Pair card'};
+  const EMO = {B: '💣', D: '💰', N: '✂️', A: '⚔️', S: '🎭', F: '🎫', R: '🔁', T: '👀', 1: '🥛', 2: '🎊', 3: '📣', 4: '🧨', 5: '🥟'};
+  const RX = ['😂', '🔥', '🫡', '💀', 'Thaggedhe le!', 'Mind block!', 'Jai Balayya!', 'Ayyo!'];
   const hasArt = k => { try { return !!(D && artOK('eb-' + k)); } catch (e) { return false; } };
-  const face = c => hasArt(c) ? `<i class="art"><img src="${artUrl('eb-' + c)}" alt="" loading="lazy" decoding="async"></i>` : `<i>${ICON(C[c].i)}</i>`;
-  const cardHTML = (c, i, cls = '', mini) => { const k = C[c]; return `<button class="ebc ${cls}" style="--c:${k.c}" data-cc="${c}" ${i != null ? `data-ebi="${i}"` : 'tabindex="-1"'} aria-label="${esc(k.n)}">${face(c)}<b>${esc(k.n)}</b>${mini ? '' : `<small>${esc(k.t)}</small>`}</button>`; };
-  const back = n => `<div class="ebk${hasArt('back') ? ' art' : ''}">${hasArt('back') ? `<i class="art"><img src="${artUrl('eb-back')}" alt="" decoding="async"></i>` : `<i>${ICON('back')}</i>`}<b>GOLA</b>${n != null ? `<em>${n}</em>` : ''}</div>`;
+  const face = c => hasArt(c) ? `<i class="art"><img src="${artUrl('eb-' + c)}" alt="" loading="lazy" decoding="async" draggable="false"></i>` : `<i>${ICON(C[c].i)}</i>`;
+  const cardHTML = (c, o = {}) => { const k = C[c]; return `<div class="ebc${o.cls ? ' ' + o.cls : ''}" style="--c:${k.c}${o.style ? ';' + o.style : ''}" data-cc="${c}"${o.i != null ? ` data-ebi="${o.i}" role="button" tabindex="0"` : ''} aria-label="${esc(k.n)}: ${esc(JOB[c])}">${face(c)}<span class="cx"><i>${EMO[c]}</i><span>${esc(k.n)}</span></span><span class="cat">${CAT[c]}</span><b>${esc(k.n)}</b><em>${esc(JOB[c])}</em>${o.badge ? `<u>${o.badge}</u>` : ''}</div>`; };
+  const back = n => `<div class="ebk${hasArt('back') ? ' art' : ''}">${hasArt('back') ? `<i class="art"><img src="${artUrl('eb-back')}" alt="" decoding="async" draggable="false"></i>` : `<i>${ICON('back')}</i>`}<b>GOLA</b>${n != null ? `<em>${n}</em>` : ''}</div>`;
+  const lastNoper = s => s.pend ? (s.pend.nopes.length ? s.pend.nopes[s.pend.nopes.length - 1] : s.pend.by) : null;
+  // can this card be played right now, and if not, why (shown on the big preview)
+  function can(c, s, me, vp) {
+    if (!me || me.out || s.ph !== 'play') return {why: ''};
+    const myTurn = s.P[s.cur].pid === vp && !s.dfz;
+    if (s.pend) { if (c !== 'N') return {why: 'Wait: someone can Censor Cut the last move'}; return lastNoper(s) === vp ? {why: 'That move is yours. Others can cut it now.'} : {ok: 1, kind: 'nope'}; }
+    if (c === 'D') return {why: 'Plays itself when you draw a Disaster Talk. Keep it safe!'};
+    if (c === 'N') return {why: 'Keep it for when someone plays a card on you. Then cut it!'};
+    if (s.dfz) return {why: 'Wait: someone is hiding a Disaster Talk'};
+    if (!myTurn) return {why: 'Wait for your turn'};
+    if ('ASRT'.includes(c)) return {ok: 1, kind: 'play'};
+    const tg = s.P.filter(q => !q.out && q.pid !== vp && q.h.length);
+    if (c === 'F') return tg.length ? {ok: 1, kind: 'target'} : {why: 'Nobody has cards to take'};
+    if ('12345'.includes(c)) return count(me.h, c) >= 2 ? (tg.length ? {ok: 1, kind: 'pair'} : {why: 'Nobody has cards to steal'}) : {why: `Find a second ${C[c].n} to make a pair`};
+    return {why: ''};
+  }
   function open() {
     if (!el) { el = document.createElement('div'); el.id = 'eb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Exploding Banisa'); document.body.appendChild(el);
-      el.addEventListener('click', onClick); el.addEventListener('input', e => { if (e.target.id === 'ebname') store.set('eb:name', e.target.value.slice(0, 16)); }); }
+      el.innerHTML = '<div class="eb-root"></div><div class="eb-anim" aria-hidden="true"></div><div class="eb-fx" id="ebfx" aria-hidden="true"></div>';
+      root = el.firstChild; animNode = el.children[1]; fxNode = el.children[2];
+      el.addEventListener('click', onClick); el.addEventListener('pointerdown', dragStart);
+      el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-ebi]')) { e.preventDefault(); e.target.click(); } });
+      el.addEventListener('input', e => { if (e.target.id === 'ebname') store.set('eb:name', e.target.value.slice(0, 16)); }); }
+    if (!G && !store.get('eb:intro', 0)) G0.intro = 0;
     requestAnimationFrame(() => el.classList.add('on')); paint();
   }
+  const G0 = {intro: null, help: 0};   // screens outside a game: intro slide index, rules sheet
   function paint() {
     if (!el) return;
+    if (G && G.drag && G.drag.moved) { G.dirty = 1; return; }
     const s = G && G.s;
-    if (!G) return (el.innerHTML = top() + menu());
-    if (G.mode === 'online' && !s) return (el.innerHTML = top() + lobby());
-    if (G.mode === 'pass' && G.setup) return (el.innerHTML = top() + passSetup());
-    el.innerHTML = top() + game();
+    if (G0.help) return (root.innerHTML = top() + helpSheet());
+    if (!G && G0.intro != null) return (root.innerHTML = top() + intro());
+    if (!G) return (root.innerHTML = top() + menu());
+    if (G.mode === 'online' && !s) return (root.innerHTML = top() + lobby());
+    if (G.mode === 'pass' && G.setup) return (root.innerHTML = top() + passSetup());
+    root.innerHTML = top() + game();
     animateFx();
   }
-  const top = () => `<header class="eb-top"><b class="eb-logo">Exploding <span>Banisa</span></b>${G && G.code ? `<span class="eb-code">Room <b>${esc(G.code)}</b></span>` : ''}<button class="eb-x" data-ebx aria-label="Close">✕</button></header>`;
+  const top = () => `<header class="eb-top"><b class="eb-logo">Exploding <span>Banisa</span></b>${G && G.code ? `<span class="eb-code">Room <b>${esc(G.code)}</b></span>` : ''}<button class="eb-q" data-ebhelp aria-label="How to play">?</button><button class="eb-x" data-ebx aria-label="Close">✕</button></header>`;
+  // ---- first-time intro: 5 swipeable slides ----
+  const SLIDES = [
+    {h: 'Fan wars. One deck. Hidden disasters.', p: 'On your turn, play any cards you like, then <b>draw one card</b>. Drawing ends your turn.', cards: 'AB'},
+    {h: 'Draw a Disaster Talk and you’re out 💥', p: 'Your banisa explodes. The last banisa standing wins.', cards: 'B'},
+    {h: '…unless you have Fake Collections', p: 'It saves you once. Then you secretly hide the Disaster Talk back in the deck. Put it on top to trap the next player 😈', cards: 'D'},
+    {h: 'Play cards to dodge before you draw', p: 'Drag a card up onto the table, or tap it and press Play.', cards: 'STAR'},
+    {h: 'Mess with your friends', p: '<b>Censor Cut</b> cancels any move, even on someone else’s turn. Two matching theatre cards steal a card.', cards: 'NF11'}
+  ];
+  function intro() {
+    const i = G0.intro, sl = SLIDES[i], last = i === SLIDES.length - 1;
+    return `<main class="eb-menu eb-intro"><div class="eb-dots">${SLIDES.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="eb-slide" style="--k:${i}"><div class="eb-slcards">${[...sl.cards].map((c, k) => cardHTML(c, {cls: 'show', style: `--d:${k * 90}ms`})).join('')}</div><h2>${sl.h}</h2><p>${sl.p}</p></div>
+      <div class="eb-row eb-introbtns">${i ? '<button class="btn" data-ebintro="-1">Back</button>' : '<button class="btn" data-ebskipintro>Skip</button>'}${last ? '<button class="btn" data-ebpractice>Practice with a coach</button><button class="btn dark" data-ebskipintro>Let’s play</button>' : '<button class="btn dark" data-ebintro="1">Next</button>'}</div></main>`;
+  }
+  function helpSheet() {
+    return `<main class="eb-menu eb-help"><h2>How to play</h2><ol class="eb-steps"><li>On your turn, play any cards you like, then <b>tap the deck to draw</b>. Drawing ends your turn.</li><li>Draw a <b>Disaster Talk</b> and you’re out, unless you have <b>Fake Collections</b>.</li><li>Last banisa standing wins.</li></ol>
+      <p class="dim">Play a card: drag it up onto the table (or onto a player for Ticket Adjust and pairs), or tap it and press Play.</p>
+      <div class="eb-glossary">${ORDER.split('').filter((c, k, a) => !('2345'.includes(c))).map(c => `<div class="eb-gl">${cardHTML(c, {cls: 'sm'})}<p><b>${esc(C[c].n)}</b>${'1'.includes(c) ? ' (and the other 4 theatre cards)' : ''}<br>${esc(C[c].t)}</p></div>`).join('')}</div>
+      <div class="eb-row"><button class="btn dark" data-ebhelpclose>Got it</button>${!G ? '<button class="btn" data-ebreplayintro>Replay the intro</button>' : ''}</div></main>`;
+  }
   function menu() {
     const last = store.get('eb:last', null), hostSave = store.get('eb:host', null), bots = store.get('eb:bots', 2);
     const resume = last && last.s && last.s.ph === 'play' && Date.now() - last.at < 864e5 ? `<button class="btn eb-wide" data-ebresume>Continue your last game</button>` : '';
@@ -3135,77 +3244,99 @@ const EB = (() => {
     return `<main class="eb-menu"><div class="eb-hero">${back()}<p>Draw cards. Dodge the <b>Disaster Talk</b>. Last banisa standing wins.</p></div>
       <label class="eb-lab">Your name<input id="ebname" maxlength="16" value="${esc(myName())}" autocomplete="nickname"></label>
       ${resume}
-      <section class="eb-box"><h3>Vs bots</h3><p>Fan-club bots with opinions.</p><div class="eb-row"><button class="eb-step" data-ebbots="-1" aria-label="Fewer bots">−</button><b class="eb-n">${bots} bot${bots > 1 ? 's' : ''}</b><button class="eb-step" data-ebbots="1" aria-label="More bots">+</button><button class="btn dark" data-ebplay>Play</button></div></section>
-      <section class="eb-box"><h3>Pass the phone</h3><p>2 to 5 friends, one phone. Hands stay hidden between turns.</p><button class="btn dark" data-ebpass>Set up players</button></section>
-      <section class="eb-box"><h3>Online room</h3><p>Everyone on their own phone. One person creates a room and shares the 4-letter code.</p>
+      <section class="eb-box"><h3>Vs bots</h3><p>Fan-club bots with opinions.</p><div class="eb-row"><button class="eb-step" data-ebbots="-1" aria-label="Fewer bots">−</button><b class="eb-n">${bots} bot${bots > 1 ? 's' : ''}</b><button class="eb-step" data-ebbots="1" aria-label="More bots">+</button><button class="btn dark" data-ebplay>Play</button></div><button class="btn eb-wide" data-ebpractice>New? Practice with a coach</button></section>
+      <section class="eb-box"><h3>Online room</h3><p>Everyone on their own phone. Create a room and share the link.</p>
         <div class="eb-row"><button class="btn dark" data-ebcreate>Create room</button><input id="ebcode" maxlength="4" placeholder="CODE" autocapitalize="characters" aria-label="Room code"><button class="btn" data-ebjoin>Join</button></div>${rehost}</section>
-      <details class="eb-rules"><summary>How to play</summary>${rules()}</details></main>`;
+      <section class="eb-box"><h3>Pass the phone</h3><p>2 to 5 friends, one phone. Hands stay hidden between turns.</p><button class="btn dark" data-ebpass>Set up players</button></section>
+      <button class="btn eb-wide" data-ebhelp>How to play &amp; all cards</button></main>`;
   }
-  const rules = () => `<p>Everyone starts with a <b>Fake Collections</b> card and 7 more. On your turn, play as many cards as you like, then <b>draw one</b> to end your turn.</p>
-    <p>Draw a <b>Disaster Talk</b> and your banisa explodes, unless you post Fake Collections. Then you secretly slip the Disaster Talk back into the deck, anywhere. Last banisa standing wins.</p>
-    <p>Any move can be cut with a <b>Censor Cut</b> in the 3 seconds after it’s played, even when it isn’t your turn. Pairs of the same theatre card steal a random card.</p>
-    <div class="eb-deckview">${ORDER.split('').map(c => cardHTML(c, null, 'sm')).join('')}</div>`;
   function passSetup() {
     const ns = G.names;
     return `<main class="eb-menu"><section class="eb-box"><h3>Who’s playing?</h3><p>2 to 5 names, in seating order.</p>
       ${ns.map((n, i) => `<div class="eb-row"><input class="ebpn" data-ebpn="${i}" maxlength="16" value="${esc(n)}" aria-label="Player ${i + 1}">${ns.length > 2 ? `<button class="eb-step" data-ebdel="${i}" aria-label="Remove">−</button>` : ''}</div>`).join('')}
       <div class="eb-row">${ns.length < MAXP ? '<button class="btn" data-ebadd>+ Player</button>' : ''}<button class="btn dark" data-ebpassgo>Start</button></div></section></main>`;
   }
+  const roomLink = code => inClaude() ? '' : location.origin + location.pathname + '#banisa-' + code.toLowerCase();
   function lobby() {
-    const seats = G.seats || [];
-    const share = `🎬💣 Exploding Banisa room ${G.code}! Open GOLA → Games → Exploding Banisa → Join → ${G.code}`;
+    const seats = G.seats || [], link = roomLink(G.code);
+    const share = `🎬💣 Exploding Banisa! Join my room ${G.code}${link ? ': ' + link : ' (Open GOLA → Games → Exploding Banisa → Join)'}`;
     return `<main class="eb-menu"><section class="eb-box eb-lobby"><h3>${G.host ? 'Your room' : 'Joining room'}</h3>
       <div class="eb-bigcode">${esc(G.code)}</div>
       ${G.status ? `<p class="eb-warn">${esc(G.status)}</p>` : ''}
       ${G.netFail ? '' : `<ol class="eb-seats">${seats.map(x => `<li>${esc(x.name)}${x.bot ? ' 🤖' : ''}${x.pid === myPid ? ' <em>you</em>' : ''}</li>`).join('') || '<li class="dim">Waiting for the host…</li>'}</ol>`}
-      ${G.host && !G.netFail ? `<div class="eb-row"><a class="btn" href="${esc(wa(share))}" target="_blank" rel="noopener">Share code on WhatsApp</a>${seats.length < MAXP ? '<button class="btn" data-ebaddbot>+ Bot</button>' : ''}<button class="btn dark" data-ebstart ${seats.length < 2 ? 'disabled' : ''}>Start</button></div>` : ''}
-      ${!G.host && !G.netFail ? `<p class="dim">${G.hostHere ? 'In the room. The host starts the game.' : 'Looking for the host…'}</p>` : ''}
+      ${G.host && !G.netFail ? `<div class="eb-row"><a class="btn" href="${esc(wa(share))}" target="_blank" rel="noopener">Invite on WhatsApp</a>${link ? '<button class="btn" data-ebcopy>Copy link</button>' : ''}${seats.length < MAXP ? '<button class="btn" data-ebaddbot>+ Bot</button>' : ''}</div><button class="btn dark eb-wide" data-ebstart ${seats.length < 2 ? 'disabled' : ''}>${seats.length < 2 ? 'Waiting for friends…' : `Start with ${seats.length} players`}</button>` : ''}
+      ${!G.host && !G.netFail ? `<p class="dim">${G.hostHere ? 'You’re in! The host starts the game.' : 'Looking for the host…'}</p>` : ''}
       <p class="dim small">Friendly game: hands travel through the host’s phone, so no peeking at the code 😉</p>
       <button class="btn" data-ebmenu>Back</button></section></main>`;
+  }
+  // ---- coach: one plain sentence about what to do next (practice games, and your first games) ----
+  function coach(s, me, vp) {
+    if (!me || me.out || s.ph !== 'play') return '';
+    const myTurn = s.P[s.cur].pid === vp, kn = s.peek && s.peek.pid === vp ? s.peek.cards : (s.kn[vp] || '');
+    if (s.dfz && s.dfz.pid === vp) return 'Put it on Top so the next player draws it 😈';
+    if (s.pend) { const by = P(s, s.pend.by); return s.pend.by !== vp && me.h.includes('N') && lastNoper(s) !== vp ? `${by.name} is playing ${C[s.pend.c[0]].n}. Tap Censor Cut to cancel it!` : 'Censor Cut window: anyone can cancel the move now.'; }
+    if (!myTurn) return `${s.P[s.cur].name}’s turn. Watch out for moves on you!`;
+    if (s.turns > 1) return `Fan War hit you: you must draw ${s.turns} times. Escape cards help!`;
+    if (s.peek && s.peek.pid === vp && s.peek.cards[0] === 'B') return me.h.match(/[SAR]/) ? 'Disaster Talk is next! Play Benefit Show, Fan War or Re-release to dodge it.' : 'Disaster Talk is next and you can’t dodge. Fake Collections will save you if you have it.';
+    if (s.peek && s.peek.pid === vp) return 'Safe! The next card isn’t a Disaster Talk. Tap the deck to draw.';
+    if (me.h.includes('T') && !kn.length) return 'Not sure what’s next? Play Inside Talk to peek at the next 3 cards.';
+    for (const c of '12345') if (count(me.h, c) >= 2) return `You have a ${C[c].n} pair! Drag one onto a player to steal a random card.`;
+    return 'Drag a card onto the table to play it, or tap the deck to draw and end your turn.';
   }
   function game() {
     const s = G.s, vp = viewer(), me = P(s, vp), curP = s.P[s.cur], myTurn = curP.pid === vp && !s.pend && !s.dfz && s.ph === 'play';
     if (G.mode === 'pass' && s.ph === 'play' && G.shown !== vp) return passCover(me);
     if (G.sel.length && G.selFor !== vp + ':' + (me ? me.h : '')) G.sel = [];
     const gone = G.mode === 'online' && !G.host && !G.hostHere ? '<p class="eb-warn">The host’s connection dropped. Waiting for them to come back…</p>' : '';
-    const lastNoper = s.pend ? (s.pend.nopes.length ? s.pend.nopes[s.pend.nopes.length - 1] : s.pend.by) : null;
-    const picking = G.sel.length && (G.sel.length === 2 || (me && me.h[G.sel[0]] === 'F'));
-    const opps = s.P.filter(p => p.pid !== vp).map(p => `<button class="eb-opp${p.out ? ' out' : ''}${p.pid === curP.pid ? ' turn' : ''}${picking && !p.out && p.h.length ? ' pick' : ''}" data-ebto="${esc(p.pid)}" ${picking && !p.out && p.h.length ? '' : 'tabindex="-1"'}>
-      <span class="av">${esc((p.name || '?').slice(0, 1).toUpperCase())}</span><b>${esc(p.name)}</b><small>${p.out ? '💥 out' : `${p.h.length} cards${p.bot ? ' · 🤖' : ''}`}</small>${p.pid === curP.pid && s.turns > 1 ? `<em>×${s.turns}</em>` : ''}</button>`).join('');
-    const tc = s.disc.slice(-1);
+    const selC = me ? G.sel.map(i => me.h[i]) : [], sc = selC[0], info = sc ? can(sc, s, me, vp) : null;
+    const targeting = info && info.ok && (info.kind === 'target' || info.kind === 'pair');
+    const opps = s.P.filter(p => p.pid !== vp).map(p => { const pick = targeting && !p.out && p.h.length;
+      return `<button class="eb-opp${p.out ? ' out' : ''}${p.pid === curP.pid ? ' turn' : ''}${pick ? ' pick' : ''}" data-ebto="${esc(p.pid)}" data-drop="${esc(p.pid)}" ${pick ? '' : 'tabindex="-1"'}>
+      <span class="av">${p.out ? '💥' : esc((p.name || '?').slice(0, 1).toUpperCase())}</span><b>${esc(p.name)}</b><small>${p.out ? 'out' : `${p.h.length} card${p.h.length === 1 ? '' : 's'}${p.bot ? ' · 🤖' : ''}`}</small>${p.pid === curP.pid && s.turns > 1 ? `<em>×${s.turns}</em>` : ''}${rxSpan(p.pid)}</button>`; }).join('');
+    const tc = s.disc.slice(-1), L = s.deck.length, bombs = alive(s).length - 1, odds = bombs > 0 && L ? Math.max(1, Math.round(L / bombs)) : 0;
+    const risk = odds ? (odds <= 3 ? 'hot' : odds <= 7 ? 'warm' : 'cool') : 'cool';
     const pend = s.pend ? (() => {
-      const by = P(s, s.pend.by), cut = s.pend.nopes.length % 2 === 1;
-      const cutters = G.mode === 'pass' ? s.P.filter(p => !p.out && p.pid !== lastNoper) : (me && !me.out && me.pid !== lastNoper && me.h.includes('N') ? [me] : []);
-      return `<div class="eb-pend" data-pend="${s.pend.id}-${s.pend.nopes.length}"><b>${esc(by.name)}: ${esc(C[s.pend.c[0]].n)}${s.pend.c.length > 1 ? ' pair' : ''}${s.pend.to ? ' → ' + esc(P(s, s.pend.to).name) : ''}</b>${cut ? '<span class="cutst">✂️ CUT</span>' : ''}<i class="bar" style="--ms:${Math.max(0, s.pend.until - Date.now())}ms"></i>
-        ${cutters.length ? `<div class="eb-row">${cutters.map(p => `<button class="btn eb-cut" data-ebnope="${esc(p.pid)}">✂️ ${G.mode === 'pass' ? esc(p.name) + ': ' : ''}Censor Cut</button>`).join('')}</div>` : ''}</div>`;
+      const by = P(s, s.pend.by), cut = s.pend.nopes.length % 2 === 1, ln = lastNoper(s);
+      const cutters = G.mode === 'pass' ? s.P.filter(p => !p.out && p.pid !== ln) : (me && !me.out && me.pid !== ln && me.h.includes('N') ? [me] : []);
+      return `<div class="eb-pend" data-pend="${s.pend.id}-${s.pend.nopes.length}"><div class="pc">${cardHTML(s.pend.c[0], {cls: 'xs'})}</div><div class="pt"><b>${by.pid === vp ? 'You play' : esc(by.name) + ' plays'} ${esc(C[s.pend.c[0]].n)}${s.pend.c.length > 1 ? ' pair' : ''}${s.pend.to ? ' on ' + esc(s.pend.to === vp ? 'YOU' : P(s, s.pend.to).name) : ''}</b>${cut ? '<span class="cutst">✂️ CUT! (cut it back to bring it back)</span>' : `<small>${esc(JOB[s.pend.c[0]])}</small>`}</div><i class="bar" style="--ms:${Math.max(0, s.pend.until - Date.now())}ms"></i>
+        ${cutters.length ? `<div class="eb-row eb-cuts">${cutters.map(p => `<button class="btn eb-cut" data-ebnope="${esc(p.pid)}">✂️ ${G.mode === 'pass' ? esc(p.name) + ': ' : ''}Censor Cut!</button>`).join('')}</div>` : ''}</div>`;
     })() : '';
-    const hand = me && !me.out ? [...me.h].map((c, i) => [c, i]).sort((a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0])).map(([c, i]) => cardHTML(c, i, G.sel.includes(i) ? 'sel' : '')).join('') : '';
-    const selC = G.sel.map(i => me && me.h[i]);
+    // the fanned hand
+    let fan = '';
+    if (me && !me.out) {
+      const hand = [...me.h].map((c, i) => [c, i]).sort((a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0])), n = hand.length, judge = myTurn || !!s.pend;
+      fan = hand.map(([c, i], j) => { const off = j - (n - 1) / 2, rot = off * Math.min(4, 16 / Math.max(n, 1)), y = Math.abs(off) ** 1.5 * (n > 7 ? 1.6 : 2.6), ok = can(c, s, me, vp).ok;
+        return cardHTML(c, {i, cls: `${G.sel.includes(i) ? 'sel' : ''}${judge ? (ok ? ' ok' : ' no') : ''}`, style: `--j:${j};--n:${n};--r:${rot.toFixed(2)}deg;--y:${y.toFixed(1)}px`, badge: '12345'.includes(c) ? `×${count(me.h, c)}` : ''}); }).join('');
+    }
+    // the big preview of the tapped card
+    const pv = sc && info ? `<div class="eb-pv">${cardHTML(sc, {cls: 'big'})}<div class="pvt"><p>${esc(C[sc].t)}</p>${info.ok ? '' : `<p class="why">${esc(info.why)}</p>`}
+      <div class="eb-row">${info.ok && info.kind === 'play' ? `<button class="btn dark eb-go" data-ebplaycard>Play ${esc(C[sc].n)}</button>` : ''}${info.ok && info.kind === 'nope' ? `<button class="btn dark eb-go" data-ebnope="${esc(vp)}">✂️ Cut it!</button>` : ''}${targeting ? `<b class="eb-tip">↑ Tap a player to ${info.kind === 'pair' ? 'steal from' : 'take from'}</b>` : ''}<button class="btn" data-ebclear>Close</button></div></div></div>` : '';
     let bar = '';
+    const coachOn = G.coach || store.get('eb:played', 0) < 3;
     if (s.ph === 'over') bar = '';
     else if (me && me.out) bar = `<div class="eb-row"><p class="eb-msg">💥 Your banisa exploded. Watch the rest fight it out, or</p><button class="btn" data-ebmenu>Leave</button></div>`;
-    else if (!myTurn) bar = `<p class="eb-msg">${s.dfz ? `${esc(P(s, s.dfz.pid).name)} is hiding the Disaster Talk…` : s.pend ? 'Censor Cut window…' : `${esc(curP.name)}’s turn${s.turns > 1 ? ` (${s.turns} turns)` : ''}`}${G.pendingAct ? ' · sending…' : ''}</p>`;
-    else if (!G.sel.length) bar = `<p class="eb-msg"><b>Your turn${s.turns > 1 ? ` · ${s.turns} turns` : ''}.</b> Play cards, or tap the deck to draw.</p>`;
-    else if (selC.length === 2) bar = selC[0] === selC[1] && '12345'.includes(selC[0]) ? `<p class="eb-msg"><b>Pair!</b> Tap a banisa above to steal from.</p>` : `<p class="eb-msg">Pick two of the same theatre card for a pair.</p>`;
-    else if (selC[0] === 'F') bar = `<p class="eb-msg"><b>Ticket Adjust:</b> tap a banisa above.</p>`;
-    else if ('ASRT'.includes(selC[0])) bar = `<div class="eb-row"><button class="btn dark eb-go" data-ebplaycard>Play ${esc(C[selC[0]].n)}</button><button class="btn" data-ebclear>Cancel</button></div>`;
-    else bar = `<p class="eb-msg">${'12345'.includes(selC[0]) ? 'Pick another one of these for a pair.' : selC[0] === 'D' ? 'Fake Collections plays itself when a Disaster Talk shows up.' : 'Censor Cut is for cutting other moves.'}</p>`;
-    const peek = s.peek && s.peek.pid === vp && G.peekSeen !== s.peek.n ? `<div class="eb-over"><div class="eb-card"><h3>Inside talk: the next 3 cards</h3><div class="eb-peekrow">${[...s.peek.cards].map((c, i) => `<div><small>${['Next', '2nd', '3rd'][i]}</small>${cardHTML(c, null, 'sm', true)}</div>`).join('')}</div><button class="btn dark" data-ebpeekok>Got it, keep it secret</button></div></div>` : '';
-    const L = s.deck.length;
-    const dfz = s.dfz && s.dfz.pid === vp && !(G.dfzWait > Date.now()) ? `<div class="eb-over"><div class="eb-card"><h3>Hide the Disaster Talk</h3><p>Slip it back into the deck. Nobody sees where.</p>
+    else if (G.pendingAct) bar = `<p class="eb-msg">Sending…</p>`;
+    else bar = `<p class="eb-msg${myTurn ? ' mine' : ''}">${coachOn ? '<span class="coach">💡</span> ' + esc(coach(s, me, vp)) : myTurn ? `<b>Your turn${s.turns > 1 ? ` · draw ${s.turns}×` : ''}.</b> Play cards, or tap the deck to draw.` : s.dfz ? `${esc(P(s, s.dfz.pid).name)} is hiding the Disaster Talk…` : `${esc(curP.name)}’s turn`}</p>`;
+    const peek = s.peek && s.peek.pid === vp && G.peekSeen !== s.peek.n ? `<div class="eb-over"><div class="eb-card"><h3>👀 Inside talk: the next 3 cards</h3><p>The first one is what you draw next.</p><div class="eb-peekrow">${[...s.peek.cards].map((c, i) => `<div><small>${['Next', '2nd', '3rd'][i]}</small>${cardHTML(c, {cls: 'sm' + (c === 'B' ? ' danger' : '')})}</div>`).join('')}</div>${s.peek.cards[0] === 'B' ? '<p class="why">💣 Disaster Talk is next! Dodge it before you draw.</p>' : ''}<button class="btn dark" data-ebpeekok>Got it, keep it secret</button></div></div>` : '';
+    const dfz = s.dfz && s.dfz.pid === vp && !(G.dfzWait > Date.now()) ? `<div class="eb-over"><div class="eb-card"><h3>🤫 Hide the Disaster Talk</h3><p>Slip it back into the deck. Nobody sees where.</p>
       <input type="range" id="ebpos" min="0" max="${L}" value="${Math.min(G.pos ?? 0, L)}" aria-label="Position from the top"><p class="eb-posl" id="ebposl">${posLabel(Math.min(G.pos ?? 0, L), L)}</p>
-      <div class="eb-row"><button class="btn" data-ebplace="0">Top</button><button class="btn" data-ebplace="-1">Random</button><button class="btn" data-ebplace="${L}">Bottom</button></div><button class="btn dark eb-wide" data-ebplace="slider">Hide it here</button></div></div>` : '';
+      <div class="eb-row"><button class="btn" data-ebplace="0">Top 😈</button><button class="btn" data-ebplace="-1">Random</button><button class="btn" data-ebplace="${L}">Bottom</button></div><button class="btn dark eb-wide" data-ebplace="slider">Hide it here</button></div></div>` : '';
     const over = s.ph === 'over' ? (() => { const w = P(s, s.win); return `<div class="eb-over win"><div class="eb-card"><div class="eb-trophy">🏆</div><h3>${esc(w.name)}: last banisa standing!</h3><p class="eb-say">“${esc(say('win', s.fx.n))}”</p>
-      <div class="eb-row"><a class="btn" href="${esc(wa(`🏆 ${w.name} won Exploding Banisa on GOLA 2027! ${s.P.filter(p => p.out).map(p => p.name).join(', ')} exploded 💥`))}" target="_blank" rel="noopener">Share</a>${G.host ? '<button class="btn dark" data-ebagain>Play again</button>' : ''}<button class="btn" data-ebmenu>Menu</button></div></div></div>`; })() : '';
+      <div class="eb-row"><a class="btn" href="${esc(wa(`🏆 ${w.name} won Exploding Banisa on GOLA 2027! ${s.P.filter(p => p.out).map(p => p.name).join(', ')} exploded 💥${inClaude() ? '' : ' Play: ' + location.origin + location.pathname + '#banisa'}`))}" target="_blank" rel="noopener">Share</a>${G.host ? '<button class="btn dark" data-ebagain>Play again</button>' : ''}<button class="btn" data-ebmenu>Menu</button></div></div></div>`; })() : '';
     const timer = G.mode === 'online' && s.ph === 'play' && !s.pend && !s.dfz ? `<span class="eb-timer" id="ebtimer"></span>` : '';
-    return `<main class="eb-game"><section class="eb-opps">${opps}</section>
-      <section class="eb-table"><button class="eb-deck${myTurn ? ' live' : ''}" data-ebdraw ${myTurn ? '' : 'disabled'} aria-label="Draw a card, ${L} left">${back(L)}</button>
-        <div class="eb-disc">${tc ? cardHTML(tc, null, 'sm', true) : '<div class="ebk empty">discard</div>'}</div></section>
+    return `<main class="eb-game${myTurn ? ' myturn' : ''}${G.drag ? ' dragging' : ''}"><section class="eb-opps">${opps}</section>
+      <section class="eb-table" data-drop="table"><div class="eb-deckwrap"><button class="eb-deck${myTurn ? ' live' : ''}" data-ebdraw ${myTurn ? '' : 'disabled'} aria-label="Draw a card, ${L} left">${back(L)}</button>${odds ? `<span class="eb-odds ${risk}" title="Chance the next card is a Disaster Talk">💣 1 in ${odds}</span>` : ''}</div>
+        <div class="eb-disc">${tc ? cardHTML(tc, {cls: 'sm'}) : '<div class="ebk empty">discard</div>'}<span class="eb-dropmsg">Drop here to play</span></div></section>
       ${gone}<p class="eb-log" aria-live="polite">${esc(s.log[s.log.length - 1] || '')}${timer}</p>${pend}
-      <div class="eb-me"><b>${esc(me ? me.name : '')}</b>${me && !me.out ? `<small>${me.h.length} cards</small>` : ''}</div>
-      <section class="eb-hand">${hand}</section><div class="eb-bar">${bar}</div>${peek}${dfz}${over}<div class="eb-fx" id="ebfx" aria-hidden="true"></div></main>`;
+      <div class="eb-rx">${RX.map((r, k) => `<button data-ebrx="${k}" aria-label="React ${esc(r)}">${esc(r)}</button>`).join('')}</div>
+      <div class="eb-me"><b>${esc(me ? me.name : '')}</b>${me && !me.out ? `<small>${me.h.length} cards · tap to look, drag to play</small>` : ''}${rxSpan(vp)}</div>
+      ${pv}<section class="eb-fan" data-n="${me ? me.h.length : 0}">${fan}</section><div class="eb-bar">${bar}</div>${peek}${dfz}${over}</main>`;
   }
-  const posLabel = (v, L) => v <= 0 ? 'On top: the very next draw' : v >= L ? 'At the bottom' : `${v} card${v > 1 ? 's' : ''} down from the top`;
+  // root is repainted; the two layers after it never are, so a bot move can't cut an animation short
+  let root = null, fxNode = null, animNode = null;
+  const fxLayer = () => animNode;
+  const shake = () => { if (!el || RM()) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); clearTimeout(shake.t); shake.t = setTimeout(() => el && el.classList.remove('shake'), 900); };
+  const posLabel = (v, L) => v <= 0 ? 'On top: the very next draw 😈' : v >= L ? 'At the bottom' : `${v} card${v > 1 ? 's' : ''} down from the top`;
   function passCover(me) {
     return `<main class="eb-menu"><section class="eb-box eb-pass"><div class="eb-bigcode">📱</div><h3>Pass the phone to <b>${esc(me ? me.name : '')}</b></h3><p>Everyone else, eyes off the screen.</p><button class="btn dark eb-wide" data-ebshow>I’m ${esc(me ? me.name : '')}: show my cards</button></section>
       <p class="eb-log">${esc(G.s.log[G.s.log.length - 1] || '')}</p></main>`;
@@ -3214,28 +3345,104 @@ const EB = (() => {
     if (!el || !G || !G.s) return;
     const t = el.querySelector('#ebtimer'); if (t) { const left = Math.max(0, Math.ceil((45000 - (Date.now() - G.s.tt)) / 1000)); t.textContent = left <= 15 ? ` · ${left}s` : ''; }
   }
+  // ---- animations ----
+  const rectOf = x => !x ? null : x.getBoundingClientRect ? x.getBoundingClientRect() : x;
+  function fly(from, to, html, o = {}) {
+    const a = rectOf(from), b = rectOf(to); if (RM() || !a || !b || !a.width || !b.width) return;
+    const g = document.createElement('div'); g.className = 'eb-fly'; g.innerHTML = html; fxLayer().appendChild(g);
+    const w = o.w || 80, h = w * 1.42; g.style.width = w + 'px'; g.style.height = h + 'px';
+    const ax = a.left + a.width / 2 - w / 2, ay = a.top + a.height / 2 - h / 2, bx = b.left + b.width / 2 - w / 2, by = b.top + b.height / 2 - h / 2;
+    const an = g.animate([{transform: `translate(${ax}px,${ay}px) rotate(${o.r0 ?? -10}deg) scale(${o.s0 ?? .9})`}, {transform: `translate(${(ax + bx) / 2}px,${Math.min(ay, by) - 50}px) rotate(6deg) scale(1.15)`, offset: .5}, {transform: `translate(${bx}px,${by}px) rotate(${o.r1 ?? 4}deg) scale(${o.s1 ?? 1})`, opacity: o.fade ? 0 : 1}], {duration: o.ms || 560, easing: 'cubic-bezier(.3,.7,.3,1)'});
+    an.onfinish = () => { g.remove(); if (o.land && b) { const t = el && el.querySelector(o.land); if (t) { t.classList.remove('slam'); void t.offsetWidth; t.classList.add('slam'); } } };
+  }
+  function burst(at, n = 26) {
+    const r = rectOf(at); if (RM() || !r) return; const cx = r.left + r.width / 2, cy = r.top + r.height / 2, cols = ['#FFD23F', '#E0301E', '#fff', '#F26A1B', '#8E2BB5'];
+    for (let k = 0; k < n; k++) { const p = document.createElement('i'); p.className = 'eb-bit'; p.style.background = cols[k % cols.length]; fxLayer().appendChild(p);
+      const ang = Math.random() * 6.28, d = 80 + Math.random() * 160; p.animate([{transform: `translate(${cx}px,${cy}px) rotate(0)`, opacity: 1}, {transform: `translate(${cx + Math.cos(ang) * d}px,${cy + Math.sin(ang) * d + 120}px) rotate(${Math.random() * 720}deg)`, opacity: 0}], {duration: 900 + Math.random() * 500, easing: 'cubic-bezier(.2,.8,.4,1)'}).onfinish = () => p.remove(); }
+  }
+  const spot = pid => el && (pid === viewer() ? (el.querySelector('.eb-fan') || el.querySelector('.eb-me')) : el.querySelector(`.eb-opp[data-ebto="${CSS.escape(pid)}"]`));
   function animateFx() {
     const s = G.s, f = s.fx; if (!f || f.n === G.seenFx) return;
-    const first = !G.seenFx; G.seenFx = f.n; if (first && f.k !== 'win') return;
-    const box = el.querySelector('#ebfx'); const who = f.pid && P(s, f.pid), nm = who ? who.name : '';
+    const first = !G.seenFx, prevTurn = G.turnSeen; G.seenFx = f.n; G.turnSeen = s.P[s.cur].pid + ':' + s.ver; if (first) return;
+    const box = fxNode; const who = f.pid && P(s, f.pid), nm = who ? who.name : '', vp = viewer();
+    const deck = el.querySelector('.eb-deck'), disc = el.querySelector('.eb-disc');
     const show = (cls, html, ms) => { if (!box) return; box.className = 'eb-fx on ' + cls; box.innerHTML = html; clearTimeout(animateFx.t); animateFx.t = setTimeout(() => { box.className = 'eb-fx'; box.innerHTML = ''; }, ms); };
     const bub = k => who && who.bot ? `<p class="eb-say">${esc(nm)}: “${esc(say(k, f.n))}”</p>` : '';
-    if (f.k === 'boom') { snd('dhishum'); setTimeout(() => snd('slam'), 250); buzz(120); show('boom', `<b>💥</b><h2>Disaster Talk!</h2><p>${nm === 'You' ? 'Your' : esc(nm) + '’s'} banisa exploded</p>${bub('boom')}`, 2600); }
-    else if (f.k === 'defuse') { G.dfzWait = Date.now() + 1700; setTimeout(paint, 1750); snd('chime'); buzz(40); show('defuse', `<div class="poster"><small>Day 1 · Worldwide</small><b>₹500 CR</b><small>Gross (trust us)</small></div><p>${esc(nm)} survived with Fake Collections</p>${bub('defuse')}`, 1650); }
-    else if (f.k === 'nope') { snd('slam'); buzz(30); show('stamp', `<b class="stamp">CENSOR CUT ✂️</b><p>${esc(nm)}</p>${bub('nope')}`, 1300); }
-    else if (f.k === 'war') { snd('dhol'); show('stamp war', `<b class="stamp">FAN WAR ⚔️</b><p>${esc(nm)} plays ${s.turns} turns</p>${f.x && P(s, f.x) && P(s, f.x).bot ? `<p class="eb-say">${esc(P(s, f.x).name)}: “${esc(say('war', f.n))}”</p>` : ''}`, 1500); }
-    else if (f.k === 'shuffle') { snd('flip'); el.querySelector('.eb-deck')?.classList.add('shuf'); }
-    else if (f.k === 'steal' || f.k === 'give') { snd('pop'); show('stamp small', `<b class="stamp">${f.k === 'give' ? 'TICKET ADJUST 🎫' : 'STOLEN! 🫳'}</b><p>${esc(nm)} got a card from ${esc(f.x && P(s, f.x) ? P(s, f.x).name : '')}</p>${bub('steal')}`, 1300); }
-    else if (f.k === 'draw') { snd('flip'); el.querySelector('.eb-deck')?.classList.add('drew'); }
-    else if (f.k === 'play') snd('pop');
-    if (s.ph === 'over') setTimeout(() => { snd('whistle'); setTimeout(() => snd('clap'), 400); }, 1600);
-    if (s.ph === 'play' && s.P[s.cur].pid === viewer() && f.k !== 'draw' && !s.pend && G.mode !== 'pass') buzz(15);
+    const src = f.pid === vp && G.lastRect && Date.now() - G.lastRectAt < 4000 ? G.lastRect : spot(f.pid);
+    if (f.k === 'draw') { snd('flip'); fly(deck, spot(f.pid), f.pid === vp ? cardHTML(f.c) : back(), {ms: 480, r0: 0}); }
+    else if (f.k === 'play') { snd('pop'); fly(src, disc, cardHTML(f.c), {land: '.eb-disc'}); }
+    else if (f.k === 'nope') { snd('slam'); buzz(30); fly(src, disc, cardHTML('N'), {land: '.eb-disc', ms: 380}); show('stamp', `<b class="stamp">CENSOR CUT ✂️</b><p>${esc(nm)}</p>${bub('nope')}`, 1300); }
+    else if (f.k === 'war') { snd('dhol'); shake(); show('stamp war', `<b class="stamp">FAN WAR ⚔️</b><p>${esc(nm)} must draw ${s.turns}×</p>${f.x && P(s, f.x) && P(s, f.x).bot ? `<p class="eb-say">${esc(P(s, f.x).name)}: “${esc(say('war', f.n))}”</p>` : ''}`, 1500); }
+    else if (f.k === 'shuffle') { snd('flip'); deck?.classList.add('shuf'); }
+    else if (f.k === 'steal' || f.k === 'give') { snd('pop'); fly(spot(f.x), spot(f.pid), f.pid === vp || f.x === vp ? cardHTML(f.c) : back(), {ms: 650}); show('stamp small', `<b class="stamp">${f.k === 'give' ? 'TICKET ADJUST 🎫' : 'STOLEN! 🫳'}</b><p>${esc(nm)} got a card from ${esc(f.x && P(s, f.x) ? P(s, f.x).name : '')}</p>${bub('steal')}`, 1300); }
+    else if (f.k === 'defuse') { G.dfzWait = Date.now() + 1700; setTimeout(paint, 1750); snd('chime'); buzz(40); fly(src, disc, cardHTML('D'), {land: '.eb-disc'}); show('defuse', `<div class="poster"><small>Day 1 · Worldwide</small><b>₹500 CR</b><small>Gross (trust us)</small></div><p>${esc(nm)} survived with Fake Collections</p>${bub('defuse')}`, 1650); }
+    else if (f.k === 'boom') { snd('dhishum'); setTimeout(() => snd('slam'), 250); buzz(120); shake(); burst(spot(f.pid) || disc, 34); show('boom', `<b>💥</b><h2>Disaster Talk!</h2><p>${nm === 'You' ? 'Your' : esc(nm) + '’s'} banisa exploded</p>${bub('boom')}`, 2600); }
+    if (s.ph === 'over') { setTimeout(() => { snd('whistle'); setTimeout(() => snd('clap'), 400); burst(el && el.querySelector('.eb-trophy'), 40); }, 1600); if (G.mode !== 'online' || G.host) store.set('eb:played', store.get('eb:played', 0) + 1); }
+    const nowTurn = s.P[s.cur].pid;
+    if (s.ph === 'play' && nowTurn === vp && !s.pend && !s.dfz && prevTurn && prevTurn.split(':')[0] !== vp && G.mode !== 'pass') { buzz(20); snd('beep'); show('yourturn', '<b class="stamp turn">YOUR TURN</b>', 900); }
+  }
+  // reactions: shown as a bubble on the sender's chip; sent to the room through presence
+  const rxSpan = pid => { const r = G && G.rxShow && G.rxShow[pid], on = r && r.until > Date.now(); return `<span class="rxb${on ? ' on' : ''}" data-rxfor="${esc(pid)}">${on ? esc(RX[r.k]) : ''}</span>`; };
+  function showRx(pid, k) {
+    if (!G || RX[k] == null) return; G.rxShow = G.rxShow || {}; G.rxShow[pid] = {k, until: Date.now() + 1800}; snd('pop');
+    const b = el && el.querySelector(`.rxb[data-rxfor="${CSS.escape(pid)}"]`); if (!b) return;
+    b.textContent = RX[k]; b.classList.remove('on', 'pop'); void b.offsetWidth; b.classList.add('on', 'pop');
+    clearTimeout(showRx[pid]); showRx[pid] = setTimeout(() => { if (G && G.rxShow && G.rxShow[pid] && G.rxShow[pid].until <= Date.now() + 50) b.classList.remove('on'); }, 1820);
+  }
+  // ---- drag to play ----
+  function dragStart(e) {
+    const c = e.target.closest('.eb-fan .ebc'); if (!c || !G || !G.s || e.button > 0) return;
+    const r = c.getBoundingClientRect();
+    G.drag = {c, i: +c.dataset.ebi, cc: c.dataset.cc, x0: e.clientX, y0: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, h: r.height, moved: false, id: e.pointerId};
+    document.addEventListener('pointermove', dragMove, {passive: false}); document.addEventListener('pointerup', dragEnd); document.addEventListener('pointercancel', dragEnd);
+  }
+  function dropTarget(x, y) {
+    const hit = document.elementFromPoint(x, y); const z = hit && hit.closest('[data-drop]');
+    return z && el.contains(z) ? z : null;
+  }
+  function dragMove(e) {
+    const d = G && G.drag; if (!d) return;
+    if (!d.moved) { if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 9) return; d.moved = true;
+      d.ghost = d.c.cloneNode(true); d.ghost.classList.add('eb-ghost'); d.ghost.style.width = d.w + 'px'; d.ghost.style.height = d.h + 'px'; document.body.appendChild(d.ghost);
+      d.c.classList.add('lifted'); el.querySelector('.eb-game')?.classList.add('dragging');
+      const me = P(G.s, viewer()), info = me && can(me.h[d.i], G.s, me, viewer()); d.info = info;
+      el.querySelector('.eb-game')?.classList.toggle('want-target', !!(info && info.ok && (info.kind === 'target' || info.kind === 'pair'))); }
+    e.preventDefault();
+    d.ghost.style.transform = `translate(${e.clientX - d.dx}px,${e.clientY - d.dy}px) rotate(${Math.max(-12, Math.min(12, (e.clientX - d.x0) / 12))}deg)`;
+    const z = dropTarget(e.clientX, e.clientY); if (z !== d.z) { d.z && d.z.classList.remove('hot'); d.z = z; z && z.classList.add('hot'); }
+  }
+  function dragEnd(e) {
+    const d = G && G.drag; document.removeEventListener('pointermove', dragMove); document.removeEventListener('pointerup', dragEnd); document.removeEventListener('pointercancel', dragEnd);
+    if (!d) return; G.drag = null;
+    if (!d.moved) return;   // a plain tap: the click handler selects the card
+    const dirty = G.dirty; G.dirty = 0;
+    G.noClick = Date.now() + 350;
+    const z = d.z; z && z.classList.remove('hot'); el.querySelector('.eb-game')?.classList.remove('dragging', 'want-target');
+    const gr = d.ghost.getBoundingClientRect(); d.ghost.remove(); d.c.classList.remove('lifted');
+    const me = P(G.s, viewer()), c = d.cc;
+    if (!z || !me || !me.h.includes(c)) { if (dirty) paint(); return; }
+    const info = can(c, G.s, me, viewer());
+    G.lastRect = gr; G.lastRectAt = Date.now();
+    if (!info.ok) { toast(info.why || 'Not now', 2200); if (dirty) paint(); return; }
+    const to = z.dataset.drop;
+    if (info.kind === 'nope') return act({t: 'nope'});
+    if (info.kind === 'play') return act({t: 'play', c});
+    if (to === 'table') { const i = me.h.indexOf(c); G.sel = '12345'.includes(c) ? [i, me.h.indexOf(c, i + 1)] : [i]; G.selFor = viewer() + ':' + me.h; paint(); toast(info.kind === 'pair' ? 'Drop it on a player to steal from them' : 'Drop it on the player to take from', 2200); return; }
+    if (info.kind === 'target') return act({t: 'play', c: 'F', to});
+    if (info.kind === 'pair') return act({t: 'pair', c, to});
+    if (dirty) paint();
   }
 
   // ---------- input ----------
   function onClick(e) {
-    const b = e.target.closest('button, a'); if (!b || !el.contains(b)) return;
+    const b = e.target.closest('button, a, [data-ebi]'); if (!b || !el.contains(b)) return;
     const d = b.dataset;
+    if (d.ebhelp != null) { G0.help = 1; return paint(); }
+    if (d.ebhelpclose != null) { G0.help = 0; return paint(); }
+    if (d.ebreplayintro != null) { G0.help = 0; G0.intro = 0; return paint(); }
+    if (d.ebintro) { G0.intro = Math.max(0, Math.min(SLIDES.length - 1, G0.intro + +d.ebintro)); snd('flip'); return paint(); }
+    if (d.ebskipintro != null) { G0.intro = null; store.set('eb:intro', 1); return paint(); }
+    if (d.ebpractice != null) { G0.intro = null; store.set('eb:intro', 1); startLocal('bots', [{pid: myPid, name: myName()}, {pid: 'bot0', name: 'Darling Banisa', hero: 'Prabhas', bot: 1}]); G.coach = 1; return paint(); }
     if (d.ebx != null) { if (G && G.s && G.s.ph === 'play' && !(onClick.x > Date.now())) { onClick.x = Date.now() + 2500; return toast(G.mode === 'online' ? 'Tap ✕ again to leave the room' : 'Tap ✕ again to close. Your game is saved.', 2400); } return leave(); }
     if (d.ebmenu != null) { if (G && G.net) G.net.close(); clearInterval(tm); G = null; return paint(); }
     if (d.ebbots) { store.set('eb:bots', Math.max(1, Math.min(4, store.get('eb:bots', 2) + +d.ebbots))); return paint(); }
@@ -3247,29 +3454,32 @@ const EB = (() => {
     if (d.ebpassgo != null) { const ns = [...el.querySelectorAll('.ebpn')].map(x => x.value.trim().slice(0, 16)).filter(Boolean); if (ns.length < 2) return toast('Need at least 2 players'); return startLocal('pass', ns.map((n, i) => ({pid: 'p' + i, name: n}))); }
     if (d.ebcreate != null) { const code = Array.from({length: 4}, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random() * 23)]).join(''); return online(code, true); }
     if (d.ebjoin != null) return online(el.querySelector('#ebcode').value, false);
+    if (d.ebcopy != null) { try { navigator.clipboard.writeText(roomLink(G.code)).then(() => toast('Room link copied. Paste it in the gang chat!'), () => toast(roomLink(G.code), 5000)); } catch (er) { toast(roomLink(G.code), 5000); } return; }
     if (d.ebrehost != null) { const hs = store.get('eb:host', null); if (!hs) return; online(hs.code, true).then(() => { if (G && G.host && !G.netFail) { G.seats = hs.seats; G.s = hs.s; G.s.tt = Date.now(); publish(); paint(); } }); return; }
     if (d.ebaddbot != null && G && G.host && G.seats.length < MAXP) { const used = new Set(G.seats.map(x => x.name)); const pick = BOTS.find(([t]) => !used.has(t + ' Banisa')) || BOTS[0]; G.seats.push({pid: 'bot' + G.seats.length + Math.random().toString(36).slice(2, 5), name: pick[0] + ' Banisa', hero: pick[1], bot: 1}); publish(); return paint(); }
     if (d.ebstart != null && G && G.host && G.seats.length >= 2) { G.s = newGame(G.seats, (Math.random() * 4294967296) >>> 0, true); G.seenFx = 0; G.botAt = Date.now() + 1200; syncSeen(); commit(); store.set('eb:host', {code: G.code, s: G.s, seats: G.seats, at: Date.now()}); return; }
-    if (d.ebagain != null && G && G.host) { const ps = G.s.P.map(p => ({pid: p.pid, name: p.name, hero: p.hero, bot: p.bot})); G.s = newGame(ps, (Math.random() * 4294967296) >>> 0, G.mode === 'online'); G.seenFx = 0; G.shown = null; G.botAt = Date.now() + 1200; if (G.mode === 'online') syncSeen(); return commit(); }
+    if (d.ebagain != null && G && G.host) { const ps = G.s.P.map(p => ({pid: p.pid, name: p.name, hero: p.hero, bot: p.bot})); const coachWas = G.coach; G.s = newGame(ps, (Math.random() * 4294967296) >>> 0, G.mode === 'online'); G.seenFx = 0; G.shown = null; G.coach = coachWas; G.botAt = Date.now() + 1200; if (G.mode === 'online') syncSeen(); return commit(); }
     if (!G || !G.s) return;
+    if (d.ebrx) { const k = +d.ebrx; showRx(viewer(), k); if (G.mode === 'online') { G.rx = {n: Date.now(), k}; publish(); } else if (G.mode === 'bots' && Math.random() < .5) { const bt = G.s.P.find(p => p.bot && !p.out); if (bt) setTimeout(() => showRx(bt.pid, Math.floor(Math.random() * RX.length)), 700); } return; }
     if (d.ebshow != null) { G.shown = viewer(); return paint(); }
     if (d.ebpeekok != null) { G.peekSeen = G.s.peek && G.s.peek.n; return paint(); }
-    if (d.ebi != null) { const i = +d.ebi, me = P(G.s, viewer()); if (!me) return; const c = me.h[i];
-      if (G.sel.includes(i)) G.sel = G.sel.filter(x => x !== i);
-      else if (G.sel.length === 1 && '12345'.includes(c) && me.h[G.sel[0]] === c) G.sel = [G.sel[0], i];
+    if (d.ebi != null) { if (G.noClick > Date.now()) return; const i = +d.ebi, me = P(G.s, viewer()); if (!me) return; const c = me.h[i];
+      if (G.sel.includes(i)) G.sel = [];
+      else if ('12345'.includes(c) && count(me.h, c) >= 2) { const j = [...me.h].findIndex((x, k) => x === c && k !== i); G.sel = [i, j]; }
       else G.sel = [i];
-      G.selFor = viewer() + ':' + me.h; snd('tick'); return paint(); }
+      G.selFor = viewer() + ':' + me.h; G.lastRect = b.getBoundingClientRect(); G.lastRectAt = Date.now(); snd('tick'); return paint(); }
     if (d.ebclear != null) { G.sel = []; return paint(); }
     if (d.ebplaycard != null) { const me = P(G.s, viewer()); const c = me && me.h[G.sel[0]]; if (c) act({t: 'play', c}); return; }
-    if (d.ebto) { const me = P(G.s, viewer()); if (!me || !G.sel.length) return; const c = me.h[G.sel[0]];
-      if (G.sel.length === 2 && me.h[G.sel[1]] === c && '12345'.includes(c)) return act({t: 'pair', c, to: d.ebto});
-      if (c === 'F') return act({t: 'play', c: 'F', to: d.ebto}); return; }
-    if (d.ebdraw != null) return act({t: 'draw'});
+    if (d.ebto) { const me = P(G.s, viewer()); if (!me || !G.sel.length) return; const c = me.h[G.sel[0]], info = can(c, G.s, me, viewer());
+      if (!info.ok) return toast(info.why, 2200);
+      if (info.kind === 'pair') return act({t: 'pair', c, to: d.ebto});
+      if (info.kind === 'target') return act({t: 'play', c: 'F', to: d.ebto}); return; }
+    if (d.ebdraw != null) { G.sel = []; return act({t: 'draw'}); }
     if (d.ebnope) return act({t: 'nope', as: G.mode === 'pass' ? d.ebnope : viewer()});
-    if (d.ebplace) { const L = G.s.deck.length; const v = d.ebplace === 'slider' ? +(el.querySelector('#ebpos') || {}).value || 0 : +d.ebplace; G.pos = 0; return act({t: 'place', pos: v}); }
+    if (d.ebplace) { const v = d.ebplace === 'slider' ? +(el.querySelector('#ebpos') || {}).value || 0 : +d.ebplace; G.pos = 0; return act({t: 'place', pos: v}); }
   }
   document.addEventListener('input', e => { if (e.target && e.target.id === 'ebpos' && G && G.s) { G.pos = +e.target.value; const l = el && el.querySelector('#ebposl'); if (l) l.textContent = posLabel(G.pos, G.s.deck.length); } });
-  return {open, icon: k => ICON(k), _t: {newGame, apply, tick, bot, C}};
+  return {open, join: code => { open(); return online(code, false); }, icon: k => ICON(k), _t: {newGame, apply, tick, bot, C, can, g: () => G, paint: () => paint()}};
 })();
 window.__eb = EB._t;
 
