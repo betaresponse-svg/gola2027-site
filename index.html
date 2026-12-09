@@ -2877,7 +2877,7 @@ const EB = (() => {
   const knInsert = (s, pos, by) => { for (const k in s.kn) { const a = s.kn[k]; s.kn[k] = a.length >= pos ? a.slice(0, pos) + (k === by ? 'B' : '?') + a.slice(pos) : (k === by ? a.padEnd(pos, '?') + 'B' : a); } };
 
   function newGame(ps, seed, online) {
-    const s = {v: 1, ver: 0, r: (seed >>> 0) || 7, ph: 'play', on: online ? 1 : 0, P: ps.slice(0, MAXP).map(p => ({pid: String(p.pid), name: String(p.name || 'Banisa').slice(0, 16), bot: p.bot ? 1 : 0, hero: String(p.hero || '').slice(0, 16), h: '', out: 0})),
+    const s = {v: 1, ver: 0, r: (seed >>> 0) || 7, ph: 'play', on: online ? 1 : 0, P: ps.slice(0, MAXP).map(p => ({pid: String(p.pid), name: String(p.name || 'Banisa').slice(0, 22), bot: p.bot ? 1 : 0, hero: String(p.hero || '').slice(0, 16), h: '', out: 0})),
       deck: '', disc: '', cur: 0, turns: 1, pend: null, dfz: null, peek: null, fx: {n: 0}, log: [], win: null, kn: {}, tt: Date.now(), pn: 0};
     const n = s.P.length;
     let pile = shuf(s, 'NNNNNAAAASSSSFFFFRRRRTTTTT' + '11112222333344445555');
@@ -3005,7 +3005,7 @@ const EB = (() => {
   })();
 
   // ---------- network: one presence object per device, everyone sees everyone's ----------
-  const myPid = (() => { let v = store.get('eb:pid', ''); if (!/^[a-z0-9]{8}$/.test(v)) { v = Math.random().toString(36).slice(2, 10).padEnd(8, '0'); store.set('eb:pid', v); } return v; })();
+  const myPid = (() => { const q = /[?&]ebpid=([a-z0-9]{8})\b/.exec(location.search); if (q) return q[1]; let v = store.get('eb:pid', ''); if (!/^[a-z0-9]{8}$/.test(v)) { v = Math.random().toString(36).slice(2, 10).padEnd(8, '0'); store.set('eb:pid', v); } return v; })();
   const inClaude = () => !!(window.claude && typeof window.claude.use === 'function');
   async function netOpen(code, onPeers, host) {
     const name = 'eb-' + code.toLowerCase();
@@ -3192,7 +3192,7 @@ const EB = (() => {
     else bar = `<p class="eb-msg">${'12345'.includes(selC[0]) ? 'Pick another one of these for a pair.' : selC[0] === 'D' ? 'Fake Collections plays itself when a Disaster Talk shows up.' : 'Censor Cut is for cutting other moves.'}</p>`;
     const peek = s.peek && s.peek.pid === vp && G.peekSeen !== s.peek.n ? `<div class="eb-over"><div class="eb-card"><h3>Inside talk: the next 3 cards</h3><div class="eb-peekrow">${[...s.peek.cards].map((c, i) => `<div><small>${['Next', '2nd', '3rd'][i]}</small>${cardHTML(c, null, 'sm', true)}</div>`).join('')}</div><button class="btn dark" data-ebpeekok>Got it, keep it secret</button></div></div>` : '';
     const L = s.deck.length;
-    const dfz = s.dfz && s.dfz.pid === vp ? `<div class="eb-over"><div class="eb-card"><h3>Hide the Disaster Talk</h3><p>Slip it back into the deck. Nobody sees where.</p>
+    const dfz = s.dfz && s.dfz.pid === vp && !(G.dfzWait > Date.now()) ? `<div class="eb-over"><div class="eb-card"><h3>Hide the Disaster Talk</h3><p>Slip it back into the deck. Nobody sees where.</p>
       <input type="range" id="ebpos" min="0" max="${L}" value="${Math.min(G.pos ?? 0, L)}" aria-label="Position from the top"><p class="eb-posl" id="ebposl">${posLabel(Math.min(G.pos ?? 0, L), L)}</p>
       <div class="eb-row"><button class="btn" data-ebplace="0">Top</button><button class="btn" data-ebplace="-1">Random</button><button class="btn" data-ebplace="${L}">Bottom</button></div><button class="btn dark eb-wide" data-ebplace="slider">Hide it here</button></div></div>` : '';
     const over = s.ph === 'over' ? (() => { const w = P(s, s.win); return `<div class="eb-over win"><div class="eb-card"><div class="eb-trophy">🏆</div><h3>${esc(w.name)}: last banisa standing!</h3><p class="eb-say">“${esc(say('win', s.fx.n))}”</p>
@@ -3220,8 +3220,8 @@ const EB = (() => {
     const box = el.querySelector('#ebfx'); const who = f.pid && P(s, f.pid), nm = who ? who.name : '';
     const show = (cls, html, ms) => { if (!box) return; box.className = 'eb-fx on ' + cls; box.innerHTML = html; clearTimeout(animateFx.t); animateFx.t = setTimeout(() => { box.className = 'eb-fx'; box.innerHTML = ''; }, ms); };
     const bub = k => who && who.bot ? `<p class="eb-say">${esc(nm)}: “${esc(say(k, f.n))}”</p>` : '';
-    if (f.k === 'boom') { snd('dhishum'); setTimeout(() => snd('slam'), 250); buzz(120); show('boom', `<b>💥</b><h2>Disaster Talk!</h2><p>${esc(nm)}’s banisa exploded</p>${bub('boom')}`, 2600); }
-    else if (f.k === 'defuse') { snd('chime'); buzz(40); show('defuse', `<div class="poster"><small>Day 1 · Worldwide</small><b>₹500 CR</b><small>Gross (trust us)</small></div><p>${esc(nm)} survived with Fake Collections</p>${bub('defuse')}`, 2200); }
+    if (f.k === 'boom') { snd('dhishum'); setTimeout(() => snd('slam'), 250); buzz(120); show('boom', `<b>💥</b><h2>Disaster Talk!</h2><p>${nm === 'You' ? 'Your' : esc(nm) + '’s'} banisa exploded</p>${bub('boom')}`, 2600); }
+    else if (f.k === 'defuse') { G.dfzWait = Date.now() + 1700; setTimeout(paint, 1750); snd('chime'); buzz(40); show('defuse', `<div class="poster"><small>Day 1 · Worldwide</small><b>₹500 CR</b><small>Gross (trust us)</small></div><p>${esc(nm)} survived with Fake Collections</p>${bub('defuse')}`, 1650); }
     else if (f.k === 'nope') { snd('slam'); buzz(30); show('stamp', `<b class="stamp">CENSOR CUT ✂️</b><p>${esc(nm)}</p>${bub('nope')}`, 1300); }
     else if (f.k === 'war') { snd('dhol'); show('stamp war', `<b class="stamp">FAN WAR ⚔️</b><p>${esc(nm)} plays ${s.turns} turns</p>${f.x && P(s, f.x) && P(s, f.x).bot ? `<p class="eb-say">${esc(P(s, f.x).name)}: “${esc(say('war', f.n))}”</p>` : ''}`, 1500); }
     else if (f.k === 'shuffle') { snd('flip'); el.querySelector('.eb-deck')?.classList.add('shuf'); }
