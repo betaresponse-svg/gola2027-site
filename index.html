@@ -867,8 +867,8 @@ html.print .grid .tile,html.print .grid .tile .tart,html.print .mfigs,html.print
 .eb-posl{font-weight:700;text-align:center}
 .eb-trophy{font-size:64px;text-align:center;line-height:1}
 .eb-say{font:400 17px/1.15 GolaHand,sans-serif;text-transform:uppercase;color:#E0301E}
-.eb-fx{position:absolute;inset:0;pointer-events:none;display:none;place-items:center;align-content:center;text-align:center;z-index:60;padding:20px}
-.eb-fx.on{display:grid}
+.eb-fx{position:absolute;inset:0;pointer-events:none;display:grid;visibility:hidden;opacity:0;place-items:center;align-content:center;text-align:center;z-index:60;padding:20px}
+.eb-fx.on{visibility:visible;opacity:1}
 .eb-fx.boom{background:radial-gradient(circle,#FFD23F 0,#E0301E 35%,#140a1ef0 70%)}
 .eb-fx.boom>b{font-size:110px;line-height:1;animation:ebpop .4s cubic-bezier(.2,1.6,.4,1)}
 .eb-fx h2{margin:0;font:400 52px/1 GolaMark,sans-serif;color:#fff;-webkit-text-stroke:2px #1b1b1b;rotate:-4deg}
@@ -884,7 +884,7 @@ html.print .grid .tile,html.print .grid .tile .tart,html.print .mfigs,html.print
 @keyframes ebstamp{from{scale:2.4;opacity:0}}
 #eb.shake .eb-root>main{animation:ebshake .42s linear 2}
 .eb-root{flex:1;min-height:0;display:flex;flex-direction:column}
-#eb>.eb-fx{position:absolute;will-change:transform;transform:translateZ(0)}
+#eb>.eb-fx{position:absolute}
 @keyframes ebshake{25%{translate:-9px 4px}50%{translate:7px -6px}75%{translate:-4px -2px}}
 .eb-anim{position:absolute!important;inset:0;pointer-events:none;z-index:65;overflow:hidden;transform:translateZ(0)}
 .eb-fly{position:absolute;left:0;top:0;pointer-events:none}.eb-fly .ebc,.eb-fly .ebk{width:100%;height:100%}
@@ -3161,7 +3161,7 @@ const EB = (() => {
   async function online(code, host) {
     code = String(code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
     if (code.length !== 4) return toast('Room codes are 4 letters');
-    G = {mode: 'online', host, me: myPid, myName: myName(), code, seats: host ? [{pid: myPid, name: myName()}] : [], seen: {}, s: null, sel: [], seenFx: 0, peekSeen: 0, botAt: 0, peers: [], status: 'Connecting…'};
+    G = {mode: 'online', host, me: myPid, myName: myName(), code, seats: host ? [{pid: myPid, name: myName()}] : [], seen: {}, s: null, sel: [], seenFx: host ? 0 : null, peekSeen: 0, botAt: 0, peers: [], status: 'Connecting…'};
     paint();
     try { G.net = await netOpen(code, onPeers, host); G.status = ''; publish(); loop(); paint(); }
     catch (e) { const m = String(e && e.message); G.status = m === 'claude-room' ? 'Online rooms inside Claude need you signed in and invited to the GOLA page by name (a public link can’t join rooms). Ask the person who shared GOLA to share it with you, or play on the GOLA phone app.' : m === 'code-taken' ? 'That room code is taken. Try again for a new one.' : m === 'no-room' ? `No room ${code} right now. Check the code, or ask the host to keep GOLA open.` : 'Couldn’t reach the internet for online rooms here. Try the GOLA phone app, or play vs bots / pass the phone.'; G.netFail = 1; paint(); }
@@ -3363,7 +3363,7 @@ const EB = (() => {
   const spot = pid => el && (pid === viewer() ? (el.querySelector('.eb-fan') || el.querySelector('.eb-me')) : el.querySelector(`.eb-opp[data-ebto="${CSS.escape(pid)}"]`));
   function animateFx() {
     const s = G.s, f = s.fx; if (!f || f.n === G.seenFx) return;
-    const first = !G.seenFx, prevTurn = G.turnSeen; G.seenFx = f.n; G.turnSeen = s.P[s.cur].pid + ':' + s.ver; if (first) return;
+    const first = G.seenFx == null, prevTurn = G.turnSeen; G.seenFx = f.n; G.turnSeen = s.P[s.cur].pid + ':' + s.ver; if (first) return;
     const box = fxNode; const who = f.pid && P(s, f.pid), nm = who ? who.name : '', vp = viewer();
     const deck = el.querySelector('.eb-deck'), disc = el.querySelector('.eb-disc');
     const show = (cls, html, ms) => { if (!box) return; box.className = 'eb-fx on ' + cls; box.innerHTML = html; clearTimeout(animateFx.t); animateFx.t = setTimeout(() => { box.className = 'eb-fx'; box.innerHTML = ''; }, ms); };
@@ -3455,7 +3455,7 @@ const EB = (() => {
     if (d.ebcreate != null) { const code = Array.from({length: 4}, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random() * 23)]).join(''); return online(code, true); }
     if (d.ebjoin != null) return online(el.querySelector('#ebcode').value, false);
     if (d.ebcopy != null) { try { navigator.clipboard.writeText(roomLink(G.code)).then(() => toast('Room link copied. Paste it in the gang chat!'), () => toast(roomLink(G.code), 5000)); } catch (er) { toast(roomLink(G.code), 5000); } return; }
-    if (d.ebrehost != null) { const hs = store.get('eb:host', null); if (!hs) return; online(hs.code, true).then(() => { if (G && G.host && !G.netFail) { G.seats = hs.seats; G.s = hs.s; G.s.tt = Date.now(); publish(); paint(); } }); return; }
+    if (d.ebrehost != null) { const hs = store.get('eb:host', null); if (!hs) return; online(hs.code, true).then(() => { if (G && G.host && !G.netFail) { G.seats = hs.seats; G.s = hs.s; G.seenFx = hs.s.fx.n; G.s.tt = Date.now(); publish(); paint(); } }); return; }
     if (d.ebaddbot != null && G && G.host && G.seats.length < MAXP) { const used = new Set(G.seats.map(x => x.name)); const pick = BOTS.find(([t]) => !used.has(t + ' Banisa')) || BOTS[0]; G.seats.push({pid: 'bot' + G.seats.length + Math.random().toString(36).slice(2, 5), name: pick[0] + ' Banisa', hero: pick[1], bot: 1}); publish(); return paint(); }
     if (d.ebstart != null && G && G.host && G.seats.length >= 2) { G.s = newGame(G.seats, (Math.random() * 4294967296) >>> 0, true); G.seenFx = 0; G.botAt = Date.now() + 1200; syncSeen(); commit(); store.set('eb:host', {code: G.code, s: G.s, seats: G.seats, at: Date.now()}); return; }
     if (d.ebagain != null && G && G.host) { const ps = G.s.P.map(p => ({pid: p.pid, name: p.name, hero: p.hero, bot: p.bot})); const coachWas = G.coach; G.s = newGame(ps, (Math.random() * 4294967296) >>> 0, G.mode === 'online'); G.seenFx = 0; G.shown = null; G.coach = coachWas; G.botAt = Date.now() + 1200; if (G.mode === 'online') syncSeen(); return commit(); }
