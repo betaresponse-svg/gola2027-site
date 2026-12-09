@@ -174,7 +174,21 @@
    "cast-naveen",
    "cast-pinni",
    "cast-seenayya",
-   "cast-sheet"
+   "cast-sheet",
+   "eb-1",
+   "eb-2",
+   "eb-3",
+   "eb-4",
+   "eb-5",
+   "eb-A",
+   "eb-B",
+   "eb-D",
+   "eb-F",
+   "eb-N",
+   "eb-R",
+   "eb-S",
+   "eb-T",
+   "eb-back"
   ],
   "howTo": "Run the ChatGPT prompts (imagePrompt.chatgpt, styleLock.castSheetPrompt), then: python3 tools/add_art.py \"Jan hero\" file.png ..."
  },
@@ -204,7 +218,7 @@
    "approximate": "Approximate",
    "tba": "Not yet announced"
   },
-  "generatedAt": "2026-12-08",
+  "generatedAt": "2026-12-09",
   "sources": [
    "https://telanganatoday.com/here-is-the-government-holiday-list-for-2027",
    "https://hindupad.com/hindu-festivals-2027/",
