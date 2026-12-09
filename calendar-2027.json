@@ -188,7 +188,19 @@
    "eb-R",
    "eb-S",
    "eb-T",
-   "eb-back"
+   "eb-back",
+   "spot-2027-01",
+   "spot-2027-02",
+   "spot-2027-03",
+   "spot-2027-04",
+   "spot-2027-05",
+   "spot-2027-06",
+   "spot-2027-07",
+   "spot-2027-08",
+   "spot-2027-09",
+   "spot-2027-10",
+   "spot-2027-11",
+   "spot-2027-12"
   ],
   "howTo": "Run the ChatGPT prompts (imagePrompt.chatgpt, styleLock.castSheetPrompt), then: python3 tools/add_art.py \"Jan hero\" file.png ..."
  },
