@@ -756,6 +756,7 @@ html.print .grid .tile,html.print .grid .tile .tart,html.print .mfigs,html.print
 .eb-step{width:40px;height:40px;border-radius:50%;border:2px solid #fff8;background:none;color:#fff;font-size:20px}
 .eb-n{font:400 20px GolaMark,sans-serif;min-width:70px;text-align:center}
 .eb-wide{width:100%}
+.eb-claude-room{font-size:13px;opacity:.85}.eb-claude-room summary{cursor:pointer;margin:2px 0 6px}
 .eb-warn{background:#E0301E33;border:1.5px dashed #ff9b8a;border-radius:6px;padding:8px 10px;font-size:14px;margin:0 12px}
 .eb-box .eb-warn{margin:0}
 .dim{opacity:.75}.small{font-size:12px}
@@ -3212,6 +3213,66 @@ const EB = (() => {
   // ---------- network: one presence object per device, everyone sees everyone's ----------
   const myPid = (() => { const q = /[?&]ebpid=([a-z0-9]{8})\b/.exec(location.search); if (q) return q[1]; let v = store.get('eb:pid', ''); if (!/^[a-z0-9]{8}$/.test(v)) { v = Math.random().toString(36).slice(2, 10).padEnd(8, '0'); store.set('eb:pid', v); } return v; })();
   const inClaude = () => !!(window.claude && typeof window.claude.use === 'function');
+  // ---- relay: MQTT over secure WebSocket via two public brokers at once. Phones on any network (mobile data,
+  // different countries, strict NAT) can always reach it; no accounts. Messages are public-ish: friendly game. ----
+  const WEB = 'https://betaresponse-svg.github.io/gola2027-site/';
+  function mqttConn(url, o) {
+    return new Promise((ok, no) => {
+      let ws, ready = false, buf = new Uint8Array(0), ping = 0, pid = 1;
+      try { ws = new WebSocket(url, 'mqtt'); } catch (e) { return no(e); }
+      ws.binaryType = 'arraybuffer';
+      const te = new TextEncoder(), td = new TextDecoder();
+      const cat = (...a) => { const n = a.reduce((t, x) => t + x.length, 0), out = new Uint8Array(n); let k = 0; for (const x of a) { out.set(x, k); k += x.length; } return out; };
+      const u16 = n => new Uint8Array([n >> 8 & 255, n & 255]);
+      const str = s => { const b = te.encode(s); return cat(u16(b.length), b); };
+      const rl = n => { const a = []; do { let d = n % 128; n = Math.floor(n / 128); if (n > 0) d |= 128; a.push(d); } while (n > 0); return new Uint8Array(a); };
+      const pkt = (h, body) => cat(new Uint8Array([h]), rl(body.length), body);
+      const send = u => { try { if (ws.readyState === 1) ws.send(u); } catch (e) {} };
+      const api = {
+        pub(topic, msg, retain) { send(pkt(0x30 | (retain ? 1 : 0), cat(str(topic), te.encode(msg)))); },
+        sub(filter) { send(pkt(0x82, cat(u16(pid++), str(filter), new Uint8Array([0])))); },
+        close() { clearInterval(ping); send(new Uint8Array([0xE0, 0])); try { ws.close(); } catch (e) {} },
+        get open() { return ready && ws.readyState === 1; }
+      };
+      const fail = () => { if (!ready) { try { ws.close(); } catch (e) {} no(new Error('relay')); } };
+      const to = setTimeout(fail, o.timeout || 7000);
+      ws.onopen = () => { const flags = 0x02 | (o.will ? 0x24 : 0); send(pkt(0x10, cat(str('MQTT'), new Uint8Array([4, flags, 0, 30]), str(o.clientId), o.will ? cat(str(o.will), u16(0)) : new Uint8Array(0)))); };
+      ws.onmessage = e => {
+        buf = cat(buf, new Uint8Array(e.data));
+        for (;;) {
+          if (buf.length < 2) return; let len = 0, mul = 1, i = 1, b;
+          do { if (i >= buf.length) return; b = buf[i++]; len += (b & 127) * mul; mul *= 128; } while (b & 128 && i < 5);
+          if (buf.length < i + len) return;
+          const type = buf[0] >> 4, qos = (buf[0] >> 1) & 3, body = buf.subarray(i, i + len); buf = buf.slice(i + len);
+          if (type === 2) { clearTimeout(to); if (body[1] === 0) { ready = true; ping = setInterval(() => send(new Uint8Array([0xC0, 0])), 20000); ok(api); } else fail(); }
+          else if (type === 3) { const tl = body[0] << 8 | body[1], topic = td.decode(body.subarray(2, 2 + tl)); try { o.onMsg(topic, td.decode(body.subarray(2 + tl + (qos ? 2 : 0)))); } catch (er) {} }
+        }
+      };
+      ws.onerror = () => fail();
+      ws.onclose = () => { clearInterval(ping); if (!ready) fail(); else { ready = false; o.onClose && o.onClose(); } };
+    });
+  }
+  async function relayOpen(name, onPeers) {
+    const q = /[?&]ebbroker=([^&]+)/.exec(location.search), urls = q ? [decodeURIComponent(q[1])] : ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+    const base = 'gola2027-banisa-v1/' + name, myT = base + '/p/' + myPid, mine = {d: {}, s: 0}, peers = new Map(), conns = new Map();
+    let closed = false;
+    const emit = () => onPeers([{id: myPid, me: true, d: mine.d}, ...[...peers.values()].map(v => ({id: v.id, me: false, d: v.d}))]);
+    const onMsg = (topic, txt) => {
+      const id = topic.slice(topic.lastIndexOf('/') + 1); if (!id || id === myPid) return;
+      if (!txt) { if (peers.delete(id)) emit(); return; }
+      let m; try { m = JSON.parse(txt); } catch (e) { return; }
+      if (!m || typeof m.s !== 'number' || !m.d || Date.now() - m.s > 6e5) return;
+      const old = peers.get(id); if (old && old.s >= m.s) { old.seen = Date.now(); return; }   // the same message from the second broker
+      peers.set(id, {id, d: m.d, s: m.s, seen: Date.now()}); emit();
+    };
+    const send = () => { mine.s = Math.max(Date.now(), mine.s + 1); const msg = JSON.stringify({s: mine.s, d: mine.d}); for (const c of conns.values()) if (c.open) c.pub(myT, msg, true); };
+    const connect = url => mqttConn(url, {clientId: 'gola-' + myPid + '-' + Math.random().toString(36).slice(2, 7), will: myT, onMsg, onClose: () => { conns.delete(url); if (!closed) setTimeout(() => !closed && connect(url).catch(() => {}), 2500); }})
+      .then(c => { if (closed) { c.close(); return c; } conns.set(url, c); c.sub(base + '/p/+'); send(); return c; });
+    const tries = urls.map(u => connect(u).catch(() => null));
+    await new Promise((ok, no) => { let left = tries.length; tries.forEach(t => t.then(c => { if (c) ok(); else if (--left === 0) no(new Error('relay')); })); });
+    const beat = setInterval(() => { send(); const t = Date.now(); let ch = false; for (const [k, v] of peers) if (t - v.seen > 20000) { peers.delete(k); ch = true; } if (ch) emit(); }, 6000);
+    return {kind: 'relay', publish(o) { mine.d = o; send(); emit(); }, close() { closed = true; clearInterval(beat); for (const c of conns.values()) { c.pub(myT, '', true); c.close(); } conns.clear(); }};
+  }
   async function netOpen(code, onPeers, host) {
     const name = 'eb-' + code.toLowerCase();
     if (/[?&]ebnet=bc\b/.test(location.search) && 'BroadcastChannel' in window) {  // same-device tabs (tests)
@@ -3228,6 +3289,7 @@ const EB = (() => {
       const off = r.onPeers(ch => onPeers(ch.peers.filter(p => p.kind !== 'agent').map(p => ({id: p.peer, me: p.isMe && p.sameTab, d: p.presence || {}}))), () => {});
       return {kind: 'claude', publish(o) { r.presence(o).catch(() => {}); }, close() { try { off(); r.leave(); } catch (e) {} }};
     }
+    if (!/[?&]ebnet=p2p\b/.test(location.search)) { try { return await relayOpen(name, onPeers); } catch (e) { /* no broker reachable: try peer-to-peer */ } }
     if (!('RTCPeerConnection' in window)) throw new Error('no-webrtc');
     if (!window.Peer) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'peerjs.min.js'; sc.onload = ok; sc.onerror = () => no(new Error('no-peerjs')); document.head.appendChild(sc); });
     const hid = 'gola-banisa-' + code.toLowerCase(), mine = {d: {}}, conns = new Map(), peers = new Map();
@@ -3317,7 +3379,7 @@ const EB = (() => {
     G = {mode: 'online', host, me: myPid, myName: myName(), code, seats: host ? [{pid: myPid, name: myName()}] : [], seen: {}, s: null, sel: [], seenFx: host ? 0 : null, peekSeen: 0, botAt: 0, peers: [], status: 'Connecting…'};
     paint();
     try { G.net = await netOpen(code, onPeers, host); G.status = ''; publish(); loop(); paint(); }
-    catch (e) { const m = String(e && e.message); G.status = m === 'claude-room' ? 'Online rooms inside Claude need you signed in and invited to the GOLA page by name (a public link can’t join rooms). Ask the person who shared GOLA to share it with you, or play on the GOLA phone app.' : m === 'code-taken' ? 'That room code is taken. Try again for a new one.' : m === 'no-room' ? `No room ${code} right now. Check the code, or ask the host to keep GOLA open.` : 'Couldn’t reach the internet for online rooms here. Try the GOLA phone app, or play vs bots / pass the phone.'; G.netFail = 1; paint(); }
+    catch (e) { const m = String(e && e.message); G.status = m === 'claude-room' ? 'Rooms on this Claude page only work for people signed in to Claude and invited to it. Use the GOLA web link instead: it works for everyone.' : m === 'code-taken' ? 'That room code is taken. Try again for a new one.' : m === 'no-room' ? `No room ${code} right now. Check the code, or ask the host to keep GOLA open.` : 'Couldn’t reach the internet for online rooms here. Try the GOLA phone app, or play vs bots / pass the phone.'; G.netFail = 1; paint(); }
   }
   function leave() { clearInterval(tm); if (G && G.net) G.net.close(); G = null; if (el) { el.classList.remove('on'); setTimeout(() => { if (el && !G) { el.remove(); el = null; root = fxNode = animNode = null; } }, 300); } }
 
@@ -3396,8 +3458,10 @@ const EB = (() => {
       <label class="eb-lab">Your name<input id="ebname" maxlength="16" value="${esc(myName())}" autocomplete="nickname"></label>
       ${resume}
       <section class="eb-box"><h3>Vs bots</h3><p>Fan-club bots with opinions.</p><div class="eb-row"><button class="eb-step" data-ebbots="-1" aria-label="Fewer bots">−</button><b class="eb-n">${bots} bot${bots > 1 ? 's' : ''}</b><button class="eb-step" data-ebbots="1" aria-label="More bots">+</button><button class="btn dark" data-ebplay>Play</button></div><button class="btn eb-wide" data-ebpractice>New? Practice with a coach</button></section>
-      <section class="eb-box"><h3>Online room</h3><p>Everyone on their own phone. Create a room and share the link.</p>
-        <div class="eb-row"><button class="btn dark" data-ebcreate>Create room</button><input id="ebcode" maxlength="4" placeholder="CODE" autocapitalize="characters" aria-label="Room code"><button class="btn" data-ebjoin>Join</button></div>${rehost}</section>
+      <section class="eb-box"><h3>Online room</h3>${inClaude() ? `<p>Online rooms run on the <b>GOLA web link</b>, so friends can join from any phone, no Claude account needed.</p>
+        <div class="eb-row"><a class="btn dark" href="${WEB}#banisa" target="_blank" rel="noopener">Open GOLA web ↗</a><button class="btn" data-ebcopyweb>Copy link</button></div>
+        <details class="eb-claude-room"><summary>Room here, for friends signed in to Claude</summary><div class="eb-row"><button class="btn" data-ebcreate>Create room</button><input id="ebcode" maxlength="4" placeholder="CODE" autocapitalize="characters" aria-label="Room code"><button class="btn" data-ebjoin>Join</button></div></details>` : `<p>Everyone on their own phone. Create a room and share the link.</p>
+        <div class="eb-row"><button class="btn dark" data-ebcreate>Create room</button><input id="ebcode" maxlength="4" placeholder="CODE" autocapitalize="characters" aria-label="Room code"><button class="btn" data-ebjoin>Join</button></div>`}${rehost}</section>
       <section class="eb-box"><h3>Pass the phone</h3><p>2 to 5 friends, one phone. Hands stay hidden between turns.</p><button class="btn dark" data-ebpass>Set up players</button></section>
       <button class="btn eb-wide" data-ebhelp>How to play &amp; all cards</button></main>`;
   }
@@ -3407,13 +3471,13 @@ const EB = (() => {
       ${ns.map((n, i) => `<div class="eb-row"><input class="ebpn" data-ebpn="${i}" maxlength="16" value="${esc(n)}" aria-label="Player ${i + 1}">${ns.length > 2 ? `<button class="eb-step" data-ebdel="${i}" aria-label="Remove">−</button>` : ''}</div>`).join('')}
       <div class="eb-row">${ns.length < MAXP ? '<button class="btn" data-ebadd>+ Player</button>' : ''}<button class="btn dark" data-ebpassgo>Start</button></div></section></main>`;
   }
-  const roomLink = code => inClaude() ? '' : location.origin + location.pathname + '#banisa-' + code.toLowerCase();
+  const roomLink = code => (inClaude() ? WEB : location.origin + location.pathname) + '#banisa-' + code.toLowerCase();
   function lobby() {
     const seats = G.seats || [], link = roomLink(G.code);
     const share = `🎬💣 Exploding Banisa! Join my room ${G.code}${link ? ': ' + link : ' (Open GOLA → Games → Exploding Banisa → Join)'}`;
     return `<main class="eb-menu"><section class="eb-box eb-lobby"><h3>${G.host ? 'Your room' : 'Joining room'}</h3>
       <div class="eb-bigcode">${esc(G.code)}</div>
-      ${G.status ? `<p class="eb-warn">${esc(G.status)}</p>` : ''}
+      ${G.status ? `<p class="eb-warn">${esc(G.status)}</p>` : ''}${G.netFail && inClaude() ? `<a class="btn dark eb-wide" href="${WEB}#banisa-${esc(String(G.code || '').toLowerCase())}" target="_blank" rel="noopener">Open this room on the GOLA web link ↗</a>` : ''}
       ${G.netFail ? '' : `<ol class="eb-seats">${seats.map(x => `<li>${esc(x.name)}${x.bot ? ' 🤖' : ''}${x.pid === myPid ? ' <em>you</em>' : ''}</li>`).join('') || '<li class="dim">Waiting for the host…</li>'}</ol>`}
       ${G.host && !G.netFail ? `<div class="eb-row"><a class="btn" href="${esc(wa(share))}" target="_blank" rel="noopener">Invite on WhatsApp</a>${link ? '<button class="btn" data-ebcopy>Copy link</button>' : ''}${seats.length < MAXP ? '<button class="btn" data-ebaddbot>+ Bot</button>' : ''}</div><button class="btn dark eb-wide" data-ebstart ${seats.length < 2 ? 'disabled' : ''}>${seats.length < 2 ? 'Waiting for friends…' : `Start with ${seats.length} players`}</button>` : ''}
       ${!G.host && !G.netFail ? `<p class="dim">${G.hostHere ? 'You’re in! The host starts the game.' : 'Looking for the host…'}</p>` : ''}
@@ -3670,6 +3734,7 @@ const EB = (() => {
     if (d.ebpassgo != null) { const ns = [...el.querySelectorAll('.ebpn')].map(x => x.value.trim().slice(0, 16)).filter(Boolean); if (ns.length < 2) return toast('Need at least 2 players'); return startLocal('pass', ns.map((n, i) => ({pid: 'p' + i, name: n}))); }
     if (d.ebcreate != null) { const code = Array.from({length: 4}, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random() * 23)]).join(''); return online(code, true); }
     if (d.ebjoin != null) return online(el.querySelector('#ebcode').value, false);
+    if (d.ebcopyweb != null) { const u = WEB + '#banisa'; try { navigator.clipboard.writeText(u).then(() => toast('GOLA web link copied. Paste it in the gang chat!'), () => toast(u, 5000)); } catch (er) { toast(u, 5000); } return; }
     if (d.ebcopy != null) { try { navigator.clipboard.writeText(roomLink(G.code)).then(() => toast('Room link copied. Paste it in the gang chat!'), () => toast(roomLink(G.code), 5000)); } catch (er) { toast(roomLink(G.code), 5000); } return; }
     if (d.ebrehost != null) { const hs = store.get('eb:host', null); if (!hs) return; online(hs.code, true).then(() => { if (G && G.host && !G.netFail) { G.seats = hs.seats; G.s = hs.s; G.seenFx = hs.s.fx.n; G.s.tt = Date.now(); publish(); paint(); } }); return; }
     if (d.ebaddbot != null && G && G.host && G.seats.length < MAXP) { const used = new Set(G.seats.map(x => x.name)); const pick = BOTS.find(([t]) => !used.has(t + ' Banisa')) || BOTS[0]; G.seats.push({pid: 'bot' + G.seats.length + Math.random().toString(36).slice(2, 5), name: pick[0] + ' Banisa', hero: pick[1], bot: 1}); publish(); return paint(); }
