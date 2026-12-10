@@ -1390,7 +1390,7 @@ function quizSheet(gid) {
   const wkHTML = wk.days.length ? `<details class="qweek"${sunday ? ' open' : ''}><summary>📊 This week's verdicts</summary>
      ${wk.mvp ? `<p class="qmvp">🏅 Gang MVP: <b>${esc(wk.mvp.nicks.join(' & '))}</b> · picked ${wk.mvp.n} day${wk.mvp.n === 1 ? '' : 's'}</p>` : ''}
      ${wk.days.map(d => `<div class="qwrow"><small>${esc(parse(d.iso).toLocaleDateString('en-US', {weekday: 'short'}))} · ${esc(d.q)}</small><b>${esc(d.win.join(' & '))}${d.mids.includes(devId()) ? ' (you!)' : ''}</b></div>`).join('')}
-     <div class="tools"><a class="btn dark" data-qweekshare href="${esc(wa(wkText))}" target="_blank" rel="noopener">Share the week</a></div></details>` : '';
+     <div class="tools"><a class="btn dark" data-qweekshare href="${esc(wa(wkText))}" target="_blank" rel="noopener">Share the week</a><button class="btn" data-qweekpic="${esc(gid)}">🖼️ As a picture</button></div></details>` : '';
   const tabs = xs.length > 1 ? `<div class="chips gtabs">${xs.map(x => `<button class="chip" data-quiz="${esc(x.id)}" aria-pressed="${x.id === gid}">${esc(x.name)}</button>`).join('')}</div>` : '';
   const tally = ppl.map(o => ({...o, n: votes.filter(v => v.pick === o.mid).length})).filter(t => t.n || opts.some(x => x.mid === t.mid)).sort((a, b) => b.n - a.n), top = tally[0] && tally[0].n ? tally.filter(t => t.n === tally[0].n) : [];
   const verdict = top.length ? `${top.map(t => t.nick).join(' & ')} (${top[0].n} of ${votes.length})` : '';
@@ -1411,7 +1411,7 @@ async function quizVote(gid, pick) {
   const me = meGet(); if (!me) return castSheet();
   const ds = new Set(quizDays()); ds.add(TODAY); store.set('q:days', [...ds].sort().slice(-60));
   await GS.pub(gid, `v/${ymd8()}/${devId()}`, {v: 1, day: ymd8(), voter: devId(), pick, nick: String(me.nick).slice(0, 20), streak: quizStreak(), at: Date.now()});
-  play('whistle'); quizSheet(gid); todayRefresh(); if (NATIVE) extraSync();
+  play('whistle'); quizSheet(gid); todayRefresh(); widgetSync(); if (NATIVE) extraSync();
 }
 // ---- This week in theatres: releases.json (refreshed every Monday from Wikipedia's film lists) ----
 let REL = null;
@@ -2663,6 +2663,7 @@ document.addEventListener('click', e => {
   if (el.dataset.me != null) return D && castSheet();
   if (el.dataset.castlater != null) { store.set('castLater', true); closeSheet(); return toast('Anytime: tap "Join the cast" up top'); }
   if (el.dataset.alarms != null) return alarmsSheet();
+  if (el.dataset.qweekpic) return quizWeekPic(el.dataset.qweekpic);
   if (el.dataset.react != null && el.dataset.iso) return reactSet(el.dataset.iso, el.dataset.react);
   if (el.dataset.notif != null) return notifSheet();
   if (el.dataset.ntest) return nTest(el.dataset.ntest);
@@ -2867,8 +2868,8 @@ try { if (!NATIVE && 'serviceWorker' in navigator && (location.protocol === 'htt
     const jm = /^#(?:join|gang)=([^&]+)/i.exec(location.hash), saved = store.get('invite', '');
     if (!jm && saved) { vault = await openVault(saved); if (!vault) store.set('invite', ''); }
     await gangMigrate();
-    GS.onChange.push(() => { if (!D) return; indexEvents(); countdown(); reactRefresh(); if (sheet.classList.contains('on') && shb.querySelector('.qq')) { const t = shb.querySelector('[data-quiz][aria-pressed=true]'); quizSheet(t ? t.dataset.quiz : undefined); } const pg = pager.children[cur], y = pg ? pg.scrollTop : 0; render(); if (pager.children[cur]) pager.children[cur].scrollTop = y; if (NATIVE && typeof extraSync === 'function') { extraSync(); dailySync(); } });
-    GS.start(); relLoad();
+    GS.onChange.push(() => { if (!D) return; indexEvents(); countdown(); reactRefresh(); widgetSync(); if (sheet.classList.contains('on') && shb.querySelector('.qq')) { const t = shb.querySelector('[data-quiz][aria-pressed=true]'); quizSheet(t ? t.dataset.quiz : undefined); } const pg = pager.children[cur], y = pg ? pg.scrollTop : 0; render(); if (pager.children[cur]) pager.children[cur].scrollTop = y; if (NATIVE && typeof extraSync === 'function') { extraSync(); dailySync(); } });
+    GS.start(); relLoad(); widgetSync();
     applyVault();
     if (store.get('sfx', null) === null) sfxOn = D.sfx.default !== 'off';
     $('#sfxb').setAttribute('aria-pressed', sfxOn);
@@ -2979,6 +2980,7 @@ const UISND = [
   ['[data-hero], [data-hero] *', 'uSpot'],
   ['[data-float]', 'uTicket'],
   ['[data-react]', 'uQuiz'],
+  ['[data-qweekpic]', 'uSend'],
   ['[data-date]', 'uStamp'],
   ['[data-eb]', 'uFuse'],
   ['[data-bingo], [data-bmark]', 'uDab'],
@@ -3241,6 +3243,41 @@ function cvContain(x, img, X, Y, W, H, alignBottom) { if (!img) return; const s 
 function cvRings(x, w, y) { for (let X = 30; X < w - 20; X += 46) { x.fillStyle = 'rgba(0,0,0,.3)'; x.beginPath(); x.ellipse(X + 9, y + 50, 8, 7, 0, 0, 6.283); x.fill();
   x.strokeStyle = '#1c1c1c'; x.lineWidth = 5; cvRound(x, X, y, 18, 54, 9); x.stroke(); x.fillStyle = 'rgba(255,255,255,.7)'; x.fillRect(X + 4, y + 6, 3, 34); } }
 async function fontsReady() { try { await Promise.all(['400 80px GolaHand, Bangers', '400 80px "Bebas Neue"', '800 30px GolaSans, system-ui, -apple-system, \'Segoe UI\', Roboto, sans-serif'].map(f => document.fonts.load(f)).concat(document.fonts.load('40px GolaTe', 'గోల'))); } catch (e) {} }
+/* ---------- the week's verdicts as a picture (1080 × 1350, fits a WhatsApp chat) ---------- */
+async function quizWeekCanvas(gid) {
+  await fontsReady(); const g = gangOf(gid) || gangsList()[0], wk = quizWeek(g.id), mi = TODAY.startsWith('2027') ? +TODAY.slice(5, 7) - 1 : 0, t = D.months[mi].theme;
+  const W = 1080, H = 1350, [c, x] = mkCanvas(W, H), on = t.onBg || '#fff', SANS = "GolaSans, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+  const gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, t.bg2 || t.bg); gr.addColorStop(.7, t.bg); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  cvRays(x, W / 2, 330, 1100, 'rgba(255,255,255,.12)'); cvDots(x, W, 600, 'rgba(0,0,0,.10)');
+  x.textAlign = 'center'; x.fillStyle = on; x.font = `800 30px ${SANS}`; x.fillText(`🎯 ${g.name.toUpperCase()} · WEEKLY VERDICTS`, W / 2, 90);
+  const mvp = wk.mvp; x.font = '400 112px GolaHand, Bangers'; x.fillText(mvp ? '🏅 GANG MVP' : 'NO VERDICTS YET', W / 2, 220);
+  if (mvp) {
+    const nm = mvp.nicks.join(' & ').toUpperCase(); let fs = 150; do { x.font = `400 ${fs}px GolaHand, Bangers`; fs -= 8; } while (x.measureText(nm).width > W - 140 && fs > 70);
+    x.lineWidth = 14; x.strokeStyle = '#111'; x.fillStyle = '#FFD23F'; x.strokeText(nm, W / 2, 380); x.fillText(nm, W / 2, 380);
+    x.fillStyle = on; x.font = `800 34px ${SANS}`; x.fillText(`picked on ${mvp.n} of ${wk.days.length} day${wk.days.length === 1 ? '' : 's'}`, W / 2, 450);
+  }
+  const rows = wk.days.slice(0, 7).reverse(), RH = 92, top = 520, ph = Math.max(1, rows.length) * RH + 40;
+  x.save(); x.fillStyle = '#fff'; x.strokeStyle = '#111'; x.lineWidth = 8; cvRound(x, 60, top, W - 120, ph, 36); x.fill(); x.stroke(); x.restore();
+  rows.forEach((d, k) => { const y = top + 20 + k * RH;
+    if (k) { x.fillStyle = 'rgba(0,0,0,.12)'; x.fillRect(100, y, W - 200, 2); }
+    x.textAlign = 'left'; x.fillStyle = '#666'; x.font = `700 24px ${SANS}`;
+    cvText(x, `${parse(d.iso).toLocaleDateString('en-US', {weekday: 'short'}).toUpperCase()} · ${d.q}`, 100, y + 34, W - 200, 28, 'left', 1);
+    x.fillStyle = '#111'; x.font = '400 46px GolaHand, Bangers'; x.fillText(`🏆 ${d.win.join(' & ')}${d.mids.includes(devId()) ? ' (me!)' : ''}`, 100, y + 80); });
+  if (!rows.length) { x.textAlign = 'center'; x.fillStyle = '#111'; x.font = `700 30px ${SANS}`; x.fillText('Vote this week and the verdicts land here.', W / 2, top + 70); }
+  x.textAlign = 'center'; x.fillStyle = on; x.font = `800 28px ${SANS}`; x.fillText('GOLA 2027  ·  వారం తీర్పులు', W / 2, H - 46);
+  return c;
+}
+async function quizWeekPic(gid) { toast('Printing the week… 🎞️'); const g = gangOf(gid) || gangsList()[0], c = await quizWeekCanvas(g.id), wk = quizWeek(g.id);
+  return shareImage(c, `GOLA-week-${ymd8()}.jpg`, `📊 ${g.name}: the week's verdicts on GOLA${wk.mvp ? ` · 🏅 MVP ${wk.mvp.nicks.join(' & ')}` : ''}`); }
+
+/* ---------- what the phone's home-screen widget shows under today's card ----------
+   Gang birthdays (month-day only) and whether you've answered today's question. It stays on the phone: handed to the
+   native widget through the app's own GolaWidgetData plugin. Nothing happens on the web. */
+function widgetSync() { const P = NPlug('GolaWidgetData'); if (!P || !D) return;
+  const g = gangsList()[0], me = meGet(), seen = new Set();
+  const bdays = bdayMembers().filter(p => !isMe(p) && /^\d\d-\d\d$/.test(p.birthday || '') && !seen.has(pKey(p)) && seen.add(pKey(p))).slice(0, 40).map(p => ({n: String(p.nick).slice(0, 20), md: p.birthday}));
+  const data = {v: 1, gang: g ? String(g.name).slice(0, 30) : null, me: me ? String(me.nick).slice(0, 20) : null, bdays, quiz: g ? {d: TODAY, voted: !!quizMine(g.id)} : null};
+  try { const r = P.set({json: JSON.stringify(data)}); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
 async function shareImage(c, name, text) {
   try {
     const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .92)), file = new File([blob], name, {type: 'image/jpeg'});
@@ -3571,7 +3608,7 @@ async function notifSheet() {
 }
 if (NATIVE) setTimeout(() => { radarSync(false); dailySync(); extraSync(); }, 3000);
 window.__gola = {uiSoundFor, notifSheet, closeSheet: () => closeSheet(), sfx: () => Object.keys(SFX),   // test hooks
-  gang: {nWeekly: () => nWeekly(), reactSet, reactsFor, quizOptions, quizWeek, quizPeople, devId, gangNewCode, gangIdOf, gangKeyOf, gSeal, gOpen, gAdminNew, gSign, gVerify, gangsList, gangsSave, gState, gStateSave, gMerge, cardOf, gangPeople, people: () => people(), bdayMembers: () => bdayMembers(), GS, startGang, joinGang, gangLeave, gangRemove, mqtt: mqttConn, gangsSheet: n => gangsSheet(n), cdLabel, countdown: () => countdown(), wishSheet: n => wishSheet(n), bdayNotifs, extraSync: () => extraSync(), quizFor, quizVotes: (g, d) => quizVotes(g, d), quizSheet: g => quizSheet(g), quizStreak: () => quizStreak(), releasesSheet: () => releasesSheet(), renderNow: () => render()}};
+  gang: {nWeekly: () => nWeekly(), reactSet, reactsFor, quizOptions, quizWeek, quizPeople, quizWeekCanvas, quizVote, widgetSync, devId, gangNewCode, gangIdOf, gangKeyOf, gSeal, gOpen, gAdminNew, gSign, gVerify, gangsList, gangsSave, gState, gStateSave, gMerge, cardOf, gangPeople, people: () => people(), bdayMembers: () => bdayMembers(), GS, startGang, joinGang, gangLeave, gangRemove, mqtt: mqttConn, gangsSheet: n => gangsSheet(n), cdLabel, countdown: () => countdown(), wishSheet: n => wishSheet(n), bdayNotifs, extraSync: () => extraSync(), quizFor, quizVotes: (g, d) => quizVotes(g, d), quizSheet: g => quizSheet(g), quizStreak: () => quizStreak(), releasesSheet: () => releasesSheet(), renderNow: () => render()}};
 if (NATIVE) setTimeout(async () => { const ln = LN(); if (!ln || store.get('nAsked', false) || document.querySelector('.sheet.on') || document.getElementById('intro') || document.getElementById('bdto')) return;
   try { if ((await ln.checkPermissions()).display === 'granted') return store.set('nAsked', true); } catch (e) { return; } store.set('nAsked', true); notifSheet(); }, 9000);
 
