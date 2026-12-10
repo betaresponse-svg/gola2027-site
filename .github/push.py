@@ -42,14 +42,19 @@ def open_blob(priv, blob):
 
 
 def due(plan, now_ms, sent):
-    """Jobs to send now: at <= now, not more than LATE_MS late, not sent before."""
+    """Jobs to send now: at <= now, not more than LATE_MS (or the job's own x minutes) late, not sent before."""
     out = []
     for j in (plan.get('jobs') or [])[:MAX_JOBS]:
         try:
             at, i = int(j['at']), str(j['i'])
         except (KeyError, TypeError, ValueError):
             continue
-        if i in sent or at > now_ms or at < now_ms - LATE_MS:
+        late = LATE_MS
+        try:
+            if j.get('x') is not None: late = max(60_000, min(LATE_MS, int(j['x']) * 60_000))   # a job can say "pointless after x minutes"
+        except (TypeError, ValueError):
+            pass
+        if i in sent or at > now_ms or at < now_ms - late:
             continue
         out.append(j)
     return sorted(out, key=lambda j: j['at'])

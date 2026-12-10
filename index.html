@@ -3849,7 +3849,7 @@ function wpPlan(now = Date.now()) {
   const route = x => x.nye ? '#nye' : x.daily ? '#d' + x.iso : x.quiz ? '#quiz' : x.movies ? '#movies' : x.bday ? '#gang' : x.month != null ? '#' + SLUG[x.month] : x.game ? '#banisa' : '#';
   const kind = x => x.nye ? 'nye' : x.daily ? 'card' : x.quiz ? 'quiz' : x.movies ? 'movies' : x.bday ? 'bday' : x.month != null ? 'month' : x.game ? 'game' : 'gola';
   const add = (n, t) => { if (!t || t <= now || t > end) return; const i = (hash(n.title + '|' + t) >>> 0).toString(36) + '-' + n.id; if (seen.has(i)) return; seen.add(i);
-    out.push({i, at: t, t: String(n.title).slice(0, 120), b: String(n.body || '').slice(0, 300), u: route(n.extra || {}), g: kind(n.extra || {}) + (n.extra && n.extra.bday ? n.id : '')}); };
+    out.push({i, at: t, t: String(n.title).slice(0, 120), b: String(n.body || '').slice(0, 300), u: route(n.extra || {}), g: kind(n.extra || {}) + (n.extra && n.extra.bday ? n.id : ''), ...(n.extra && n.extra.nye ? {x: 15} : {})}); };   // "5 minutes to 2027" is pointless 15 minutes late
   for (const n of [...(nIsOn('card') ? cardNotifs(now) : []), ...extraNotifs(now, 7)]) {
     if (n.schedule && n.schedule.at) add(n, new Date(n.schedule.at).getTime());
     else if (n.schedule && n.schedule.on) { const o = n.schedule.on; for (let k = 0; k < 8; k++) { const d = new Date(parse(TODAY).getTime() + k * 864e5 + 36e5); if (d.getDay() + 1 !== o.weekday) continue; d.setHours(o.hour, o.minute, 0, 0); add(n, d.getTime()); } }
