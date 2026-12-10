@@ -574,6 +574,37 @@ body{background:var(--bg)}
 #intro .dob select{font:700 18px GolaSans,system-ui,sans-serif;padding:10px 12px;border:2px solid #111;border-radius:12px;background:#fff;color:#111;min-height:48px}
 #intro .dob .btn{justify-content:center;min-height:52px;font-size:18px}#intro .dob .btn:disabled{opacity:.45}
 #intro .dob .lnk{background:none;border:0;color:#555;text-decoration:underline;font:600 14px GolaSans,system-ui,sans-serif;min-height:44px;cursor:pointer}
+#nyest{position:fixed;inset:0;z-index:950;color:#fff;background:radial-gradient(130% 85% at 50% 0%,#2a1a5e 0,#120c2c 55%,#07060f 100%);overflow-y:auto;overscroll-behavior:contain;opacity:0;transition:opacity .35s}
+#nyest.on{opacity:1}
+#nyest .stars{position:fixed;inset:0;pointer-events:none;background:radial-gradient(1.5px 1.5px at 8% 12%,#fff 50%,transparent 52%),radial-gradient(1px 1px at 22% 30%,#fff 50%,transparent 52%),radial-gradient(1.8px 1.8px at 37% 8%,#ffe9a8 50%,transparent 52%),radial-gradient(1px 1px at 51% 22%,#fff 50%,transparent 52%),radial-gradient(1.4px 1.4px at 66% 14%,#fff 50%,transparent 52%),radial-gradient(1px 1px at 79% 34%,#fff 50%,transparent 52%),radial-gradient(1.7px 1.7px at 91% 9%,#fff 50%,transparent 52%),radial-gradient(1px 1px at 14% 48%,#fff 50%,transparent 52%),radial-gradient(1.3px 1.3px at 86% 52%,#ffe9a8 50%,transparent 52%),radial-gradient(1px 1px at 44% 44%,#fff 50%,transparent 52%),radial-gradient(1.2px 1.2px at 60% 62%,#fff 50%,transparent 52%),radial-gradient(1px 1px at 5% 70%,#fff 50%,transparent 52%);animation:twinkle 2.6s ease-in-out infinite alternate}
+@keyframes twinkle{to{opacity:.55}}
+#nyest canvas.fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#nyest .x{position:fixed;z-index:5;top:calc(var(--sat,0px) + 12px);right:12px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.35);color:#fff;font-size:18px}
+#nyest .ny-in{position:relative;z-index:2;max-width:480px;margin:0 auto;padding:calc(var(--sat,0px) + 52px) 16px calc(var(--sab,0px) + 40px);display:grid;gap:14px;justify-items:center;text-align:center}
+#nyest .ny-k{margin:0;font:800 12px GolaSans,system-ui,sans-serif;letter-spacing:.14em;color:#FFD23F}
+#nyest .ny-logo{width:min(94vw,440px)}
+#nyest .ny-big small{display:block;font:700 14px GolaSans,system-ui,sans-serif;opacity:.75;letter-spacing:.04em}
+#nyest .ny-big b{display:block;font:400 clamp(58px,19vw,88px)/1 GolaHand,Bangers,Impact,sans-serif;color:#FFD23F;text-shadow:0 0 26px rgba(255,210,63,.5),0 5px 0 #000;font-variant-numeric:tabular-nums}
+#nyest .ny-cities{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#nyest .ny-cities span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:8px 12px;font:700 14px GolaSans,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#nyest .ny-cities span.done{background:#FFD23F;color:#111;border-color:#FFD23F}
+#nyest .ny-join{background:#FFD23F;color:#111;border:2px solid #000;min-height:52px;font-size:17px}
+#nyest.joined .ny-join,#nyest.released .ny-join,#nyest.released .ny-big,#nyest.released .ny-cities{display:none}
+#nyest .ny-happy h2{margin:0;font:400 clamp(46px,15vw,70px)/.92 GolaHand,Bangers,Impact,sans-serif;color:#FFD23F;text-shadow:0 0 30px rgba(255,210,63,.55),0 6px 0 #000;animation:nyhap .7s cubic-bezier(.2,1.5,.35,1)}
+#nyest .ny-happy p{margin:10px 0 12px;font:700 16px/1.35 GolaSans,system-ui,sans-serif}
+#nyest .ny-happy .tools{justify-content:center}
+@keyframes nyhap{from{transform:scale(2.4);opacity:0}}
+#nyest .ny-wish{width:100%;box-sizing:border-box;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:14px;text-align:left}
+#nyest .ny-wish h3{margin:0 0 8px;font:400 22px GolaHand,Bangers,Impact,sans-serif;letter-spacing:.02em}
+#nyest [data-nyw]{display:flex;gap:8px}#nyest [data-nyw] input{flex:1;min-width:0;min-height:46px;border-radius:12px;border:2px solid #fff;padding:8px 10px;font:600 15px GolaSans,system-ui,sans-serif;color:#111;background:#fff}
+#nyest.released [data-nyw]{display:none}
+#nyest .ny-ws{display:grid;gap:8px;margin-top:10px}
+#nyest .ny-ws p{margin:0;background:#fffaf0;color:#111;border-radius:12px;padding:8px 11px;font:600 14px/1.35 GolaSans,system-ui,sans-serif;transform:rotate(var(--r,0deg));box-shadow:0 3px 0 rgba(0,0,0,.35)}
+#nyest .ny-ws p b{display:block;font-size:12px;color:#c1121f;letter-spacing:.04em}#nyest .ny-ws p.none{background:none;color:#fff;opacity:.7;box-shadow:none;transform:none;padding:0}
+#nyest .ny-ten{position:fixed;inset:0;z-index:4;display:grid;place-items:center;pointer-events:none;font:400 min(62vw,330px)/1 GolaHand,Bangers,Impact,sans-serif;color:#FFD23F;text-shadow:0 0 60px rgba(255,210,63,.6),0 12px 0 #000}
+#nyest .ny-ten:empty{display:none}#nyest .ny-ten.hit{animation:tenhit .95s ease-out forwards}
+@keyframes tenhit{0%{transform:scale(1.9);opacity:0}14%{opacity:1}100%{transform:scale(.88);opacity:.12}}
+@media (prefers-reduced-motion:reduce){#nyest *{animation:none!important}}
 .llw{position:relative;display:block;width:100%;aspect-ratio:801/708}
 .llw>img,.llw>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .llw>img{object-fit:contain;-webkit-user-drag:none;-webkit-user-select:none;user-select:none}
@@ -1197,7 +1228,7 @@ async function gSign(priv, text) { const k = await crypto.subtle.importKey('jwk'
 // ---- Gangs on this phone: the list, each gang's state (meta, member cards, wishes, removals), merging ----
 const gangsList = () => store.get('gangs', []);
 const gangsSave = xs => store.set('gangs', xs);
-const gState = id => { const s = store.get('gang:' + id, null) || {}; return {meta: s.meta || null, members: s.members || {}, wishes: s.wishes || {}, removed: s.removed || {}, votes: s.votes || {}, reacts: s.reacts || {}}; };
+const gState = id => { const s = store.get('gang:' + id, null) || {}; return {meta: s.meta || null, members: s.members || {}, wishes: s.wishes || {}, removed: s.removed || {}, votes: s.votes || {}, reacts: s.reacts || {}, nye: s.nye || {}}; };
 const gStateSave = (id, st) => store.set('gang:' + id, st);
 const MID = /^[a-z0-9]{8}$/, MMDD = /^\d\d-\d\d$/;
 const ymd8 = (n = 0) => isoOf(new Date(parse(TODAY).getTime() + n * 864e5 + 36e5)).replace(/-/g, '');
@@ -1220,6 +1251,8 @@ function gMerge(st, kind, key, o) {
     const old = (st.reacts = st.reacts || {})[key]; if (old && at(old.at) >= at(o.at)) return false; const keep = ymd8(-30);
     for (const k of Object.keys(st.reacts)) if (k.slice(0, 8) < keep) delete st.reacts[k];
     if (day < keep) return false; st.reacts[key] = {v: 1, day, who, nick: String(o.nick || '').slice(0, 20), e: o.e, at: at(o.at)}; return true; }
+  if (kind === 'n') { if (!MID.test(key) || o.who !== key || typeof o.text !== 'string' || !o.text.trim() || gone(key)) return false; const old = (st.nye = st.nye || {})[key]; if (old && at(old.at) >= at(o.at)) return false;
+    st.nye[key] = {v: 1, who: key, nick: String(o.nick || '').slice(0, 20), text: o.text.slice(0, 100), at: at(o.at)}; return true; }
   if (kind === 'x') { if (!MID.test(key) || o.id !== key) return false; const old = st.removed[key]; if (old && at(old.at) >= at(o.at)) return false;
     st.removed[key] = o; if (st.members[key] && at(st.members[key].updated) <= at(o.at)) delete st.members[key];
     for (const [k, w] of Object.entries(st.wishes)) if ((w.from === key || w.to === key) && at(w.at) <= at(o.at)) delete st.wishes[k]; return true; }
@@ -1264,7 +1297,7 @@ GS.connect = url => mqttConn(url, {clientId: 'golag-' + devId() + '-' + Math.ran
 // a gang joined or started while connected: subscribe now
 GS.ensure = id => { if (GS.closed) return GS.start(); for (const c of GS.conns.values()) if (c.open) c.sub(GANG_T + id + '/#'); };
 const gangOf = id => gangsList().find(g => g.id === id);
-const gPath = path => { const p = String(path).split('/'); return p[0] === 'meta' && p.length === 1 ? ['meta', 'meta'] : (p[0] === 'm' || p[0] === 'x') && p.length === 2 ? [p[0], p[1]] : (p[0] === 'w' || p[0] === 'v' || p[0] === 'r') && p.length === 3 ? [p[0], p[1] + '/' + p[2]] : null; };
+const gPath = path => { const p = String(path).split('/'); return p[0] === 'meta' && p.length === 1 ? ['meta', 'meta'] : (p[0] === 'm' || p[0] === 'x' || p[0] === 'n') && p.length === 2 ? [p[0], p[1]] : (p[0] === 'w' || p[0] === 'v' || p[0] === 'r') && p.length === 3 ? [p[0], p[1] + '/' + p[2]] : null; };
 GS.merge = (id, kind, key, o) => { const st = gState(id); if (!gMerge(st, kind, key, o)) return false; gStateSave(id, st);
   if (kind === 'meta') { const xs = gangsList(), g = xs.find(x => x.id === id); if (g && g.name !== st.meta.name) { g.name = st.meta.name; gangsSave(xs); } }
   clearTimeout(GS.ct); GS.ct = setTimeout(() => GS.onChange.forEach(f => { try { f(id); } catch (e) {} }), 300); return true; };
@@ -1291,6 +1324,7 @@ GS.repair = async () => { for (const g of gangsList()) { const st = gState(g.id)
     if (st.meta) items.push(['meta', st.meta]);
     for (const [k, c] of Object.entries(st.members)) if (!st.removed[k]) items.push(['m/' + k, c]);
     for (const [k, w] of Object.entries(st.wishes)) items.push(['w/' + k, w]);
+    for (const [k, w] of Object.entries(st.nye || {})) items.push(['n/' + k, w]);
     for (const [k, x] of Object.entries(st.removed)) items.push(['x/' + k, x]);
     for (const [k, v] of Object.entries(st.votes || {})) if (k.slice(0, 8) >= ymd8(-1)) items.push(['v/' + k, v]);
     for (const [k, r] of Object.entries(st.reacts || {})) if (k.slice(0, 8) >= ymd8(-7)) items.push(['r/' + k, r]);
@@ -2872,7 +2906,7 @@ const ro = new ResizeObserver(() => { if (D) pager.scrollTo({left: cur * pager.c
 const deepDate = () => { const m = /^#d(2027-\d\d-\d\d)$/.exec(location.hash); if (!m || !byDate) return false; const i = +m[1].slice(5, 7) - 1; setCur(i, true); dateSheet(m[1]); return true; };
 // The phone widget's tap: open a 2027 day's card (native MainActivity retries until this returns true).
 window.__golaOpen = iso => { if (!D || !/^2027-\d\d-\d\d$/.test(String(iso))) return false; closeSheet(); history.replaceState(null, '', '#d' + iso); return deepDate(); };
-window.addEventListener('hashchange', () => { if ((location.hash === '#quiz' || location.hash === '#movies') && D) return golaRoute(location.hash); if (location.hash === '#banisa' && D) return EB.open(); const rm = /^#banisa-([a-z]{4})$/i.exec(location.hash); if (rm && D) return EB.join(rm[1]); const jm = /^#(?:join|gang)=([^&]+)/i.exec(location.hash); if (jm && D) return acceptInvite(decodeURIComponent(jm[1])); if (location.hash === '#gang' && D) return joined() ? castReveal() : gangsList().length ? gangsSheet() : gangLock('The gang'); if (location.hash === '#alarms' && D) return alarmsSheet(); if (location.hash === '#excuse') return excuseSheet(); if (location.hash === '#creator') { store.set('creator', !store.get('creator', false)); toast(store.get('creator', false) ? 'Creator mode on' : 'Creator mode off'); const y = pager.children[cur].scrollTop; render(); pager.children[cur].scrollTop = y; return; } if (location.hash === '#bingo') return bingoSheet(); if (location.hash === '#pinni') return pinniSheet(); if (location.hash === '#dle') return dleSheet(); if (location.hash === '#awards') return awSheet(); if (location.hash === '#awards-preview') { awPreview = true; return awSheet(); } if (deepDate()) return; const i = SLUG.indexOf(location.hash.slice(1)); if (i > -1 && i !== cur) go(i); });
+window.addEventListener('hashchange', () => { if ((location.hash === '#quiz' || location.hash === '#movies' || location.hash === '#nye') && D) return golaRoute(location.hash); if (location.hash === '#banisa' && D) return EB.open(); const rm = /^#banisa-([a-z]{4})$/i.exec(location.hash); if (rm && D) return EB.join(rm[1]); const jm = /^#(?:join|gang)=([^&]+)/i.exec(location.hash); if (jm && D) return acceptInvite(decodeURIComponent(jm[1])); if (location.hash === '#gang' && D) return joined() ? castReveal() : gangsList().length ? gangsSheet() : gangLock('The gang'); if (location.hash === '#alarms' && D) return alarmsSheet(); if (location.hash === '#excuse') return excuseSheet(); if (location.hash === '#creator') { store.set('creator', !store.get('creator', false)); toast(store.get('creator', false) ? 'Creator mode on' : 'Creator mode off'); const y = pager.children[cur].scrollTop; render(); pager.children[cur].scrollTop = y; return; } if (location.hash === '#bingo') return bingoSheet(); if (location.hash === '#pinni') return pinniSheet(); if (location.hash === '#dle') return dleSheet(); if (location.hash === '#awards') return awSheet(); if (location.hash === '#awards-preview') { awPreview = true; return awSheet(); } if (deepDate()) return; const i = SLUG.indexOf(location.hash.slice(1)); if (i > -1 && i !== cur) go(i); });
 
 // Box-office run: consecutive days the app was opened, with TFI milestone toasts.
 const RUN_MILES = {3: 'Hat-trick opening', 7: 'First week full', 25: 'Silver screen run', 50: '50 days centre', 100: '100 days centre 🎉', 175: 'Silver Jubilee 🏆', 365: 'Industry record. 365 days.'};
@@ -2905,6 +2939,7 @@ function countdown() {
   const el = $('#cd'), me = D && meGet();
   const run = store.get('run', 0), rt = run >= 2 ? ` · 🎞️ ${run}` : '';
   const lab = cdLabel(Date.now()); clearTimeout(countdown.t); countdown.t = setTimeout(countdown, lab && /\d\d:\d\d:\d\d$/.test(lab) ? 1000 - Date.now() % 1000 + 5 : 60000);
+  if (nyeDay() && Date.now() < nyeMid()) { el.textContent = `🎆 2027 in ${hms(Math.ceil((nyeMid() - Date.now()) / 1000) * 1000)}`; clearTimeout(countdown.t); countdown.t = setTimeout(countdown, 1000 - Date.now() % 1000 + 5); return; }
   if (me && me.nick && me.birthday && daysTo(me.birthday) === 0) { el.textContent = `🎂 Happy birthday, ${me.nick}!` + rt; return; }
   if (lab) { el.textContent = lab + rt; return; }
   const md = myBday();
@@ -2936,7 +2971,7 @@ try { if (!NATIVE && 'serviceWorker' in navigator && (location.protocol === 'htt
     if (jm) { await acceptInvite(decodeURIComponent(jm[1])); return; }
     if (h0 === '#gang') { joined() ? castReveal() : gangsList().length ? gangsSheet() : gangLock('The gang'); return; }
     if (h0 === '#alarms') { alarmsSheet(); return; }
-    if (h0 === '#quiz' || h0 === '#movies') { golaRoute(h0); return; }
+    if (h0 === '#quiz' || h0 === '#movies' || h0 === '#nye') { golaRoute(h0); return; }
     if (h0 === '#excuse') excuseSheet(); else if (h0 === '#banisa') EB.open(); else if (/^#banisa-[a-z]{4}$/i.test(h0)) EB.join(h0.slice(8)); else if (h0 === '#creator') { store.set('creator', !store.get('creator', false)); toast(store.get('creator', false) ? 'Creator mode on' : 'Creator mode off'); render(); } else if (h0 === '#bingo') bingoSheet(); else if (h0 === '#pinni') pinniSheet(); else if (h0 === '#dle') dleSheet(); else if (h0 === '#awards') awSheet(); else if (h0 === '#awards-preview') { awPreview = true; awSheet(); } else deepDate();
     const bd = people().find(p => p.birthday === TODAY.slice(5) && !bdayMembers().some(m => pKey(m) === pKey(p)) && !(isMe(p) && gangsList().length));   // gang members get the takeover instead
     if (bd && !store.get('entry:' + TODAY, false)) { store.set('entry:' + TODAY, true); heroEntry(bd.nick); }
@@ -3793,8 +3828,8 @@ async function wpSeal(obj) {
 // The next 8 days of reminders, as the sender wants them: {i: id, at: ms, t: title, b: body, u: where a tap goes, g: tag}
 function wpPlan(now = Date.now()) {
   if (!D) return []; const end = now + 8 * 864e5, out = [], seen = new Set();
-  const route = x => x.daily ? '#d' + x.iso : x.quiz ? '#quiz' : x.movies ? '#movies' : x.bday ? '#gang' : x.month != null ? '#' + SLUG[x.month] : x.game ? '#banisa' : '#';
-  const kind = x => x.daily ? 'card' : x.quiz ? 'quiz' : x.movies ? 'movies' : x.bday ? 'bday' : x.month != null ? 'month' : x.game ? 'game' : 'gola';
+  const route = x => x.nye ? '#nye' : x.daily ? '#d' + x.iso : x.quiz ? '#quiz' : x.movies ? '#movies' : x.bday ? '#gang' : x.month != null ? '#' + SLUG[x.month] : x.game ? '#banisa' : '#';
+  const kind = x => x.nye ? 'nye' : x.daily ? 'card' : x.quiz ? 'quiz' : x.movies ? 'movies' : x.bday ? 'bday' : x.month != null ? 'month' : x.game ? 'game' : 'gola';
   const add = (n, t) => { if (!t || t <= now || t > end) return; const i = (hash(n.title + '|' + t) >>> 0).toString(36) + '-' + n.id; if (seen.has(i)) return; seen.add(i);
     out.push({i, at: t, t: String(n.title).slice(0, 120), b: String(n.body || '').slice(0, 300), u: route(n.extra || {}), g: kind(n.extra || {}) + (n.extra && n.extra.bday ? n.id : '')}); };
   for (const n of [...(nIsOn('card') ? cardNotifs(now) : []), ...extraNotifs(now, 7)]) {
@@ -3845,7 +3880,7 @@ const wpNoteWanted = () => !NATIVE && !inClaude() && !wpOn() && meGet() && (wpOK
 function golaRoute(u) {
   if (!D || !u) return; const m = /^#d(2027-\d\d-\d\d)$/.exec(u);
   if (m) return window.__golaOpen(m[1]);
-  if (u === '#quiz') return quizSheet(); if (u === '#movies') return releasesSheet(); if (u === '#banisa') return EB.open();
+  if (u === '#nye') return nyeStage(); if (u === '#quiz') return quizSheet(); if (u === '#movies') return releasesSheet(); if (u === '#banisa') return EB.open();
   if (u === '#gang') return joined() ? castReveal() : gangsList().length ? gangsSheet() : gangLock('The gang');
   const i = SLUG.indexOf(u.slice(1)); if (i > -1) setCur(i, true);
 }
@@ -4120,6 +4155,8 @@ function extraNotifs(now = Date.now(), quizDays = 2) {
       out.push({id: 2000100 + k, title: `🗓️ ${m.name.en} 2027 is here · ${m.hero.season}`, body: m.hero.caption.teLatn, largeBody: m.hero.caption.teLatn, schedule: {at: t, allowWhileIdle: true}, extra: {month: mi}, ...nOpts('month')}); k++; } }
     if (nIsOn('quiz')) out.push(...quizNotifs(now, quizDays));
     if (nIsOn('movies')) out.push(...relNotifs(now));
+    const nyeT = new Date(2026, 11, 31, 23, 55);
+    if (nIsOn('month') && nyeT.getTime() > soon && store.get('nye', 0) !== 1) out.push({id: 2000500, title: '🎆 5 minutes to 2027!', body: 'GOLA lo countdown start ayyindi. Open chesi gang tho kalisi count cheyyi 🎇', schedule: {at: nyeT, allowWhileIdle: true}, extra: {nye: 1}, ...nOpts('month')});
     if (nIsOn('game')) out.push({id: 2000200, title: '💣 Friday game night', body: 'Exploding Banisa room ready. Evaru Disaster Talk ni tappinchukuntaro chuddam 😈', schedule: {on: {weekday: 6, hour: 20, minute: 0}, allowWhileIdle: true}, extra: {game: 1}, ...nOpts('game')});
     return out;
 }
@@ -4128,7 +4165,7 @@ async function extraSync() {
   try {
     const pm = await ln.checkPermissions(); if (pm.display !== 'granted') return;
     await nChannels();
-    const pend = await ln.getPending(), ours = (pend.notifications || []).filter(n => n.extra && (n.extra.bday || n.extra.month != null || n.extra.game || n.extra.quiz || n.extra.movies));
+    const pend = await ln.getPending(), ours = (pend.notifications || []).filter(n => n.extra && (n.extra.bday || n.extra.month != null || n.extra.game || n.extra.quiz || n.extra.movies || n.extra.nye));
     if (ours.length) await ln.cancel({notifications: ours.map(n => ({id: n.id}))});
     const out = extraNotifs(Date.now());
     if (out.length) await ln.schedule({notifications: out});
@@ -4141,6 +4178,7 @@ function nOpen(ev) {
   if (x.id && ev.actionId === 'done') return alMark(x.id, true);
   if (x.id && ev.actionId === 'skip') return alMark(x.id, false);
   if (x.id) return alCheckin();
+  if (x.nye) { closeSheet(); return nyeStage(); }
   if (x.game) { closeSheet(); return EB.open(); }
   if (x.quiz) return quizSheet(x.gid);
   if (x.movies) return releasesSheet();
@@ -4193,7 +4231,7 @@ async function notifSheet() {
    ${ln ? '' : '<p class="sub">While GOLA is open in your browser, alarms still ring with sound.</p>'}`, '#111');
 }
 if (NATIVE) setTimeout(() => { radarSync(false); dailySync(); extraSync(); }, 3000);
-window.__gola = {ll: LLX, music: () => ({state: OM.state, loop: !!(OM.src && OM.src.loop), dur: OM.buf ? OM.buf.duration : 0, gain: OM.g ? OM.g.gain.value : 0}), push: {seal: o => wpSeal(o), plan: () => wpPlan(), sync: () => wpSync()}, uiSoundFor, notifSheet, closeSheet: () => closeSheet(), sfx: () => Object.keys(SFX),   // test hooks
+window.__gola = {ll: LLX, nye: {open: o => nyeStage(o), fw: () => (NYE.fw ? NYE.fw.count() : 0), card: () => nyeCanvas()}, extraNotifs, music: () => ({state: OM.state, loop: !!(OM.src && OM.src.loop), dur: OM.buf ? OM.buf.duration : 0, gain: OM.g ? OM.g.gain.value : 0}), push: {seal: o => wpSeal(o), plan: () => wpPlan(), sync: () => wpSync()}, uiSoundFor, notifSheet, closeSheet: () => closeSheet(), sfx: () => Object.keys(SFX),   // test hooks
   gang: {nWeekly: () => nWeekly(), reactSet, reactsFor, quizOptions, quizWeek, quizPeople, quizWeekCanvas, quizVote, widgetSync, devId, gangNewCode, gangIdOf, gangKeyOf, gSeal, gOpen, gAdminNew, gSign, gVerify, gangsList, gangsSave, gState, gStateSave, gMerge, cardOf, gangPeople, people: () => people(), bdayMembers: () => bdayMembers(), GS, startGang, joinGang, gangLeave, gangRemove, mqtt: mqttConn, gangsSheet: n => gangsSheet(n), cdLabel, countdown: () => countdown(), wishSheet: n => wishSheet(n), bdayNotifs, extraSync: () => extraSync(), quizFor, quizVotes: (g, d) => quizVotes(g, d), quizSheet: g => quizSheet(g), quizStreak: () => quizStreak(), releasesSheet: () => releasesSheet(), renderNow: () => render()}};
 if (NATIVE) setTimeout(async () => { const ln = LN(); if (!ln || store.get('nAsked', false) || document.querySelector('.sheet.on') || document.getElementById('intro') || document.getElementById('bdto')) return;
   try { if ((await ln.checkPermissions()).display === 'granted') return store.set('nAsked', true); } catch (e) { return; } store.set('nAsked', true); notifSheet(); }, 9000);
@@ -4273,28 +4311,160 @@ function fxBurst(kind, X, Y, auto) {
 }
 document.addEventListener('pointerdown', e => { if (!FX || !e.target.closest) return; const mh = e.target.closest('.mh'); if (!mh || mh !== FX.cv.parentElement) return; const r = FX.cv.getBoundingClientRect(); fxBurst(FX.k.burst, e.clientX - r.left, e.clientY - r.top); }, {passive: true});
 
-/* ---------- New Year's Eve launch: live countdown, then 2027 "release" at midnight ---------- */
-function nyeShow(forced) {
-  if (PRINT || document.getElementById('bdto')) return;
-  const el = document.createElement('div'); el.id = 'bdto'; el.className = 'nye'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '2027 is here');
-  const bits = Array.from({length: 50}, (_, k) => `<i style="--x:${(k * 37) % 100};--d:${(k * 53) % 40 / 10};--s:${.7 + (k * 29 % 7) / 10};--r:${(k * 71) % 360}deg">${['🎆', '🎇', '✨', '🎉', '⭐'][k % 5]}</i>`).join('');
-  el.innerHTML = `<i class="rays"></i><div class="fall" aria-hidden="true">${bits}</div><div class="bd-in"><span class="bd-k">🎬 ${forced ? 'Preview · ' : ''}Now showing</span><h2 class="comic">2027</h2>
-    <p class="bd-name comic">GOLA released!</p><span class="bd-fan">Houseful · HYD + DFW</span><div class="bd-say"><p class="comic"></p></div>
-    <div class="bd-act"><a class="btn dark" href="${esc(wa('🎆 HAPPY NEW YEAR GANG! 2027 released. GOLA calendar first day first show 🎬'))}" target="_blank" rel="noopener">🎆 Wish the gang</a><button class="btn" data-bdclose>Enter 2027 →</button></div></div>`;
-  document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('on'));
-  snd('slam'); setTimeout(() => snd('whistle'), 500); setTimeout(() => snd('dhol'), 1100); buzz(60);
-  setTimeout(() => typeOut(el.querySelector('.bd-say p'), 'Resolutions loading… Jan 2 ki postpone. Happy New Year, gang! Ee year kuda plans cancel avvali, gola matram aagakudadu.', false), 900);
-  el.addEventListener('click', e => { if (e.target.closest('[data-bdclose]')) { el.classList.remove('on'); setTimeout(() => { el.remove(); go(0); }, 400); } });
+/* ---------- New Year's Eve (v35): the countdown night ----------
+   Dec 31: the top bar counts down to this phone's midnight, and the first open of the day opens the stage: the living logo
+   on a night sky, a big countdown, both midnights (Hyderabad goes first, at 12:30 PM in Dallas, with its own fireworks),
+   the gang's 2027 wishes (sealed over the gang relay like everything else), and "Join the countdown", which lets the
+   sounds and the music play. The last ten seconds count down big; at 12:00 the release: fireworks finale, the logo's bells,
+   HAPPY NEW YEAR and a share card. Missed it? The first open on Jan 1 shows the release. An alert at 11:55 PM calls
+   everyone in. ?nyedemo rehearses the whole night with midnight 20 seconds away. */
+var NYE = {el: null, fw: null, demo: 0, t: 0};   // var + function declarations: countdown() may ask before this runs
+function nyeMid() { return (NYE && NYE.demo) || new Date(2027, 0, 1).getTime(); }
+function nyeHyd() { return NYE && NYE.demo ? NYE.demo - 8000 : Date.UTC(2026, 11, 31, 18, 30); }
+function nyeDfw() { return (NYE && NYE.demo) || Date.UTC(2027, 0, 1, 6, 0); }
+function nyeDay(t = Date.now()) { const d = new Date(t); return d.getFullYear() === 2026 && d.getMonth() === 11 && d.getDate() === 31; }
+function nyeJan1(t = Date.now()) { const d = new Date(t); return d.getFullYear() === 2027 && d.getMonth() === 0 && d.getDate() === 1; }
+
+/* fireworks: rockets rise, burst into sparks that fall with gravity and fade */
+function nyeFw(cv) {
+  const x = cv.getContext('2d'), R = [], P = []; let W = 1, H = 1, rate = .35, acc = 0, last = performance.now(), raf = 0, on = true;
+  const COLS = [['#FFD23F', '#FFF4B8'], ['#FF5A5F', '#FFC2C4'], ['#2EC4B6', '#C4FFF8'], ['#9B5DE5', '#E6D2FF'], ['#F77F00', '#FFDDB0'], ['#FFFFFF', '#FFE9A8']];
+  const size = () => { const d = Math.min(2, window.devicePixelRatio || 1); W = cv.clientWidth || innerWidth; H = cv.clientHeight || innerHeight;
+    if (cv.width !== Math.round(W * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); } x.setTransform(d, 0, 0, d, 0, 0); };
+  const launch = big => { const [c1, c2] = COLS[Math.floor(Math.random() * COLS.length)], ty = H * (.1 + Math.random() * .32), g = 520;
+    R.push({x: W * (.12 + Math.random() * .76), y: H + 8, vx: (Math.random() - .5) * 50, vy: -Math.sqrt(2 * g * (H + 8 - ty)), g, c1, c2, big, kind: ['peony', 'peony', 'ring', 'willow'][Math.floor(Math.random() * 4)]}); };
+  const burst = r => { const n = r.big ? 110 : 72, sp = (r.big ? 1.3 : 1) * (Math.min(W, H) / 2.3);
+    for (let i = 0; i < n && P.length < 1100; i++) { const a = Math.PI * 2 * i / n + Math.random() * .08, v = r.kind === 'ring' ? sp : sp * (.25 + Math.random() * .75);
+      P.push({x: r.x, y: r.y, px: r.x, py: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0, max: r.kind === 'willow' ? 2.6 : 1.3 + Math.random() * .7, c: i % 3 ? r.c1 : r.c2, wil: r.kind === 'willow'}); }
+    P.push({flash: 1, x: r.x, y: r.y, life: 0, max: .18, c: r.c2});
+    if (NYE.el && NYE.el.classList.contains('joined') && sfxOn) try { const a = actx(); if (a) nyePop(a, r.big); } catch (e) {} };
+  const frame = now => { raf = 0; if (!on || !cv.isConnected) return; const dt = Math.min(.05, (now - last) / 1000); last = now; size();
+    acc += rate * dt; while (acc >= 1) { acc -= 1; launch(false); }
+    x.clearRect(0, 0, W, H); x.globalCompositeOperation = 'lighter';
+    for (let i = R.length - 1; i >= 0; i--) { const r = R[i]; r.vy += r.g * dt; r.x += r.vx * dt; r.y += r.vy * dt;
+      x.fillStyle = r.c2; x.beginPath(); x.arc(r.x, r.y, 2, 0, 7); x.fill();
+      x.strokeStyle = 'rgba(255,220,160,.5)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(r.x, r.y); x.lineTo(r.x - r.vx * .05, r.y - r.vy * .05); x.stroke();
+      if (r.vy > -40) { R.splice(i, 1); burst(r); } }
+    for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; p.life += dt; if (p.life >= p.max) { P.splice(i, 1); continue; } const k = 1 - p.life / p.max;
+      if (p.flash) { const g = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, 90); g.addColorStop(0, `rgba(255,250,230,${.55 * k})`); g.addColorStop(1, 'rgba(255,250,230,0)'); x.fillStyle = g; x.fillRect(p.x - 90, p.y - 90, 180, 180); continue; }
+      const drag = Math.pow(p.wil ? .35 : .22, dt); p.vx *= drag; p.vy = p.vy * drag + (p.wil ? 60 : 110) * dt; p.px = p.x; p.py = p.y; p.x += p.vx * dt; p.y += p.vy * dt;
+      x.globalAlpha = Math.min(1, k * 1.5); x.strokeStyle = p.c; x.lineWidth = p.wil ? 2.2 : 3; x.lineCap = 'round'; x.beginPath(); x.moveTo(p.px - (p.x - p.px) * 2, p.py - (p.y - p.py) * 2); x.lineTo(p.x, p.y); x.stroke();
+      x.globalAlpha = Math.min(1, k * 1.2) * .35; x.fillStyle = p.c; x.beginPath(); x.arc(p.x, p.y, 4.5, 0, 7); x.fill();
+      if (Math.random() < .08 * k) { x.fillStyle = '#fff'; x.fillRect(p.x, p.y, 1.6, 1.6); } }
+    x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+    raf = requestAnimationFrame(frame); };
+  raf = requestAnimationFrame(frame);
+  return {burst: (n, gap = 140) => { for (let i = 0; i < n; i++) setTimeout(() => on && launch(i % 3 === 0), i * gap); },
+    rate: r => { rate = r; }, count: () => R.length + P.length, stop: () => { on = false; if (raf) cancelAnimationFrame(raf); }};
 }
+function nyePop(a, big) {
+  const t = a.currentTime, n = noise(a, big ? .5 : .35), lp = a.createBiquadFilter(), g = a.createGain(); lp.type = 'lowpass'; lp.frequency.value = big ? 900 : 1400;
+  g.gain.setValueAtTime(big ? .5 : .32, t); g.gain.exponentialRampToValueAtTime(.001, t + (big ? .5 : .3)); n.connect(lp).connect(g).connect(a.destination); n.start(t);
+  for (let i = 0; i < 6; i++) { const d = .25 + Math.random() * .5, c = noise(a, .02), h = a.createBiquadFilter(), cg = a.createGain(); h.type = 'highpass'; h.frequency.value = 3500; cg.gain.value = .12;
+    c.connect(h).connect(cg).connect(a.destination); c.start(t + d); }
+}
+
+/* the gang's 2027 wishes: one per person per gang, sealed and retained on the relay ("n/<member>") */
+function nyeWishes() {
+  const out = [], seen = new Set();
+  for (const g of gangsList()) { const st = gState(g.id);
+    for (const w of Object.values(st.nye || {})) { if (st.removed[w.who]) continue; const k = w.nick + '|' + w.text; if (seen.has(k)) continue; seen.add(k); out.push({...w, mine: w.who === devId()}); } }
+  const own = store.get('nyeWish', null); if (own && !out.some(w => w.mine)) out.push({nick: (meGet() || {}).nick || 'You', text: own, at: Date.now(), mine: true});
+  return out.sort((a, b) => b.at - a.at).slice(0, 40);
+}
+function nyeWishHTML() {
+  const ws = nyeWishes();
+  return ws.length ? ws.map((w, i) => `<p style="--r:${((i * 37) % 7 - 3) * .6}deg"><b>${esc(w.mine ? 'You' : w.nick)}</b>${esc(w.text)}</p>`).join('')
+    : `<p class="none">No wishes yet. Be the first one, before the gang copies yours.</p>`;
+}
+
+async function nyeCanvas() {
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const g = c.getContext('2d');
+  try { await document.fonts.ready; } catch (e) {}
+  const bg = g.createLinearGradient(0, 0, 0, 1350); bg.addColorStop(0, '#2a1a5e'); bg.addColorStop(.62, '#120c2c'); bg.addColorStop(1, '#07060f'); g.fillStyle = bg; g.fillRect(0, 0, 1080, 1350);
+  for (let i = 0; i < 150; i++) { g.fillStyle = `rgba(255,255,255,${.25 + (i * 37 % 60) / 100})`; g.beginPath(); g.arc((i * 197) % 1080, (i * 131) % 820, .8 + (i % 3) * .7, 0, 7); g.fill(); }
+  [[170, 300, '#FFD23F'], [910, 260, '#FF5A5F'], [560, 120, '#2EC4B6'], [960, 690, '#9B5DE5'], [120, 740, '#F77F00']].forEach(([x, y, col], k) => {
+    g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 3; for (let i = 0; i < 40; i++) { const a = Math.PI * 2 * i / 40, r0 = 18, r1 = 70 + ((i * 13 + k * 7) % 5) * 12;
+      g.globalAlpha = .85; g.beginPath(); g.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); g.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); g.stroke();
+      g.beginPath(); g.arc(x + Math.cos(a) * (r1 + 9), y + Math.sin(a) * (r1 + 9), 3.2, 0, 7); g.fill(); } g.globalAlpha = 1; });
+  const rg = g.createRadialGradient(540, 640, 40, 540, 640, 560); rg.addColorStop(0, 'rgba(255,236,170,.5)'); rg.addColorStop(1, 'rgba(255,236,170,0)'); g.fillStyle = rg; g.fillRect(0, 0, 1080, 1350);
+  const img = await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = LL_SRC; });
+  if (img) g.drawImage(img, 100, 250, 880, 880 * LLH / LLW);
+  g.textAlign = 'center'; g.lineJoin = 'round';
+  const say = (t, y, font, fill, stroke) => { g.font = font; if (stroke) { g.lineWidth = 12; g.strokeStyle = stroke; g.strokeText(t, 540, y); } g.fillStyle = fill; g.fillText(t, 540, y); };
+  say('HAPPY NEW YEAR', 190, '400 118px GolaHand,Bangers,Impact,sans-serif', '#FFD23F', '#000');
+  say('Mana gang 2027 lo 🎆', 1120, '400 70px GolaHand,Bangers,Impact,sans-serif', '#fff', '#000');
+  const me = meGet(), names = [...new Set([me && me.nick, ...gangPeople().map(p => p.nick)].filter(Boolean))].slice(0, 16);
+  if (names.length) { g.font = '700 34px GolaSans,system-ui,sans-serif'; g.fillStyle = '#FFE9A8'; const lines = []; let cur = '';
+    for (const n of names) { const tryL = cur ? cur + ' · ' + n : n; if (g.measureText(tryL).width > 940 && cur) { lines.push(cur); cur = n; } else cur = tryL; } if (cur) lines.push(cur);
+    lines.slice(0, 2).forEach((l, i) => g.fillText(l, 540, 1190 + i * 46)); }
+  g.font = '600 26px GolaSans,system-ui,sans-serif'; g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText('GOLA 2027 · HYD + DFW', 540, 1310);
+  return c;
+}
+
+function nyeStage(o = {}) {
+  if (PRINT || !D) return;
+  if (document.getElementById('nyest')) return;
+  if (o.demo) NYE.demo = Date.now() + 20000;
+  const after = !NYE.demo && (o.after || Date.now() >= nyeMid()), me = meGet();
+  const el = document.createElement('div'); el.id = 'nyest'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', after ? '2027 is here' : "New Year's Eve countdown");
+  el.innerHTML = `<i class="stars" aria-hidden="true"></i><canvas class="fw" aria-hidden="true"></canvas><button class="x" data-nyx aria-label="Close">✕</button>
+    <div class="ny-in"><p class="ny-k">${o.preview ? 'PREVIEW · ' : NYE.demo ? 'REHEARSAL · ' : ''}GOLA 2027 · RELEASE NIGHT</p><div class="ny-logo" data-ll></div>
+      <div class="ny-big"><small>2027 releases in</small><b data-nyc>--:--:--</b></div>
+      <div class="ny-cities"><span data-city="hyd"></span><span data-city="dfw"></span></div>
+      <button class="btn ny-join" data-nyjoin>🔊 Join the countdown</button>
+      <div class="ny-happy" hidden><h2>HAPPY NEW YEAR<br>2027</h2><p>Mana gang 2027 lo 🎆 Ee year kuda plans cancel avvali, gola matram aagakudadu.</p>
+        <div class="tools"><a class="btn dark" href="${esc(wa('🎆 HAPPY NEW YEAR GANG! 2027 released. GOLA calendar first day first show 🎬'))}" target="_blank" rel="noopener">🎆 Wish the gang</a>
+        <button class="btn" data-nycard>📸 Share the card</button><button class="btn" data-nyclose>Enter 2027 →</button></div></div>
+      <section class="ny-wish"><h3>${after ? "The gang's 2027 wishes" : 'Your 2027 wish for the gang'}</h3>
+        <form data-nyw><input name="w" maxlength="100" placeholder="2027 lo nenu…" aria-label="Your 2027 wish" autocomplete="off"><button class="btn dark">Send</button></form>
+        <div class="ny-ws" aria-live="polite">${nyeWishHTML()}</div></section></div>
+    <div class="ny-ten" aria-live="assertive"></div>`;
+  document.body.appendChild(el); NYE.el = el; requestAnimationFrame(() => el.classList.add('on'));
+  const logo = livingLogo(el.querySelector('[data-ll]'), {tap: true});
+  NYE.fw = RM() ? null : nyeFw(el.querySelector('canvas.fw'));
+  const big = el.querySelector('[data-nyc]'), ten = el.querySelector('.ny-ten'), cities = {hyd: el.querySelector('[data-city=hyd]'), dfw: el.querySelector('[data-city=dfw]')};
+  let rel = false, lastTen = 0, hydDone = Date.now() >= nyeHyd();
+  const release = live => { if (rel) return; rel = true; if (!NYE.demo && !o.preview) store.set('nye', 1);
+    el.classList.add('released'); el.querySelector('.ny-happy').hidden = false; el.querySelector('.ny-wish h3').textContent = "The gang's 2027 wishes"; ten.textContent = '';
+    if (NYE.fw) { NYE.fw.burst(live ? 30 : 12, live ? 120 : 260); NYE.fw.rate(live ? 1.6 : .7); setTimeout(() => NYE.fw && NYE.fw.rate(.6), 15000); }
+    if (logo) setTimeout(() => logo.impact(), 150);
+    if (live) { snd('slam'); setTimeout(() => snd('whistle'), 350); setTimeout(() => snd('dhol'), 800); buzz(90); }
+    countdown(); };
+  const tick = () => { if (!el.isConnected) return; const t = Date.now(), left = nyeMid() - t;
+    if (left <= 0) { release(!after); return; }
+    const up = Math.ceil(left / 1000) * 1000; big.textContent = hms(up);
+    for (const [k, at, label] of [['hyd', nyeHyd(), '🇮🇳 Hyderabad'], ['dfw', nyeDfw(), '🇺🇸 DFW']]) { const l = at - t; cities[k].textContent = l > 0 ? `${label} · ${hms(Math.ceil(l / 1000) * 1000)}` : `${label} · in 2027 🎉`; cities[k].classList.toggle('done', l <= 0); }
+    if (!hydDone && t >= nyeHyd()) { hydDone = true;
+      if (Math.abs(nyeMid() - nyeHyd()) > 6e4) { toast(`🎆 Hyderabad is in 2027! Manaki inka ${hms(left)}`, 4000); if (NYE.fw) NYE.fw.burst(9, 200); if (el.classList.contains('joined')) snd('whistle'); } }
+    if (left <= 10000) { const n = Math.ceil(left / 1000); if (n !== lastTen) { lastTen = n; ten.textContent = n; ten.classList.remove('hit'); void ten.offsetWidth; ten.classList.add('hit');
+      if (el.classList.contains('joined')) snd('beep'); buzz(15); if (NYE.fw && n <= 3) NYE.fw.burst(2, 100); } }
+    NYE.t = setTimeout(tick, left < 1100 ? left + 5 : 1000 - t % 1000 + 5); };
+  if (after) { release(false); } else { if (NYE.fw) NYE.fw.rate(.25); tick(); }
+  const close = () => { clearTimeout(NYE.t); omStop(.6); if (NYE.fw) NYE.fw.stop(); NYE.fw = null; NYE.el = null; NYE.demo = 0; el.classList.remove('on'); setTimeout(() => el.remove(), 350); countdown(); };
+  el.addEventListener('click', async e => {
+    if (e.target.closest('[data-nyx], [data-nyclose]')) return close();
+    if (e.target.closest('[data-nyjoin]')) { el.classList.add('joined'); try { actx(); } catch (x) {} omPlay(); snd('chime'); return toast('You\'re in. Sound on 🔊'); }
+    const cb = e.target.closest('[data-nycard]'); if (cb) { cb.disabled = true; try { await shareImage(await nyeCanvas(), 'gola-2027-new-year.jpg', '🎆 Mana gang 2027 lo! GOLA 2027'); } finally { cb.disabled = false; } }
+  });
+  el.querySelector('[data-nyw]').addEventListener('submit', e => { e.preventDefault(); const inp = e.target.querySelector('input'), text = inp.value.trim().slice(0, 100); if (!text) return;
+    store.set('nyeWish', text); const m = meGet();
+    if (m && m.nick && gangsList().length) { for (const g of gangsList()) GS.pub(g.id, 'n/' + devId(), {v: 1, who: devId(), nick: m.nick.slice(0, 20), text, at: Date.now()}); toast('Sent to the gang 🎆'); }
+    else toast(gangsList().length ? 'Saved. Fill your casting call so the gang knows it\'s you' : 'Saved. Join a gang to send it to them');
+    inp.value = ''; snd('chime'); el.querySelector('.ny-ws').innerHTML = nyeWishHTML(); });
+}
+GS.onChange.push(() => { if (NYE.el) { const w = NYE.el.querySelector('.ny-ws'); if (w) w.innerHTML = nyeWishHTML(); } });
 function nyeTick() {
-  const now = new Date(), y = now.getFullYear(), m = now.getMonth(), d = now.getDate(), cd = $('#cd');
-  if (y === 2026 && m === 11 && d === 31) {
-    const left = new Date(2027, 0, 1) - now, h = Math.floor(left / 36e5), mi = Math.floor(left % 36e5 / 6e4), se = Math.floor(left % 6e4 / 1e3);
-    if (cd) cd.textContent = `🎆 2027 in ${pad(h)}:${pad(mi)}:${pad(se)}`; return setTimeout(nyeTick, 1000 - now.getMilliseconds());
-  }
-  if (y === 2027 && m === 0 && d === 1 && store.get('nye', 0) !== 1) { store.set('nye', 1); if (D) countdown(); return nyeShow(false); }
+  clearTimeout(nyeTick.t); const now = Date.now();
+  if (document.getElementById('intro')) { nyeTick.t = setTimeout(nyeTick, 1500); return; }
+  if (nyeDay(now)) { if (!store.get('nyeStage', 0)) { store.set('nyeStage', 1); nyeStage(); }
+    nyeTick.t = setTimeout(nyeTick, Math.max(1000, Math.min(6e4, nyeMid() - now + 200))); return; }
+  if (nyeJan1(now) && store.get('nye', 0) !== 1 && !document.getElementById('nyest')) nyeStage({after: true});
 }
-if (/[?&]nye\b/.test(location.search)) setTimeout(() => nyeShow(true), 1800); else setTimeout(nyeTick, 1200);
+document.getElementById('cd').addEventListener('click', e => { if (nyeDay() && D) { e.stopPropagation(); nyeStage(); } });
+if (/[?&]nyedemo\b/.test(location.search)) setTimeout(() => nyeStage({demo: true}), 1800);
+else if (/[?&]nye\b/.test(location.search)) setTimeout(() => nyeStage({after: true, preview: true}), 1800);
+else setTimeout(nyeTick, 1200);
 
 
 /* ---------- hand-made layer: rough.js draws every outline, pen circle, highlighter and doodle icon once at start-up ---------- */

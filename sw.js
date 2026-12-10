@@ -4,7 +4,7 @@
    - Art (art/*.webp): stale-while-revalidate, so a re-generated drawing reaches phones on the next open.
    - calendar-2027.json, gang-pack.json, releases.json: network-first, so new jokes ship without an app update.
    - Google Fonts: stale-while-revalidate. */
-const SHELL = 'gola-shell-v34', DATA = 'gola-data-v1', FONTS = 'gola-fonts-v1';
+const SHELL = 'gola-shell-v35', DATA = 'gola-data-v1', FONTS = 'gola-fonts-v1';
 const SHELL_FILES = ['./', 'index.html', 'art/logo-gola.webp', 'art/logo-gola-k.png', 'opening-loop.mp4', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'fonts/bangers.woff2', 'fonts/bebas-neue.woff2', 'fonts/ramabhadra.woff2', 'fonts/shantell-sans.woff2', 'fonts/permanent-marker.woff2', 'fonts/gochi-hand.woff2', 'fonts/gidugu.woff2', 'fonts/gola-ink.woff2'];
 
 self.addEventListener('install', e => {
