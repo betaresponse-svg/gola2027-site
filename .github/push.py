@@ -139,10 +139,20 @@ def run(now_ms, relay, priv, send):
     return n
 
 
+def norm_pem(s):
+    """A key pasted from a phone can lose its line breaks or gain spaces and \r: rebuild a clean PEM from it."""
+    import re
+    s = (s or '').replace('\r', '').strip()
+    m = re.search(r'-----BEGIN ([A-Z ]+)-----(.*?)-----END \1-----', s, re.S)
+    if not m: return s
+    body = re.sub(r'\s+', '', m.group(2))
+    return f'-----BEGIN {m.group(1)}-----\n' + '\n'.join(body[i:i + 64] for i in range(0, len(body), 64)) + f'\n-----END {m.group(1)}-----\n'
+
+
 def webpush_sender(vapid_pem):
     from py_vapid import Vapid
     from pywebpush import WebPushException, webpush
-    vapid = Vapid.from_pem(vapid_pem.encode())
+    vapid = Vapid.from_pem(norm_pem(vapid_pem).encode())
     claims_sub = 'https://betaresponse-svg.github.io/gola2027-site/'
 
     def send(sub, data):
@@ -166,7 +176,7 @@ def brokers_from_env():
 
 
 def main():
-    priv = serialization.load_pem_private_key(os.environ['SENDER_PRIV'].encode(), None)
+    priv = serialization.load_pem_private_key(norm_pem(os.environ['SENDER_PRIV']).encode(), None)
     send = webpush_sender(os.environ['VAPID_PRIVATE'])
     now_ms = int(os.environ.get('PUSH_NOW_MS') or time.time() * 1000)
     relay = Relay(brokers_from_env())
