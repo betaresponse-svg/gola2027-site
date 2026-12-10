@@ -616,6 +616,7 @@ details.more{margin:6px 0 4px;border:2px dashed rgba(255,255,255,.28);border-rad
 details.relmore{margin:8px 0 2px}details.relmore>summary{cursor:pointer;font-weight:800;opacity:.85;padding:6px 0}.rel.big .relt{font-size:17px}.rel.big{border-left:4px solid #FFD43B;padding-left:8px}
 .reacts{margin:10px 0 4px}.gxbar{display:flex;gap:8px}.gx{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid currentColor;background:transparent;color:inherit;font-size:20px;line-height:1}.gx b{font-size:14px}.gx.on{background:#FFD43B;color:#111;border-color:#111;transform:rotate(-3deg)}.gxn{margin:6px 0 0;font-size:13px;opacity:.8}
 details.qall,details.qweek{margin:10px 0}details.qall>summary,details.qweek>summary{cursor:pointer;font-weight:800;padding:6px 0}.qweek{border:1.5px dashed currentColor;border-radius:12px;padding:6px 12px;background:rgba(127,127,127,.07)}.qmvp{margin:4px 0 8px;font-size:16px}.qwrow{display:grid;gap:1px;padding:6px 0;border-top:1px solid rgba(127,127,127,.25)}.qwrow small{opacity:.72;font-size:12px;line-height:1.3}
+.wpbox{display:grid;gap:4px;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#FFF3B0;color:#111}.wpbox.on{background:#D7F7C8}.wpbox b{font-size:15px}.wpbox small{font-size:13px;line-height:1.35}.wpbox .tools{margin-top:6px}
 .nweek{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#fff6c2;color:#111;font-weight:700;font-size:14px;line-height:1.35}
 .nchips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.nchips .chip{background:rgba(0,0,0,.08);color:inherit}.nchips .chip[aria-pressed=true]{background:#111;color:#fff}
 #nban{position:fixed;left:50%;top:calc(var(--sat) + 8px);z-index:120;width:min(420px,94vw);display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:20px;background:rgba(250,250,252,.94);color:#111;
@@ -631,7 +632,7 @@ details.qall,details.qweek{margin:10px 0}details.qall>summary,details.qweek>summ
 .wstarters{margin-top:8px;flex-wrap:wrap}.wstarters .chip{background:rgba(0,0,0,.07);color:inherit;text-align:left}
 textarea[name=wish]{width:100%;box-sizing:border-box;font:600 16px GolaSans,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid rgba(0,0,0,.2);resize:none}
 .nmid{margin:0 0 8px;font-size:14px}.nmid span{flex:1}
-.today{display:flex;gap:10px;justify-content:center;margin:0 0 6px;padding:0 4px}
+.today{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 6px;padding:0 4px}.twrap{flex-basis:100%;display:flex;justify-content:center;align-items:center;gap:6px}.tnote.tw{rotate:-.6deg;background:#FFF3B0;max-width:none;flex-direction:row;gap:8px;align-items:baseline}.tnote.tw b{white-space:nowrap}.twx{border:0;background:transparent;color:inherit;font-size:20px;line-height:1;min-width:44px;min-height:44px;opacity:.7}
 .tnote{flex:1;max-width:220px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;border:0;border-radius:4px 4px 10px 4px;padding:8px 10px 9px;background:#FFF4A8;color:#1b1b1b;box-shadow:2px 4px 0 rgba(0,0,0,.25);rotate:-1.5deg;font:inherit;min-height:52px}
 .tnote+.tnote{rotate:1.2deg;background:#BDF2FF}.tnote b{font-size:14px}.tnote span{font-size:12px;opacity:.8}.tnote.done{background:#D7F7C8}.tnote.hot{background:#FFC9D6}
 .qq{font-size:24px;line-height:1.15;margin:4px 0 12px}.qopts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.qverdict{font-size:18px;margin:4px 0 8px}
@@ -1411,7 +1412,7 @@ async function quizVote(gid, pick) {
   const me = meGet(); if (!me) return castSheet();
   const ds = new Set(quizDays()); ds.add(TODAY); store.set('q:days', [...ds].sort().slice(-60));
   await GS.pub(gid, `v/${ymd8()}/${devId()}`, {v: 1, day: ymd8(), voter: devId(), pick, nick: String(me.nick).slice(0, 20), streak: quizStreak(), at: Date.now()});
-  play('whistle'); quizSheet(gid); todayRefresh(); widgetSync(); if (NATIVE) extraSync();
+  play('whistle'); quizSheet(gid); todayRefresh(); widgetSync(); wpSoon(); if (NATIVE) extraSync();
 }
 // ---- This week in theatres: releases.json (refreshed every Monday from Wikipedia's film lists) ----
 let REL = null;
@@ -1458,7 +1459,8 @@ function todayInner() {
   const nxt = REL && !big ? relRange(new Date(weekStart(1).getTime()), new Date(parse(TODAY).getTime() + 30 * 864e5)).find(relBig) : null;
   const line = n == null ? 'In theatres' : big ? `${big.t}${n > 1 ? ` + ${n - 1} more` : ''}${mine ? ' · your hero!' : ''}` : !n ? (nxt ? `Next: ${nxt.t}` : 'Nothing listed yet') : `${n} new film${n === 1 ? '' : 's'}${nxt ? ` · ${nxt.t} ${parse(nxt.d).toLocaleDateString('en-US', {month: 'short', day: 'numeric'})}` : ''}`;
   const m = `<button class="tnote tm${mine ? ' hot' : ''}" data-movies><b>🎟️ This week</b><span>${esc(line)}</span></button>`;
-  return q + m;
+  const w = !wpNoteWanted() ? '' : `<div class="twrap"><button class="tnote tw" ${wpIOSNeedsHome() ? 'data-notif' : 'data-wpon'}><b>${wpIOSNeedsHome() ? '📲 Add GOLA to your Home Screen' : '🔔 Turn on GOLA alerts'}</b><span>${wpIOSNeedsHome() ? 'then alerts work on iPhone' : 'cards, gang question, birthdays'}</span></button><button class="twx" data-wpnote aria-label="Hide">×</button></div>`;
+  return q + m + w;
 }
 const todayStrip = () => (typeof PRINT !== 'undefined' && PRINT) ? '' : `<div class="today">${todayInner()}</div>`;
 const todayRefresh = () => { const h = todayInner(); document.querySelectorAll('.today').forEach(el => { el.innerHTML = h; }); };
@@ -2663,14 +2665,17 @@ document.addEventListener('click', e => {
   if (el.dataset.me != null) return D && castSheet();
   if (el.dataset.castlater != null) { store.set('castLater', true); closeSheet(); return toast('Anytime: tap "Join the cast" up top'); }
   if (el.dataset.alarms != null) return alarmsSheet();
+  if (el.dataset.wpon != null) return wpEnable();
+  if (el.dataset.wpoff != null) return wpDisable();
+  if (el.dataset.wpnote != null) { store.set('wp:noteOff', true); return todayRefresh(); }
   if (el.dataset.qweekpic) return quizWeekPic(el.dataset.qweekpic);
   if (el.dataset.react != null && el.dataset.iso) return reactSet(el.dataset.iso, el.dataset.react);
   if (el.dataset.notif != null) return notifSheet();
   if (el.dataset.ntest) return nTest(el.dataset.ntest);
-  if (el.dataset.ntoggle) { const k = el.dataset.ntoggle, v = !nIsOn(k); if (k === 'card') store.set('daily', v); else if (k === 'radar') store.set('radar', v); else store.set('n:' + k, v);
+  if (el.dataset.ntoggle) { wpSoon(); const k = el.dataset.ntoggle, v = !nIsOn(k); if (k === 'card') store.set('daily', v); else if (k === 'radar') store.set('radar', v); else store.set('n:' + k, v);
     el.setAttribute('aria-pressed', v); toast(`${NKIND[k][0]}: ${v ? 'on 🔔' : 'off'}`); if (k === 'card') dailySync(); else if (k === 'radar') radarSync(false); else extraSync(); return; }
   if (el.dataset.nmid != null) { const v = !store.get('n:midnight', true); store.set('n:midnight', v); el.setAttribute('aria-pressed', v); extraSync(); return toast(v ? 'Midnight wishes on 🌙' : 'Midnight wishes off'); }
-  if (el.dataset.ntime) { store.set('n:cardAt', el.dataset.ntime); shb.querySelectorAll('[data-ntime]').forEach(b => b.setAttribute('aria-pressed', b === el)); const p = el.closest('.nrow') && el.closest('.nrow').querySelector('.sub'); if (p) p.textContent = nDesc('card'); dailySync(); return toast(`Card of the day at ${nice12(el.dataset.ntime)}`); }
+  if (el.dataset.ntime) { wpSoon(); store.set('n:cardAt', el.dataset.ntime); shb.querySelectorAll('[data-ntime]').forEach(b => b.setAttribute('aria-pressed', b === el)); const p = el.closest('.nrow') && el.closest('.nrow').querySelector('.sub'); if (p) p.textContent = nDesc('card'); dailySync(); return toast(`Card of the day at ${nice12(el.dataset.ntime)}`); }
   if (el.dataset.nperm != null) { const ln = LN(); if (!ln) return; ln.requestPermissions().then(pm => { store.set('alPerm', pm.display); if (pm.display === 'granted') { nSyncAll(); toast('Notifications on 🔔'); } else toast('Turn them on in Settings → GOLA 2027 → Notifications'); notifSheet(); }).catch(() => {}); return; }
   if (el.dataset.nexact != null) { const ln = LN(); if (ln && ln.changeExactNotificationSetting) ln.changeExactNotificationSetting().then(() => { alNativeSync(false); notifSheet(); }).catch(() => {}); return; }
   if (el.dataset.alnew != null) return alForm();
@@ -2817,7 +2822,7 @@ const ro = new ResizeObserver(() => { if (D) pager.scrollTo({left: cur * pager.c
 const deepDate = () => { const m = /^#d(2027-\d\d-\d\d)$/.exec(location.hash); if (!m || !byDate) return false; const i = +m[1].slice(5, 7) - 1; setCur(i, true); dateSheet(m[1]); return true; };
 // The phone widget's tap: open a 2027 day's card (native MainActivity retries until this returns true).
 window.__golaOpen = iso => { if (!D || !/^2027-\d\d-\d\d$/.test(String(iso))) return false; closeSheet(); history.replaceState(null, '', '#d' + iso); return deepDate(); };
-window.addEventListener('hashchange', () => { if (location.hash === '#banisa' && D) return EB.open(); const rm = /^#banisa-([a-z]{4})$/i.exec(location.hash); if (rm && D) return EB.join(rm[1]); const jm = /^#(?:join|gang)=([^&]+)/i.exec(location.hash); if (jm && D) return acceptInvite(decodeURIComponent(jm[1])); if (location.hash === '#gang' && D) return joined() ? castReveal() : gangsList().length ? gangsSheet() : gangLock('The gang'); if (location.hash === '#alarms' && D) return alarmsSheet(); if (location.hash === '#excuse') return excuseSheet(); if (location.hash === '#creator') { store.set('creator', !store.get('creator', false)); toast(store.get('creator', false) ? 'Creator mode on' : 'Creator mode off'); const y = pager.children[cur].scrollTop; render(); pager.children[cur].scrollTop = y; return; } if (location.hash === '#bingo') return bingoSheet(); if (location.hash === '#pinni') return pinniSheet(); if (location.hash === '#dle') return dleSheet(); if (location.hash === '#awards') return awSheet(); if (location.hash === '#awards-preview') { awPreview = true; return awSheet(); } if (deepDate()) return; const i = SLUG.indexOf(location.hash.slice(1)); if (i > -1 && i !== cur) go(i); });
+window.addEventListener('hashchange', () => { if ((location.hash === '#quiz' || location.hash === '#movies') && D) return golaRoute(location.hash); if (location.hash === '#banisa' && D) return EB.open(); const rm = /^#banisa-([a-z]{4})$/i.exec(location.hash); if (rm && D) return EB.join(rm[1]); const jm = /^#(?:join|gang)=([^&]+)/i.exec(location.hash); if (jm && D) return acceptInvite(decodeURIComponent(jm[1])); if (location.hash === '#gang' && D) return joined() ? castReveal() : gangsList().length ? gangsSheet() : gangLock('The gang'); if (location.hash === '#alarms' && D) return alarmsSheet(); if (location.hash === '#excuse') return excuseSheet(); if (location.hash === '#creator') { store.set('creator', !store.get('creator', false)); toast(store.get('creator', false) ? 'Creator mode on' : 'Creator mode off'); const y = pager.children[cur].scrollTop; render(); pager.children[cur].scrollTop = y; return; } if (location.hash === '#bingo') return bingoSheet(); if (location.hash === '#pinni') return pinniSheet(); if (location.hash === '#dle') return dleSheet(); if (location.hash === '#awards') return awSheet(); if (location.hash === '#awards-preview') { awPreview = true; return awSheet(); } if (deepDate()) return; const i = SLUG.indexOf(location.hash.slice(1)); if (i > -1 && i !== cur) go(i); });
 
 // Box-office run: consecutive days the app was opened, with TFI milestone toasts.
 const RUN_MILES = {3: 'Hat-trick opening', 7: 'First week full', 25: 'Silver screen run', 50: '50 days centre', 100: '100 days centre 🎉', 175: 'Silver Jubilee 🏆', 365: 'Industry record. 365 days.'};
@@ -2868,8 +2873,8 @@ try { if (!NATIVE && 'serviceWorker' in navigator && (location.protocol === 'htt
     const jm = /^#(?:join|gang)=([^&]+)/i.exec(location.hash), saved = store.get('invite', '');
     if (!jm && saved) { vault = await openVault(saved); if (!vault) store.set('invite', ''); }
     await gangMigrate();
-    GS.onChange.push(() => { if (!D) return; indexEvents(); countdown(); reactRefresh(); widgetSync(); if (sheet.classList.contains('on') && shb.querySelector('.qq')) { const t = shb.querySelector('[data-quiz][aria-pressed=true]'); quizSheet(t ? t.dataset.quiz : undefined); } const pg = pager.children[cur], y = pg ? pg.scrollTop : 0; render(); if (pager.children[cur]) pager.children[cur].scrollTop = y; if (NATIVE && typeof extraSync === 'function') { extraSync(); dailySync(); } });
-    GS.start(); relLoad(); widgetSync();
+    GS.onChange.push(() => { if (!D) return; indexEvents(); countdown(); reactRefresh(); widgetSync(); wpSoon(); if (sheet.classList.contains('on') && shb.querySelector('.qq')) { const t = shb.querySelector('[data-quiz][aria-pressed=true]'); quizSheet(t ? t.dataset.quiz : undefined); } const pg = pager.children[cur], y = pg ? pg.scrollTop : 0; render(); if (pager.children[cur]) pager.children[cur].scrollTop = y; if (NATIVE && typeof extraSync === 'function') { extraSync(); dailySync(); } });
+    GS.start(); relLoad(); widgetSync(); wpSoon();
     applyVault();
     if (store.get('sfx', null) === null) sfxOn = D.sfx.default !== 'off';
     $('#sfxb').setAttribute('aria-pressed', sfxOn);
@@ -2880,6 +2885,7 @@ try { if (!NATIVE && 'serviceWorker' in navigator && (location.protocol === 'htt
     if (jm) { await acceptInvite(decodeURIComponent(jm[1])); return; }
     if (h0 === '#gang') { joined() ? castReveal() : gangsList().length ? gangsSheet() : gangLock('The gang'); return; }
     if (h0 === '#alarms') { alarmsSheet(); return; }
+    if (h0 === '#quiz' || h0 === '#movies') { golaRoute(h0); return; }
     if (h0 === '#excuse') excuseSheet(); else if (h0 === '#banisa') EB.open(); else if (/^#banisa-[a-z]{4}$/i.test(h0)) EB.join(h0.slice(8)); else if (h0 === '#creator') { store.set('creator', !store.get('creator', false)); toast(store.get('creator', false) ? 'Creator mode on' : 'Creator mode off'); render(); } else if (h0 === '#bingo') bingoSheet(); else if (h0 === '#pinni') pinniSheet(); else if (h0 === '#dle') dleSheet(); else if (h0 === '#awards') awSheet(); else if (h0 === '#awards-preview') { awPreview = true; awSheet(); } else deepDate();
     const bd = people().find(p => p.birthday === TODAY.slice(5) && !bdayMembers().some(m => pKey(m) === pKey(p)) && !(isMe(p) && gangsList().length));   // gang members get the takeover instead
     if (bd && !store.get('entry:' + TODAY, false)) { store.set('entry:' + TODAY, true); heroEntry(bd.nick); }
@@ -2981,6 +2987,7 @@ const UISND = [
   ['[data-float]', 'uTicket'],
   ['[data-react]', 'uQuiz'],
   ['[data-qweekpic]', 'uSend'],
+  ['[data-wpon], [data-wpoff]', 'uBell2'],
   ['[data-date]', 'uStamp'],
   ['[data-eb]', 'uFuse'],
   ['[data-bingo], [data-bmark]', 'uDab'],
@@ -3278,6 +3285,86 @@ function widgetSync() { const P = NPlug('GolaWidgetData'); if (!P || !D) return;
   const bdays = bdayMembers().filter(p => !isMe(p) && /^\d\d-\d\d$/.test(p.birthday || '') && !seen.has(pKey(p)) && seen.add(pKey(p))).slice(0, 40).map(p => ({n: String(p.nick).slice(0, 20), md: p.birthday}));
   const data = {v: 1, gang: g ? String(g.name).slice(0, 30) : null, me: me ? String(me.nick).slice(0, 20) : null, bdays, quiz: g ? {d: TODAY, voted: !!quizMine(g.id)} : null};
   try { const r = P.set({json: JSON.stringify(data)}); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
+/* ---------- GOLA alerts without the phone app (iPhone Home Screen app, or any browser with Web Push) ----------
+   The phone works out its own reminders for the next 8 days (the same ones the phone app schedules), seals them to GOLA's
+   sender (P-256 ECDH + HKDF + AES-GCM) and leaves them on the gang relay. A free GitHub job in the public site repo
+   (.github/push.py, every 10 minutes) opens them and sends each one on time. It never sees the gang code. */
+const WP_VAPID = 'BIwUJjU7yLgWJ0lYAwjjSk2S6T1R3Xs0YMVN1ZbgBdJRbtT3ivXJC9jKX-h0kNFXYQYFGjyYkWD135Sk5_qiZHM', WP_SENDER = 'BDECH6CDxjeDYAdT5xBDfhOSiZzMAATLQEE3r5KCViEWIQV1dlUV5p3siu9zOldH2mJOkHUBXrBlum7OONpggI8', WP_ROOT = 'gola2027-push-v1';
+const wpOK = () => !NATIVE && !inClaude() && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const wpIOSNeedsHome = () => !NATIVE && /iPhone|iPad|iPod/.test(navigator.userAgent) && !(matchMedia('(display-mode: standalone)').matches || navigator.standalone);
+const wpOn = () => store.get('wp:on', false);
+const wpReg = () => window.__wpTestReg || navigator.serviceWorker.ready;
+const ue64 = u => { let s = ''; u.forEach(c => { s += String.fromCharCode(c); }); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const ud64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+async function wpSeal(obj) {
+  const te = new TextEncoder(), pub = await crypto.subtle.importKey('raw', ud64(window.__golaPushKey || WP_SENDER), {name: 'ECDH', namedCurve: 'P-256'}, false, []);
+  const eph = await crypto.subtle.generateKey({name: 'ECDH', namedCurve: 'P-256'}, true, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({name: 'ECDH', public: pub}, eph.privateKey, 256), hk = await crypto.subtle.importKey('raw', bits, 'HKDF', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: te.encode('gola-push-v1')}, hk, {name: 'AES-GCM', length: 256}, false, ['encrypt']);
+  const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, key, te.encode(JSON.stringify(obj))));
+  return JSON.stringify({v: 1, k: ue64(new Uint8Array(await crypto.subtle.exportKey('raw', eph.publicKey))), n: ue64(iv), c: ue64(ct)});
+}
+// The next 8 days of reminders, as the sender wants them: {i: id, at: ms, t: title, b: body, u: where a tap goes, g: tag}
+function wpPlan(now = Date.now()) {
+  if (!D) return []; const end = now + 8 * 864e5, out = [], seen = new Set();
+  const route = x => x.daily ? '#d' + x.iso : x.quiz ? '#quiz' : x.movies ? '#movies' : x.bday ? '#gang' : x.month != null ? '#' + SLUG[x.month] : x.game ? '#banisa' : '#';
+  const kind = x => x.daily ? 'card' : x.quiz ? 'quiz' : x.movies ? 'movies' : x.bday ? 'bday' : x.month != null ? 'month' : x.game ? 'game' : 'gola';
+  const add = (n, t) => { if (!t || t <= now || t > end) return; const i = (hash(n.title + '|' + t) >>> 0).toString(36) + '-' + n.id; if (seen.has(i)) return; seen.add(i);
+    out.push({i, at: t, t: String(n.title).slice(0, 120), b: String(n.body || '').slice(0, 300), u: route(n.extra || {}), g: kind(n.extra || {}) + (n.extra && n.extra.bday ? n.id : '')}); };
+  for (const n of [...(nIsOn('card') ? cardNotifs(now) : []), ...extraNotifs(now, 7)]) {
+    if (n.schedule && n.schedule.at) add(n, new Date(n.schedule.at).getTime());
+    else if (n.schedule && n.schedule.on) { const o = n.schedule.on; for (let k = 0; k < 8; k++) { const d = new Date(parse(TODAY).getTime() + k * 864e5 + 36e5); if (d.getDay() + 1 !== o.weekday) continue; d.setHours(o.hour, o.minute, 0, 0); add(n, d.getTime()); } }
+  }
+  return out.sort((a, b) => a.at - b.at).slice(0, 60);
+}
+async function wpSid(endpoint) { const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(endpoint))); return [...h.slice(0, 12)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+// Leave a retained message on every relay; resolves true if at least one took it.
+function wpPublish(topic, msg) {
+  return Promise.all(GS.urls().map(url => mqttConn(url, {clientId: 'golap-' + Math.random().toString(36).slice(2, 10), timeout: 7000})
+    .then(c => new Promise(ok => { c.pub(topic, msg, true); setTimeout(() => { try { c.close(); } catch (e) {} ok(true); }, 900); })).catch(() => false))).then(r => r.some(Boolean));
+}
+async function wpSync() {
+  if (!wpOn() || !wpOK() || !D) return false;
+  try { const reg = await wpReg(), sub = await reg.pushManager.getSubscription(); if (!sub) { store.set('wp:on', false); return false; }
+    const sj = sub.toJSON ? sub.toJSON() : sub, ok = await wpPublish(`${WP_ROOT}/s/${await wpSid(sj.endpoint)}`, await wpSeal({v: 1, sub: sj, jobs: wpPlan(), upd: Date.now()}));
+    if (ok) store.set('wp:last', Date.now()); return ok; } catch (e) { return false; }
+}
+let wpTimer = 0; const wpSoon = () => { if (!wpOn()) return; clearTimeout(wpTimer); wpTimer = setTimeout(wpSync, 2000); };
+async function wpEnable() {
+  if (wpIOSNeedsHome()) return toast('First add GOLA to your Home Screen: Share → Add to Home Screen');
+  if (!wpOK()) return toast('This browser can\u2019t do alerts. Android friends: get the GOLA app.');
+  try {
+    if ((await Notification.requestPermission()) !== 'granted') return toast('Alerts are blocked. Allow them in Settings → Notifications → GOLA.');
+    const reg = await wpReg(); let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: ud64(WP_VAPID)});
+    store.set('wp:on', true); toast('🔔 GOLA alerts are on');
+    wpSync().then(ok => { if (!ok) toast('Alerts are on. The relay is busy, so GOLA will retry next time you open it.'); });
+  } catch (e) { toast('Couldn\u2019t turn alerts on. Try again in a minute.'); }
+  todayRefresh(); if (sheet.classList.contains('on') && shb.querySelector('.wpbox')) notifSheet();
+}
+async function wpDisable() {
+  store.set('wp:on', false);
+  try { const reg = await wpReg(), sub = await reg.pushManager.getSubscription(); if (sub) { const sid = await wpSid((sub.toJSON ? sub.toJSON() : sub).endpoint); await sub.unsubscribe(); wpPublish(`${WP_ROOT}/s/${sid}`, ''); } } catch (e) {}
+  toast('Alerts off'); todayRefresh(); if (sheet.classList.contains('on') && shb.querySelector('.wpbox')) notifSheet();
+}
+function wpBox() {
+  if (NATIVE || inClaude()) return '';
+  if (wpOn()) return `<div class="wpbox on"><b>🔔 Alerts are on for this phone</b><small>Meme cards, the gang question, gang birthdays and Friday releases. They come through GOLA's free relay, usually within 10 minutes of the time. Your own ⏰ alarms need the Android app.</small><div class="tools"><button class="btn" data-wpoff>Turn off</button></div></div>`;
+  if (wpIOSNeedsHome()) return `<div class="wpbox"><b>📲 Alerts on iPhone</b><small>Tap Share → Add to Home Screen, open GOLA from your Home Screen, then come back here and turn alerts on. Needs iOS 16.4 or newer.</small></div>`;
+  if (wpOK()) return `<div class="wpbox"><b>🔔 Get GOLA alerts on this phone</b><small>Meme cards, the gang question, gang birthdays and Friday releases, never more than one a day for the daily stuff.</small><div class="tools"><button class="btn dark" data-wpon>Turn on alerts</button></div></div>`;
+  return '';
+}
+const wpNoteWanted = () => !NATIVE && !inClaude() && !wpOn() && meGet() && (wpOK() || wpIOSNeedsHome()) && !(window.Notification && Notification.permission === 'denied') && !store.get('wp:noteOff', false);
+// where a tapped alert goes (the service worker passes it on, or opens GOLA at it)
+function golaRoute(u) {
+  if (!D || !u) return; const m = /^#d(2027-\d\d-\d\d)$/.exec(u);
+  if (m) return window.__golaOpen(m[1]);
+  if (u === '#quiz') return quizSheet(); if (u === '#movies') return releasesSheet(); if (u === '#banisa') return EB.open();
+  if (u === '#gang') return joined() ? castReveal() : gangsList().length ? gangsSheet() : gangLock('The gang');
+  const i = SLUG.indexOf(u.slice(1)); if (i > -1) setCur(i, true);
+}
+try { if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.golaOpen) golaRoute(e.data.golaOpen); }); } catch (e) {}
+
 async function shareImage(c, name, text) {
   try {
     const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .92)), file = new File([blob], name, {type: 'image/jpeg'});
@@ -3455,17 +3542,23 @@ function shakeAsk() {
 if (window.DeviceMotionEvent && typeof window.DeviceMotionEvent.requestPermission !== 'function') shakeStart();
 
 /* ---------- card of the day (phone app) ---------- */
+// The next 4 meme-card mornings within 40 days (on card days the gang question rides along). Pure: also feeds web alerts.
+function cardNotifs(now = Date.now()) {
+  if (!D) return []; const [ch, cm] = nCardAt().split(':').map(Number), out = [];
+  for (let k = 0; k < 40 && out.length < 4; k++) { const d = new Date(parse(TODAY).getTime() + k * 864e5 + 36e5), iso = isoOf(d), card = cardFor(iso), at = parse(iso); at.setHours(ch, cm, 0, 0);
+    if (!card || at.getTime() < now + 6e4) continue;
+    const g = nIsOn('quiz') && gangsList()[0], wkIn = g && parse(iso).getDay() === 0 && quizWeek(g.id, iso).days.length, body = card.callout.caption.teLatn + (g ? `\n🎯 ${g.name} question: ${quizFor(g.id, iso)}${wkIn ? '\n📊 This week\u2019s verdicts are in.' : ''}` : '');
+    out.push({id: 310000 + out.length, title: `🎬 ${nice(iso)} · ${card.label.en}`, body, largeBody: body, schedule: {at, allowWhileIdle: true}, extra: {daily: 1, iso, ...(g ? {gid: g.id} : {})}, ...nOpts('card')}); }
+  return out;
+}
 async function dailySync() {
   const ln = LN(); if (!ln) return;
   try {
     const pm = await ln.checkPermissions(); if (pm.display !== 'granted') return;
     const pend = await ln.getPending(), ours = (pend.notifications || []).filter(n => n.extra && n.extra.daily);
     if (ours.length) await ln.cancel({notifications: ours.map(n => ({id: n.id}))});
-    if (!store.get('daily', true)) return; await nChannels(); const [ch, cm] = nCardAt().split(':').map(Number);
-    const out = []; for (let k = 0; k < 40 && out.length < 4; k++) { const d = new Date(parse(TODAY).getTime() + k * 864e5 + 36e5), iso = isoOf(d), card = cardFor(iso), at = parse(iso); at.setHours(ch, cm, 0, 0);
-      if (!card || at.getTime() < Date.now() + 6e4) continue;
-      const g = nIsOn('quiz') && gangsList()[0], wkIn = g && parse(iso).getDay() === 0 && quizWeek(g.id, iso).days.length, body = card.callout.caption.teLatn + (g ? `\n🎯 ${g.name} question: ${quizFor(g.id, iso)}${wkIn ? '\n📊 This week\u2019s verdicts are in.' : ''}` : '');
-      out.push({id: 310000 + out.length, title: `🎬 ${nice(iso)} · ${card.label.en}`, body, largeBody: body, schedule: {at, allowWhileIdle: true}, extra: {daily: 1, iso, ...(g ? {gid: g.id} : {})}, ...nOpts('card')}); }
+    if (!store.get('daily', true)) return; await nChannels();
+    const out = cardNotifs(Date.now());
     if (out.length) await ln.schedule({notifications: out});
   } catch (e) {}
 }
@@ -3497,7 +3590,7 @@ function quizYesterday(gid, iso, now) {
   const fin = parse(y); fin.setHours(21, 0, 0, 0); const n = {}; vs.forEach(v => { n[v.pick] = (n[v.pick] || 0) + 1; }); const top = Math.max(...Object.values(n));
   return now >= fin.getTime() && n[devId()] === top ? '😂 Yesterday the gang picked YOU.' : '🏆 Yesterday\u2019s verdict is in.';
 }
-function quizNotifs(now) {
+function quizNotifs(now, days = 2) {
   const g = gangsList()[0]; if (!g || !D) return []; const out = [], gname = g.name, at = (iso, h, m) => { const d = parse(iso); d.setHours(h, m, 0, 0); return d; }, tom = isoOf(new Date(parse(TODAY).getTime() + 864e5 + 36e5));
   const push = (id, t, title, body) => { if (t.getTime() > now + 6e4) out.push({id, title, body, largeBody: body, schedule: {at: t, allowWhileIdle: true}, extra: {quiz: 1, gid: g.id}, ...nOpts('quiz')}); };
   const live = (id, iso) => { if (quizCardDay(iso)) return; const sun = parse(iso).getDay() === 0 && quizWeek(g.id, iso).days.length, y = sun ? '📊 This week\u2019s verdicts are in, MVP inside.' : quizYesterday(g.id, iso, now), q = quizFor(g.id, iso); push(id, at(iso, 12, 30), `🎯 Today's ${gname} question is live`, y ? `${y} Today: ${q}` : q); };
@@ -3505,6 +3598,7 @@ function quizNotifs(now) {
   live(2000300, TODAY);
   if (!quizMine(g.id) && st >= 3) push(2000301, at(TODAY, 20, 0), `🔥 Your ${st}-day streak ends tonight`, 'One tap. Three seconds. Verdict at 9 PM.');
   live(2000303, tom);
+  for (let k = 2; k < days; k++) live(2000310 + k, isoOf(new Date(parse(TODAY).getTime() + k * 864e5 + 36e5)));   // web alerts plan a week ahead
   return out;
 }
 // About how many GOLA notifications a normal week brings with the current switches. Birthdays and your own alarms come on top.
@@ -3531,6 +3625,18 @@ function relNotifs(now) {
   return out;
 }
 // the 1st of each month, Friday game night (and birthdays, above)
+// Birthdays, the month, the gang question, releases, Friday game night. Pure: also feeds web alerts (quizDays: how many days of questions).
+function extraNotifs(now = Date.now(), quizDays = 2) {
+  if (!D) return [];
+    const out = [], soon = now + 6e4, at = (iso, h, m) => { const d = parse(iso); d.setHours(h, m, 0, 0); return d; }, dayN = n => isoOf(new Date(parse(TODAY).getTime() + n * 864e5 + 36e5));
+    if (nIsOn('bday')) out.push(...bdayNotifs(now));
+    if (nIsOn('month')) { let k = 0; for (let mi = 0; mi < 12 && k < 1; mi++) { const t = at(`2027-${pad2(mi + 1)}-01`, 9, 3); if (t.getTime() <= soon) continue; const m = D.months[mi];
+      out.push({id: 2000100 + k, title: `🗓️ ${m.name.en} 2027 is here · ${m.hero.season}`, body: m.hero.caption.teLatn, largeBody: m.hero.caption.teLatn, schedule: {at: t, allowWhileIdle: true}, extra: {month: mi}, ...nOpts('month')}); k++; } }
+    if (nIsOn('quiz')) out.push(...quizNotifs(now, quizDays));
+    if (nIsOn('movies')) out.push(...relNotifs(now));
+    if (nIsOn('game')) out.push({id: 2000200, title: '💣 Friday game night', body: 'Exploding Banisa room ready. Evaru Disaster Talk ni tappinchukuntaro chuddam 😈', schedule: {on: {weekday: 6, hour: 20, minute: 0}, allowWhileIdle: true}, extra: {game: 1}, ...nOpts('game')});
+    return out;
+}
 async function extraSync() {
   const ln = LN(); if (!ln || !D) return;
   try {
@@ -3538,13 +3644,7 @@ async function extraSync() {
     await nChannels();
     const pend = await ln.getPending(), ours = (pend.notifications || []).filter(n => n.extra && (n.extra.bday || n.extra.month != null || n.extra.game || n.extra.quiz || n.extra.movies));
     if (ours.length) await ln.cancel({notifications: ours.map(n => ({id: n.id}))});
-    const out = [], soon = Date.now() + 6e4, at = (iso, h, m) => { const d = parse(iso); d.setHours(h, m, 0, 0); return d; }, dayN = n => isoOf(new Date(parse(TODAY).getTime() + n * 864e5 + 36e5));
-    if (nIsOn('bday')) out.push(...bdayNotifs(Date.now()));
-    if (nIsOn('month')) { let k = 0; for (let mi = 0; mi < 12 && k < 1; mi++) { const t = at(`2027-${pad2(mi + 1)}-01`, 9, 3); if (t.getTime() <= soon) continue; const m = D.months[mi];
-      out.push({id: 2000100 + k, title: `🗓️ ${m.name.en} 2027 is here · ${m.hero.season}`, body: m.hero.caption.teLatn, largeBody: m.hero.caption.teLatn, schedule: {at: t, allowWhileIdle: true}, extra: {month: mi}, ...nOpts('month')}); k++; } }
-    if (nIsOn('quiz')) out.push(...quizNotifs(Date.now()));
-    if (nIsOn('movies')) out.push(...relNotifs(Date.now()));
-    if (nIsOn('game')) out.push({id: 2000200, title: '💣 Friday game night', body: 'Exploding Banisa room ready. Evaru Disaster Talk ni tappinchukuntaro chuddam 😈', schedule: {on: {weekday: 6, hour: 20, minute: 0}, allowWhileIdle: true}, extra: {game: 1}, ...nOpts('game')});
+    const out = extraNotifs(Date.now());
     if (out.length) await ln.schedule({notifications: out});
   } catch (e) {}
 }
@@ -3597,7 +3697,7 @@ async function notifSheet() {
   if (ln) { try { perm = (await ln.checkPermissions()).display; } catch (e) { perm = 'prompt'; } exact = await nExactOK(); }
   const on = NLIST.filter(([k]) => k !== 'alarm' && nIsOn(k)).length, total = NLIST.length - 1;
   openSheet(`<div class="shd"><h2 id="sht">🔔 Notifications<span class="te">నోటిఫికేషన్స్</span></h2><button class="x" aria-label="Close">×</button></div>
-   <p class="sub">${ln ? `Each kind has its own sound, so you know it’s GOLA (and which GOLA) before you look. ${on} of ${total} on.` : 'Real notifications come with the GOLA phone app, even when it’s closed. Here, tap Test to see and hear each one.'}</p>
+   ${ln ? '' : wpBox()}<p class="sub">${ln ? `Each kind has its own sound, so you know it’s GOLA (and which GOLA) before you look. ${on} of ${total} on.` : (wpOK() || wpIOSNeedsHome() ? 'The switches below decide which alerts this phone gets. Tap Test to see and hear each one.' : 'Real notifications come with the GOLA phone app, even when it’s closed. Here, tap Test to see and hear each one.')}</p>
    <p class="nweek">📬 About ${nWeekly()} a week, never more than one a day for the daily stuff. Birthdays and your own alarms come on top.</p>
    ${ln && perm !== 'granted' ? '<button class="btn dark eb-wide" data-nperm>🔔 Turn on notifications</button>' : ''}
    ${ln && !exact ? '<div class="blk"><b>⏱ Alarms on the dot</b><p class="sub" style="margin:4px 0 8px">Android can run alarms a few minutes late. Allow exact alarms and they ring on time.</p><button class="btn" data-nexact>Allow exact alarms</button></div>' : ''}
@@ -3607,7 +3707,7 @@ async function notifSheet() {
    ${ln ? '' : '<p class="sub">While GOLA is open in your browser, alarms still ring with sound.</p>'}`, '#111');
 }
 if (NATIVE) setTimeout(() => { radarSync(false); dailySync(); extraSync(); }, 3000);
-window.__gola = {uiSoundFor, notifSheet, closeSheet: () => closeSheet(), sfx: () => Object.keys(SFX),   // test hooks
+window.__gola = {push: {seal: o => wpSeal(o), plan: () => wpPlan(), sync: () => wpSync()}, uiSoundFor, notifSheet, closeSheet: () => closeSheet(), sfx: () => Object.keys(SFX),   // test hooks
   gang: {nWeekly: () => nWeekly(), reactSet, reactsFor, quizOptions, quizWeek, quizPeople, quizWeekCanvas, quizVote, widgetSync, devId, gangNewCode, gangIdOf, gangKeyOf, gSeal, gOpen, gAdminNew, gSign, gVerify, gangsList, gangsSave, gState, gStateSave, gMerge, cardOf, gangPeople, people: () => people(), bdayMembers: () => bdayMembers(), GS, startGang, joinGang, gangLeave, gangRemove, mqtt: mqttConn, gangsSheet: n => gangsSheet(n), cdLabel, countdown: () => countdown(), wishSheet: n => wishSheet(n), bdayNotifs, extraSync: () => extraSync(), quizFor, quizVotes: (g, d) => quizVotes(g, d), quizSheet: g => quizSheet(g), quizStreak: () => quizStreak(), releasesSheet: () => releasesSheet(), renderNow: () => render()}};
 if (NATIVE) setTimeout(async () => { const ln = LN(); if (!ln || store.get('nAsked', false) || document.querySelector('.sheet.on') || document.getElementById('intro') || document.getElementById('bdto')) return;
   try { if ((await ln.checkPermissions()).display === 'granted') return store.set('nAsked', true); } catch (e) { return; } store.set('nAsked', true); notifSheet(); }, 9000);

@@ -1,0 +1,38 @@
+# GOLA alerts for the iPhone Home Screen app (and any browser that turned them on): every 10 minutes, send the
+# reminders that are due. See .github/push.py. Free: standard runners cost nothing in a public repository.
+# Needs two repository secrets: GOLA_PUSH_SENDER and GOLA_PUSH_VAPID (P-256 private keys, PEM).
+name: GOLA alerts (web push)
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: gola-push
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      HAS_KEYS: ${{ secrets.GOLA_PUSH_SENDER != '' && secrets.GOLA_PUSH_VAPID != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: env.HAS_KEYS == 'true'
+        run: pip install -q "paho-mqtt>=2,<3" "pywebpush>=2,<3" cryptography
+      - name: Send what's due
+        if: env.HAS_KEYS == 'true'
+        env:
+          SENDER_PRIV: ${{ secrets.GOLA_PUSH_SENDER }}
+          VAPID_PRIVATE: ${{ secrets.GOLA_PUSH_VAPID }}
+        run: python .github/push.py

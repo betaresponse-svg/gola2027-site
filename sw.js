@@ -4,7 +4,7 @@
    - Art (art/*.webp): stale-while-revalidate, so a re-generated drawing reaches phones on the next open.
    - calendar-2027.json, gang-pack.json, releases.json: network-first, so new jokes ship without an app update.
    - Google Fonts: stale-while-revalidate. */
-const SHELL = 'gola-shell-v31', DATA = 'gola-data-v1', FONTS = 'gola-fonts-v1';
+const SHELL = 'gola-shell-v32', DATA = 'gola-data-v1', FONTS = 'gola-fonts-v1';
 const SHELL_FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'fonts/bangers.woff2', 'fonts/bebas-neue.woff2', 'fonts/ramabhadra.woff2', 'fonts/shantell-sans.woff2', 'fonts/permanent-marker.woff2', 'fonts/gochi-hand.woff2', 'fonts/gidugu.woff2', 'fonts/gola-ink.woff2'];
 
 self.addEventListener('install', e => {
@@ -49,4 +49,21 @@ self.addEventListener('fetch', e => {
       return r;
     })));
   }
+});
+
+// ---- GOLA alerts (Web Push from .github/push.py in the site repo): show it, and open GOLA where it points ----
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = {t: 'GOLA 2027', b: e.data ? e.data.text() : ''}; }
+  e.waitUntil(self.registration.showNotification(d.t || 'GOLA 2027', {
+    body: d.b || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: d.g || undefined, renotify: !!d.g, data: {u: d.u || '#'}
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const u = (e.notification.data && e.notification.data.u) || '#';
+  e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(cs => {
+    for (const c of cs) if ('focus' in c) { c.postMessage({golaOpen: u}); return c.focus(); }   // the page routes it (golaRoute)
+    return self.clients.openWindow(new URL('./' + u, self.registration.scope).href);
+  }));
 });
