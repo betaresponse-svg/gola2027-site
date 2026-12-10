@@ -598,6 +598,24 @@ body{background:var(--bg)}
 /* ===== print mode ===== */
 html.print,html.print body{overflow:visible!important;height:auto!important;background:#fff}
 html.print .top,html.print .dock,html.print #tip,html.print .xtra,html.print .dlebar,html.print .awbar,html.print .radar,html.print .say2,html.print #intro,html.print .install{display:none!important}
+.flipfx{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden;contain:strict}
+.flipfx>.page{position:absolute;inset:0;width:100%;height:100%;overflow:hidden!important;flex:none;scroll-snap-align:none}
+.flipfx .wrap{will-change:transform}
+.flipc>.wrap{background:radial-gradient(120% 50% at 75% 4%,var(--bg2) 0,transparent 60%),linear-gradient(180deg,var(--bg2) 0,var(--bg) 520px) var(--bg);border-radius:18px;box-shadow:0 22px 50px rgba(0,0,0,.32)}
+.flipg{position:absolute;border-radius:18px;background:radial-gradient(120% 70% at 75% 10%,var(--bg2),transparent 62%),var(--bg);color:var(--on);display:grid;place-content:center;justify-items:center;gap:2px;box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 0 0 2px rgba(0,0,0,.12);backface-visibility:hidden;will-change:transform,opacity}
+.flipg .rings{position:absolute;top:-12px;left:0;right:0;margin:0}
+.flipg b{font-size:clamp(78px,24vw,160px);line-height:.88;letter-spacing:.02em;color:var(--hl);-webkit-text-stroke:3px #111;paint-order:stroke;text-shadow:6px 6px 0 #111}
+.flipg i{font-style:normal;font-weight:800;font-size:13px;letter-spacing:.4em;opacity:.8}.flipg .te{font-size:26px;opacity:.9}
+.nbar{margin-top:12px;border-color:#13A8B8!important;box-shadow:4px 4px 0 #13A8B8}.nbar b{background:#13A8B8;color:#fff}
+.nrow .nh{display:flex;align-items:center;gap:10px}.nrow .ne{font-size:24px;line-height:1}.nrow .nh b{flex:1;font-size:16px}.nrow .sub{margin:4px 0 8px}
+.nsw{flex:none;width:52px;height:30px;border-radius:999px;border:0;background:rgba(0,0,0,.25);position:relative;transition:background .2s;padding:0}
+.nsw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.3);transition:translate .2s cubic-bezier(.3,1.4,.5,1)}
+.nsw[aria-pressed=true]{background:#29C46A}.nsw[aria-pressed=true] i{translate:22px 0}
+.nchips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.nchips .chip{background:rgba(0,0,0,.08);color:inherit}.nchips .chip[aria-pressed=true]{background:#111;color:#fff}
+#nban{position:fixed;left:50%;top:calc(var(--sat) + 8px);z-index:120;width:min(420px,94vw);display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:20px;background:rgba(250,250,252,.94);color:#111;
+  -webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:0 12px 34px rgba(0,0,0,.28);translate:-50% -150%;transition:translate .45s cubic-bezier(.2,1.2,.4,1);pointer-events:none;font-family:system-ui,-apple-system,sans-serif}
+#nban.on{translate:-50% 0}#nban img{width:38px;height:38px;border-radius:10px;flex:none}#nban small{display:block;font-size:11px;opacity:.6;font-weight:600}#nban b{display:block;font-size:14px;line-height:1.25}
+#nban p{margin:2px 0 0;font-size:13px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 html.print .pager{position:static!important;display:block!important;overflow:visible!important;height:auto!important;inset:auto!important}
 html.print .page:last-child{break-after:auto;page-break-after:auto}
 html.print .page{width:560px!important;height:794px!important;min-height:0!important;overflow:hidden!important;padding:12px 14px 12px!important;break-after:page;page-break-after:always;flex:none;scroll-snap-align:none}
@@ -1321,7 +1339,54 @@ function setCur(i, jump) {
   if (location.hash !== '#' + SLUG[cur] && !/^#d2027-/.test(location.hash)) history.replaceState(null, '', '#' + SLUG[cur]);
   if (jump) pager.scrollTo({left: cur * pager.clientWidth, behavior: 'instant'});
 }
-const go = i => { i = Math.max(0, Math.min(11, i)); pager.scrollTo({left: i * pager.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'}); };
+// Next/previous month: the swipe-style page turn. A longer jump (Mar → Dec): a desk-calendar flip-through,
+// so we don't scroll past (and flash) every month in between.
+const go = i => {
+  i = Math.max(0, Math.min(11, i)); if (!D || i === cur) return;
+  const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (rm || Math.abs(i - cur) === 1 || (typeof PRINT !== 'undefined' && PRINT)) return pager.scrollTo({left: i * pager.clientWidth, behavior: rm ? 'instant' : 'smooth'});
+  flipTo(i);
+};
+function flipTo(i) {
+  if (flipTo.end) flipTo.end();
+  const from = cur, fwd = i > from, W = pager.clientWidth, src = pager.children[from];
+  if (!src || !src.firstElementChild) return pager.scrollTo({left: i * W, behavior: 'instant'});
+  const top = document.querySelector('.top'), dock = document.querySelector('.dock');
+  const hb = top ? top.getBoundingClientRect().bottom : 0, db = dock ? dock.getBoundingClientRect().top : innerHeight;
+  // a copy of a page; paper: keep the sheet (bare = background only); bg: keep the page colour or not
+  const copy = (pg, paper, bg) => { const c = pg.cloneNode(paper); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(n => n.removeAttribute('id')); c.classList.remove('enter', 'cur'); c.classList.add('flipc');
+    if (!bg) c.style.background = 'transparent'; const w = c.firstElementChild;
+    if (w) { const r = pg.firstElementChild.getBoundingClientRect(), vt = Math.max(r.top, hb); w.style.opacity = ''; w.style.transform = ''; w.style.translate = `0 ${-pg.scrollTop}px`; w.style.transformOrigin = `50% ${Math.max(0, vt - r.top)}px`; w.style.backfaceVisibility = 'hidden'; }
+    return c; };
+  const mids = []; for (let k = from + (fwd ? 1 : -1); k !== i; k += fwd ? 1 : -1) mids.push(k);
+  const n = Math.min(4, mids.length), picks = Array.from({length: n}, (_, j) => mids[Math.round(j * (mids.length - 1) / Math.max(1, n - 1))]);
+  const wr = src.firstElementChild.getBoundingClientRect(), gt = Math.max(wr.top, hb) + 4, gb = Math.min(Math.max(wr.bottom, gt + 260), db - 4);
+  const ghost = k => { const m = D.months[k], t = m.theme, g = document.createElement('div'); g.className = 'flipg';
+    g.style.cssText = `left:${wr.left}px;top:${gt}px;width:${wr.width}px;height:${gb - gt}px;--bg:${t.bg};--bg2:${t.bg2 || t.bg};--on:${t.onBg};--hl:${t.highlight};transform-origin:50% 0`;
+    g.innerHTML = `<div class="rings"></div><i>2027</i><b class="comic">${esc(SLUG[k].toUpperCase())}</b><span class="te">${esc(m.name.te)}</span>`; return g; };
+  const fx = document.createElement('div'); fx.className = 'flipfx'; fx.setAttribute('aria-hidden', 'true');
+  const P = 'perspective(1600px) ', away = [{transform: P + 'rotateX(0deg)', opacity: 1}, {transform: P + 'rotateX(-72deg)', opacity: 1, offset: .7}, {transform: P + 'rotateX(-98deg)', opacity: 0}];
+  const back = [{transform: P + 'rotateX(-98deg)', opacity: 0}, {transform: P + 'rotateX(-70deg)', opacity: 1, offset: .25}, {transform: P + 'rotateX(5deg)', opacity: 1, offset: .82}, {transform: P + 'rotateX(0deg)', opacity: 1}];
+  const anims = [], sounds = [], run = (el, kf, o) => { const a = el.animate(kf, {fill: 'both', ...o}); anims.push(a); return a; };
+  const riffle = t => sounds.push(setTimeout(() => snd('flip'), t));
+  flipTo.busy = true; let last = 0;
+  if (fwd) {
+    const bg = copy(src, false, true), sheet = copy(src, true, false); fx.append(bg, ...picks.slice().reverse().map(ghost), sheet);
+    document.body.appendChild(fx); pager.scrollTo({left: i * W, behavior: 'instant'});
+    run(sheet.firstElementChild, away, {duration: 440, easing: 'cubic-bezier(.5,0,.75,.4)'}); riffle(0);
+    [...fx.querySelectorAll('.flipg')].reverse().forEach((g, j) => { const t = 330 + j * 140; run(g, away, {duration: 300, delay: t, easing: 'cubic-bezier(.5,0,.75,.4)'}); riffle(t); last = t + 300; });
+    run(bg, [{opacity: 1}, {opacity: 0}], {duration: 520, delay: 180, easing: 'ease-in-out'}); last = Math.max(last, 700);
+  } else {
+    const base = copy(src, true, true); fx.append(base); document.body.appendChild(fx);
+    pager.scrollTo({left: i * W, behavior: 'instant'});
+    const dst = pager.children[i], sheet = dst && dst.firstElementChild ? copy(dst, true, false) : null;
+    picks.forEach((k, j) => { const g = ghost(k); fx.append(g); run(g, back, {duration: 340, delay: j * 140, easing: 'cubic-bezier(.25,.6,.35,1)'}); riffle(j * 140); });
+    const t = n * 140; if (sheet) { fx.append(sheet); run(sheet.firstElementChild, back, {duration: 460, delay: t, easing: 'cubic-bezier(.25,.6,.35,1)'}); }
+    riffle(t); run(base, [{opacity: 1}, {opacity: 0}], {duration: 420, delay: 240, easing: 'ease-in-out'}); last = t + 460;
+  }
+  const done = () => { clearTimeout(flipTo.t); sounds.forEach(clearTimeout); anims.forEach(a => { try { a.cancel(); } catch (e) {} }); fx.remove(); flipTo.end = null; flipTo.busy = false; if (cur === i) enterPage(i, false); };
+  flipTo.end = done; flipTo.t = setTimeout(done, last + 40); buzz(8);
+}
 
 function openSheet(html, accent) {
   shb.innerHTML = html; sheet.hidden = false;
@@ -1804,6 +1869,18 @@ function alGCal(a) {
   return 'https://calendar.google.com/calendar/render?' + q.toString();
 }
 const LN = () => NPlug('LocalNotifications');
+// ---- notifications in the phone app: one sound and one Android channel per kind ----
+const NKIND = {alarm: ['Alarms', 'Your GOLA alarms: vitamins, gym, bills', 4], card: ['Card of the day', 'The day’s meme card, every morning', 3], bday: ['Gang birthdays', 'The night before and the morning of', 4],
+  radar: ['Long weekend radar', '3 weeks and 1 week before a PTO deal', 3], month: ['New month', 'The 1st: whose month it is', 3], game: ['Friday game night', 'Exploding Banisa, Fridays 8 PM', 3]};
+const isAndroid = () => NATIVE && typeof window.Capacitor.getPlatform === 'function' && window.Capacitor.getPlatform() === 'android';
+let nChan = null;
+const nChannels = () => nChan || (nChan = (async () => { const ln = LN(); if (!ln || !isAndroid() || !ln.createChannel) return;
+  for (const [k, [name, description, importance]] of Object.entries(NKIND)) { try { await ln.createChannel({id: 'gola_' + k, name, description, importance, sound: 'gola_' + k + '.wav', visibility: 1, vibration: true, lights: true, lightColor: '#D62828'}); } catch (e) {} } })());
+// Only alarms ask Android for an exact time, and only once that's allowed: otherwise Android opens its settings screen on every schedule.
+const nOpts = (kind, exact) => ({channelId: 'gola_' + kind, sound: 'gola_' + kind + '.wav', isExactNotification: !!exact});
+async function nExactOK() { const ln = LN(); if (!ln || !isAndroid() || !ln.checkExactNotificationSetting) return true; try { return (await ln.checkExactNotificationSetting()).exact_alarm === 'granted'; } catch (e) { return true; } }
+const nIsOn = k => k === 'card' ? store.get('daily', true) : k === 'radar' ? store.get('radar', false) : k === 'alarm' ? alList().some(a => a.on) : store.get('n:' + k, k !== 'game');
+const nCardAt = () => { const v = String(store.get('n:cardAt', '08:47')); return /^\d\d:\d\d$/.test(v) ? v : '08:47'; };
 async function alNativeSync(ask) {
   const ln = LN(); if (!ln) return false;
   try {
@@ -1813,12 +1890,13 @@ async function alNativeSync(ask) {
     if (pm.display !== 'granted') return false;
     const pend = await ln.getPending(), ours = (pend.notifications || []).filter(n => n.extra && n.extra.gola);
     if (ours.length) await ln.cancel({notifications: ours.map(n => ({id: n.id}))});
+    await nChannels(); const exact = await nExactOK();
     const out = [], wk = Math.floor((parse(TODAY) - parse('2026-01-04')) / 6048e5);
     for (const a of alList().filter(x => x.on)) a.days.forEach((d, k) => {
-      if (out.length >= 48) return;   // iOS keeps at most 64 pending notifications per app; radar uses up to 8, card-of-the-day up to 6
+      if (out.length >= 40) return;   // iOS keeps at most 64 pending per app: alarms 40, card 6, radar 8, birthdays 6, months 2, game night 1, a test 1
       const {h, m} = hm(a.time);
       out.push({id: 100000 + (hashS(a.id) % 200000) * 7 + d, title: `${alPre(a.cat).emoji} ${alName(a)}`, body: alLineK(a, k, wk + hashS(a.id)),
-        schedule: {on: {weekday: d + 1, hour: h, minute: m}, allowWhileIdle: true}, actionTypeId: 'gola', extra: {gola: 1, id: a.id}});
+        schedule: {on: {weekday: d + 1, hour: h, minute: m}, allowWhileIdle: true}, actionTypeId: 'gola', extra: {gola: 1, id: a.id}, ...nOpts('alarm', exact)});
     });
     if (out.length) await ln.schedule({notifications: out});
     return true;
@@ -1827,7 +1905,7 @@ async function alNativeSync(ask) {
 async function alNativeTest(id) {
   const ln = LN(), a = alList().find(x => x.id === id); if (!ln || !a) return;
   if (!(await alNativeSync(true))) return toast('Notifications off. Turn them on in Settings → GOLA 2027.');
-  await ln.schedule({notifications: [{id: 99, title: `${alPre(a.cat).emoji} ${alName(a)} (test)`, body: alLine(a, isoOf(new Date(Date.now() + 864e5))), schedule: {at: new Date(Date.now() + 5000)}, actionTypeId: 'gola', extra: {id: a.id}}]});
+  await ln.schedule({notifications: [{id: 99, title: `${alPre(a.cat).emoji} ${alName(a)} (test)`, body: alLine(a, isoOf(new Date(Date.now() + 864e5))), schedule: {at: new Date(Date.now() + 5000)}, actionTypeId: 'gola', extra: {id: a.id}, ...nOpts('alarm', false)}]});
   toast('Lock your phone. It rings in 5 seconds 🔔');
 }
 async function shareCard(iso) {
@@ -1857,7 +1935,7 @@ function alarmsSheet() {
    ${due.length ? `<button class="awbar" data-alcheck><span class="comic">⏰ ${due.length} CHECK-IN${due.length === 1 ? '' : 'S'} DUE</span><span class="s">Done or skipped? Streaks are watching.</span><b>Go</b></button>` : ''}
    ${as.length ? as.map(alCard).join('') : `<div class="blk"><b>No alarms yet</b><p class="sub" style="margin:4px 0 0">Start with one, like Vitamins at 8:00 AM, every day.</p></div>`}
    <div class="tools" style="margin-top:12px"><button class="btn dark" data-alnew>+ New alarm</button>${!NATIVE && as.length > 1 ? '<button class="btn" data-alics="*">📅 Export all</button>' : ''}${perm ? '<button class="btn" data-alperm>Allow pop-ups</button>' : ''}${NATIVE && store.get('alPerm', '') !== 'granted' ? '<button class="btn" data-alnperm>🔔 Turn on notifications</button>' : ''}</div>
-   ${NATIVE ? `<div class="tools" style="margin-top:10px"><button class="btn" data-dailytoggle>${store.get('daily', true) ? '🎬 Card of the day: on' : '🎬 Card of the day: off'}</button><button class="btn" data-radartoggle>${store.get('radar', false) ? '🏖 Radar reminders: on' : '🏖 Radar reminders: off'}</button></div>` : ''}
+   <button class="awbar nbar" data-notif><span class="comic">🔔 NOTIFICATIONS</span><span class="s">Card of the day, birthdays, new month, long weekends, game night. Each with its own sound.</span><b>Open</b></button>
    ${NATIVE ? `<div class="blk"><b>🔔 Real alarms</b><p class="sub" style="margin:4px 0 0">Every alarm rings as a phone notification, even when the app is closed, with a new line each week. Long-press a notification for <b>Done ✅</b> or <b>Skipped 😬</b>.</p></div>` : `<details class="blk"><summary><b>How it rings when the app is closed</b></summary>
     <p class="sub">A web app can't ring by itself when it's closed, so your phone's calendar does the ringing: each export adds the next 30 days, with a different line every day and an alert at the alarm time. While the app is open, it also rings with sound.</p>
     <p class="sub"><b>iPhone:</b> tap 📅, then open the file and tap <b>Add All</b>. If it lands in Files instead, long-press it and choose to add it to Calendar.</p>
@@ -2209,6 +2287,13 @@ document.addEventListener('click', e => {
   if (el.dataset.me != null) return D && castSheet();
   if (el.dataset.castlater != null) { store.set('castLater', true); closeSheet(); return toast('Anytime: tap "Join the cast" up top'); }
   if (el.dataset.alarms != null) return alarmsSheet();
+  if (el.dataset.notif != null) return notifSheet();
+  if (el.dataset.ntest) return nTest(el.dataset.ntest);
+  if (el.dataset.ntoggle) { const k = el.dataset.ntoggle, v = !nIsOn(k); if (k === 'card') store.set('daily', v); else if (k === 'radar') store.set('radar', v); else store.set('n:' + k, v);
+    el.setAttribute('aria-pressed', v); toast(`${NKIND[k][0]}: ${v ? 'on 🔔' : 'off'}`); if (k === 'card') dailySync(); else if (k === 'radar') radarSync(false); else extraSync(); return; }
+  if (el.dataset.ntime) { store.set('n:cardAt', el.dataset.ntime); shb.querySelectorAll('[data-ntime]').forEach(b => b.setAttribute('aria-pressed', b === el)); const p = el.closest('.nrow') && el.closest('.nrow').querySelector('.sub'); if (p) p.textContent = nDesc('card'); dailySync(); return toast(`Card of the day at ${nice12(el.dataset.ntime)}`); }
+  if (el.dataset.nperm != null) { const ln = LN(); if (!ln) return; ln.requestPermissions().then(pm => { store.set('alPerm', pm.display); if (pm.display === 'granted') { nSyncAll(); toast('Notifications on 🔔'); } else toast('Turn them on in Settings → GOLA 2027 → Notifications'); notifSheet(); }).catch(() => {}); return; }
+  if (el.dataset.nexact != null) { const ln = LN(); if (ln && ln.changeExactNotificationSetting) ln.changeExactNotificationSetting().then(() => { alNativeSync(false); notifSheet(); }).catch(() => {}); return; }
   if (el.dataset.alnew != null) return alForm();
   if (el.dataset.alcheck != null) return alCheckin();
   if (el.dataset.aledit) return alForm(el.dataset.aledit);
@@ -2393,8 +2478,8 @@ try { if (!NATIVE && 'serviceWorker' in navigator && (location.protocol === 'htt
       const ln = LN();
       if (ln) {
         ln.registerActionTypes({types: [{id: 'gola', actions: [{id: 'done', title: 'Done ✅'}, {id: 'skip', title: 'Skipped 😬'}]}]}).catch(() => {});
-        ln.addListener('localNotificationActionPerformed', ev => { const id = ev.notification && ev.notification.extra && ev.notification.extra.id;
-          if (id && ev.actionId === 'done') alMark(id, true); else if (id && ev.actionId === 'skip') alMark(id, false); else alCheckin(); });
+        ln.addListener('localNotificationActionPerformed', nOpen);
+        nChannels();
         if (alList().length) alNativeSync(false);
       }
     } else { alTick(); setInterval(alTick, 15000); }
@@ -2433,6 +2518,71 @@ Object.assign(SFX, {
   pop(a) { const t = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(1300, t + .07);
     g.gain.setValueAtTime(.09, t); g.gain.exponentialRampToValueAtTime(.0001, t + .09); o.connect(g).connect(a.destination); o.start(t); o.stop(t + .1); }
 });
+
+/* ---------- one sound per kind of button (short, quiet, original) ---------- */
+const uT = (a, f, t = 0, d = .08, v = .08, type = 'sine', f2) => { const o = a.createOscillator(), g = a.createGain(), T = a.currentTime + t; o.type = type; o.frequency.setValueAtTime(f, T); if (f2) o.frequency.exponentialRampToValueAtTime(f2, T + d);
+  g.gain.setValueAtTime(.0001, T); g.gain.exponentialRampToValueAtTime(v, T + .006); g.gain.exponentialRampToValueAtTime(.0001, T + d); o.connect(g).connect(a.destination); o.start(T); o.stop(T + d + .02); };
+const uN = (a, t, d, v, f, q = 1, type = 'bandpass', f2) => { const n = noise(a, d), fl = a.createBiquadFilter(), g = a.createGain(), T = a.currentTime + t; fl.type = type; fl.frequency.setValueAtTime(f, T); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, T + d); fl.Q.value = q;
+  g.gain.setValueAtTime(.0001, T); g.gain.exponentialRampToValueAtTime(v, T + .004); g.gain.exponentialRampToValueAtTime(.0001, T + d); n.connect(fl).connect(g).connect(a.destination); n.start(T); };
+Object.assign(SFX, {
+  uTap(a) { uT(a, 880, 0, .05, .045, 'triangle'); uN(a, 0, .02, .035, 3200, 1.2); },
+  uClose(a) { uN(a, 0, .16, .08, 2600, 1, 'bandpass', 520); uT(a, 640, 0, .12, .04, 'triangle', 300); },
+  uHyd(a) { uT(a, 392, 0, .1, .13, 'sine', 300); uN(a, 0, .015, .07, 1600, 4); },                   // region: three woodblock pitches
+  uBoth(a) { uT(a, 523, 0, .08, .1, 'sine', 420); uT(a, 659, .07, .1, .1, 'sine', 520); },
+  uDfw(a) { uT(a, 784, 0, .1, .12, 'sine', 640); uN(a, 0, .015, .07, 3200, 4); },
+  uBell(a) { for (let i = 0; i < 6; i++) uT(a, i % 2 ? 2350 : 2150, i * .04, .05, .045, 'triangle'); uT(a, 2250, .24, .45, .035, 'sine'); },
+  uBell2(a) { [1568, 1976].forEach((f, i) => uT(a, f, i * .12, .5, .06, 'sine')); },
+  uChime(a) { [659, 880, 1175, 1568].forEach((f, i) => uT(a, f, i * .07, .32, .06, 'triangle')); },
+  uClapper(a) { uN(a, 0, .012, .12, 3500, 2, 'highpass'); uN(a, .07, .035, .32, 2600, .8, 'highpass'); uT(a, 190, .07, .07, .18, 'sine', 90); },
+  uReel(a) { uT(a, 140, 0, .35, .045, 'sawtooth', 620); for (let i = 0; i < 9; i++) uN(a, i * .032, .012, .07, 3200, 2); },
+  uPaper(a) { uN(a, 0, .1, .1, 3800, .7, 'bandpass', 1700); uN(a, .07, .12, .07, 2600, .7); },
+  uSpot(a) { uN(a, 0, .03, .2, 900, 1, 'lowpass'); uN(a, .02, .45, .07, 260, 1.2, 'bandpass', 2600); },
+  uTicket(a) { for (let i = 0; i < 6; i++) uN(a, i * .018, .022, .11, 4200, 1, 'highpass'); uT(a, 1200, .12, .06, .03, 'triangle'); },
+  uStamp(a) { uT(a, 130, 0, .13, .24, 'sine', 60); uN(a, 0, .05, .12, 700, 1, 'lowpass'); },
+  uFuse(a) { uN(a, 0, .45, .07, 5200, 1, 'highpass'); uT(a, 90, .42, .25, .2, 'sine', 40); uN(a, .42, .2, .12, 600, 1, 'lowpass'); },
+  uDab(a) { uT(a, 150, 0, .1, .18, 'sine', 75); uN(a, 0, .05, .07, 1300, 1); uT(a, 1900, .05, .05, .025, 'triangle', 2400); },
+  uQuiz(a) { uT(a, 1047, 0, .16, .07, 'triangle'); uT(a, 1568, .09, .3, .065, 'triangle'); },
+  uType(a) { uN(a, 0, .018, .22, 2600, 2); uT(a, 1800, 0, .025, .025, 'square'); uN(a, .05, .014, .12, 2200, 2); },
+  uFanfare(a) { [523, 659, 784].forEach((f, i) => uT(a, f, i * .08, .16, .04, 'sawtooth')); uT(a, 1047, .24, .36, .05, 'sawtooth'); },
+  uShutter(a) { uN(a, 0, .022, .2, 3000, 1, 'highpass'); uN(a, .07, .032, .16, 2000, 1, 'highpass'); },
+  uSend(a) { uN(a, 0, .24, .1, 600, 1.2, 'bandpass', 4200); uT(a, 520, .04, .18, .035, 'sine', 1500); },
+  uScribble(a) { for (let i = 0; i < 7; i++) uN(a, i * .04, .035, .065, i % 2 ? 3300 : 2100, 3); },
+  uSwitch(a) { uN(a, 0, .01, .14, 2600, 1, 'highpass'); uT(a, 1400, .01, .04, .04, 'triangle'); },
+  uRadar(a) { uT(a, 1320, 0, .55, .055, 'sine'); uT(a, 1320, .3, .45, .02, 'sine'); },
+  uGang(a) { [0, .12, .24].forEach(t => uN(a, t, .05, .22, 1800, .8, 'highpass')); },
+  uTick(a) { uN(a, 0, .012, .09, 3600, 1.5, 'highpass'); uT(a, 1250, 0, .03, .03, 'triangle'); }
+});
+// first match wins; '' = the button already makes its own sound (month turns, whistles, the excuse cooker…)
+const UISND = [
+  ['#eb *, #bdto *, #intro *, .flipfx *', ''],
+  ['[data-go], #prev, #next, [data-ygo], #sfxb, #fab, [data-excuse], [data-entry], .grid [data-date], .mfigs, .mfigs *, .mtag, .mtag *, .say2 p', ''],
+  ['.x, #tipx, [data-entry-x]', 'uClose'],
+  ['[data-r="TS"], [data-r="HYD"]', 'uHyd'], ['[data-r="US"], [data-r="DFW"]', 'uDfw'], ['[data-r]', 'uBoth'],
+  ['[data-ntest], [data-notif]', 'uBell2'],
+  ['[data-alarms]', 'uBell'],
+  ['#install', 'uChime'],
+  ['[data-me], [data-castdone], [data-castlater]', 'uClapper'],
+  ['[data-year], [data-year] *', 'uReel'],
+  ['[data-x], [data-x] *', 'uPaper'],
+  ['[data-hero], [data-hero] *', 'uSpot'],
+  ['[data-float]', 'uTicket'],
+  ['[data-date]', 'uStamp'],
+  ['[data-eb]', 'uFuse'],
+  ['[data-bingo], [data-bmark]', 'uDab'],
+  ['[data-pinni], [data-pinnistart], [data-pans], [data-pnext]', 'uQuiz'],
+  ['[data-dle], [data-pick], [data-dle-skip], [data-dle-share]', 'uType'],
+  ['[data-awpick]', 'uTick'],
+  ['[data-aw], [data-awvoter], [data-awsubmit], [data-awhome], [data-awstart], [data-awopen], [data-awnext], [data-awwrap]', 'uFanfare'],
+  ['[data-copy], [data-prompt], [data-mj], [data-export]', 'uShutter'],
+  ['[data-cardshare], [data-poster-share], [data-poster-save], a[target="_blank"]', 'uSend'],
+  ['[data-card], [data-poster], [data-awcard]', 'uScribble'],
+  ['[data-altoggle], [data-dailytoggle], [data-radartoggle], [data-ntoggle], [data-ntime]', 'uSwitch'],
+  ['[data-radarremind], [data-radarics]', 'uRadar'],
+  ['[data-gang]', 'uGang'],
+  ['button, a, [role=button]', 'uTap']
+];
+const uiSoundFor = t => { const el = t && t.closest && t.closest('button, a, [role=button], [data-hero], [data-date], .mfigs, .mtag, .say2 p'); if (!el || el.disabled) return null; for (const [sel, k] of UISND) if (el.matches(sel)) return k; return null; };
+document.addEventListener('click', e => { const k = uiSoundFor(e.target); if (k) snd(k); }, true);
 
 /* ---------- LONG WEEKEND RADAR ---------- */
 const RADAR = {
@@ -2523,10 +2673,10 @@ async function radarSync(ask) {
     let pm = await ln.checkPermissions(); if (pm.display !== 'granted' && ask) pm = await ln.requestPermissions(); if (pm.display !== 'granted') return false;
     const pend = await ln.getPending(), ours = (pend.notifications || []).filter(n => n.extra && n.extra.radar);
     if (ours.length) await ln.cancel({notifications: ours.map(n => ({id: n.id}))});
-    if (!store.get('radar', false)) return true;
+    if (!store.get('radar', false)) return true; await nChannels();
     const rs = radarReminders().slice(0, 8);
     if (rs.length) await ln.schedule({notifications: rs.map((r, k) => ({id: 300000 + k, title: pick(RADAR[r.kind + 'T'], r.x.take + k), body: fill(pick(RADAR[r.kind + 'B'], r.x.take + r.kind), radarVars(r.x)),
-      schedule: {at: r.at, allowWhileIdle: true}, extra: {radar: 1, iso: r.x.take}}))});
+      schedule: {at: r.at, allowWhileIdle: true}, extra: {radar: 1, iso: r.x.take}, ...nOpts('radar')}))});
     return true;
   } catch (e) { return false; }
 }
@@ -2611,7 +2761,7 @@ function enterPage(i, swiped) {
   const pg = pager.children[i]; if (!pg) return;
   pg.classList.add('cur'); pg.classList.remove('enter'); void pg.offsetWidth; pg.classList.add('enter');
   clearTimeout(enterPage.t); enterPage.t = setTimeout(() => pg.classList.remove('enter'), 2300);
-  if (swiped) { snd('flip'); buzz(6); }
+  if (swiped && !flipTo.busy) { snd('flip'); buzz(6); }
   clearTimeout(speakAuto.t); speakAuto.t = setTimeout(() => speakAuto(i), 2600);
   clearTimeout(enterPage.fx); enterPage.fx = setTimeout(() => { if (cur === i && typeof fxStart === 'function') fxStart(i); }, 350);
 }
@@ -2622,7 +2772,7 @@ setCur = function (i, jump) { const prev = cur; _setCur(i, jump); if (cur !== pr
 document.addEventListener('click', e => {
   const t = e.target; if (!t.closest) return;
   const sp = t.closest('.mfigs, .mtag, .say2 p'); if (sp) { e.preventDefault(); e.stopPropagation(); return speak([...pager.children].indexOf(sp.closest('.page'))); }
-  const x = t.closest('[data-x]'); if (x) { e.stopPropagation(); snd('pop'); return xtraSheet(x.dataset.x, +x.dataset.m || cur); }
+  const x = t.closest('[data-x]'); if (x) { e.stopPropagation(); return xtraSheet(x.dataset.x, +x.dataset.m || cur); }
   const rr = t.closest('[data-radarremind]'); if (rr) { e.stopPropagation(); return radarRemind(rr.dataset.radarremind); }
   const ri = t.closest('[data-radarics]'); if (ri) { e.stopPropagation(); return radarICS(ri.dataset.radarics === '*' ? null : ri.dataset.radarics); }
   const rt = t.closest('[data-radartoggle]'); if (rt) { e.stopPropagation(); const on = !store.get('radar', false); store.set('radar', on);
@@ -2825,14 +2975,92 @@ async function dailySync() {
     const pm = await ln.checkPermissions(); if (pm.display !== 'granted') return;
     const pend = await ln.getPending(), ours = (pend.notifications || []).filter(n => n.extra && n.extra.daily);
     if (ours.length) await ln.cancel({notifications: ours.map(n => ({id: n.id}))});
-    if (!store.get('daily', true)) return;
-    const out = []; for (let k = 0; k < 14 && out.length < 6; k++) { const d = new Date(parse(TODAY).getTime() + k * 864e5 + 36e5), iso = isoOf(d), card = cardFor(iso), at = parse(iso); at.setHours(8, 47, 0, 0);
+    if (!store.get('daily', true)) return; await nChannels(); const [ch, cm] = nCardAt().split(':').map(Number);
+    const out = []; for (let k = 0; k < 40 && out.length < 6; k++) { const d = new Date(parse(TODAY).getTime() + k * 864e5 + 36e5), iso = isoOf(d), card = cardFor(iso), at = parse(iso); at.setHours(ch, cm, 0, 0);
       if (!card || at.getTime() < Date.now() + 6e4) continue;
-      out.push({id: 310000 + out.length, title: `🎬 ${nice(iso)} · ${card.label.en}`, body: card.callout.caption.teLatn, schedule: {at, allowWhileIdle: true}, extra: {daily: 1, iso}}); }
+      out.push({id: 310000 + out.length, title: `🎬 ${nice(iso)} · ${card.label.en}`, body: card.callout.caption.teLatn, largeBody: card.callout.caption.teLatn, schedule: {at, allowWhileIdle: true}, extra: {daily: 1, iso}, ...nOpts('card')}); }
     if (out.length) await ln.schedule({notifications: out});
   } catch (e) {}
 }
-if (NATIVE) setTimeout(() => { radarSync(false); dailySync(); }, 3000);
+// birthdays (the night before and the morning of), the 1st of each month, Friday game night
+async function extraSync() {
+  const ln = LN(); if (!ln || !D) return;
+  try {
+    const pm = await ln.checkPermissions(); if (pm.display !== 'granted') return;
+    await nChannels();
+    const pend = await ln.getPending(), ours = (pend.notifications || []).filter(n => n.extra && (n.extra.bday || n.extra.month != null || n.extra.game));
+    if (ours.length) await ln.cancel({notifications: ours.map(n => ({id: n.id}))});
+    const out = [], soon = Date.now() + 6e4, at = (iso, h, m) => { const d = parse(iso); d.setHours(h, m, 0, 0); return d; }, dayN = n => isoOf(new Date(parse(TODAY).getTime() + n * 864e5 + 36e5));
+    if (nIsOn('bday')) people().filter(p => /^\d\d-\d\d$/.test(p.birthday || '')).map(p => ({p, n: daysTo(p.birthday === '02-29' ? '02-28' : p.birthday)})).filter(x => x.n <= 60).sort((a, b) => a.n - b.n).slice(0, 3).forEach(({p, n}, k) => {
+      const day = dayN(n), me = isMe(p), eve = at(dayN(n - 1), 20, 33), morn = at(day, 9, 3), ex = {bday: 1, nick: p.nick, iso: day}, roast = roastFor(p);
+      if (eve.getTime() > soon) out.push({id: 2000000 + k * 2, title: me ? `🎂 Tomorrow is YOUR day, ${p.nick}` : `🎂 Tomorrow: ${p.nick}'s birthday`, body: me ? 'The gang has been warned. Act surprised.' : 'Cake fund ready cheyyandi. Roast loading… 🎤', schedule: {at: eve, allowWhileIdle: true}, extra: ex, ...nOpts('bday')});
+      if (morn.getTime() > soon) out.push({id: 2000001 + k * 2, title: me ? `🎉 Happy birthday ${p.nick}! Your release day` : `🎉 Happy birthday ${String(p.nick).toUpperCase()}! 🎂`, body: me ? 'Open GOLA: your mass entry is ready.' : roast, largeBody: me ? undefined : roast, schedule: {at: morn, allowWhileIdle: true}, extra: ex, ...nOpts('bday')});
+    });
+    if (nIsOn('month')) { let k = 0; for (let mi = 0; mi < 12 && k < 2; mi++) { const t = at(`2027-${pad2(mi + 1)}-01`, 9, 3); if (t.getTime() <= soon) continue; const m = D.months[mi];
+      out.push({id: 2000100 + k, title: `🗓️ ${m.name.en} 2027 is here · ${m.hero.season}`, body: m.hero.caption.teLatn, largeBody: m.hero.caption.teLatn, schedule: {at: t, allowWhileIdle: true}, extra: {month: mi}, ...nOpts('month')}); k++; } }
+    if (nIsOn('game')) out.push({id: 2000200, title: '💣 Friday game night', body: 'Exploding Banisa room ready. Evaru Disaster Talk ni tappinchukuntaro chuddam 😈', schedule: {on: {weekday: 6, hour: 20, minute: 0}, allowWhileIdle: true}, extra: {game: 1}, ...nOpts('game')});
+    if (out.length) await ln.schedule({notifications: out});
+  } catch (e) {}
+}
+const nSyncAll = () => Promise.all([alNativeSync(false), radarSync(false), dailySync(), extraSync()]);
+// tapping a notification opens what it's about
+function nOpen(ev) {
+  const x = (ev && ev.notification && ev.notification.extra) || {};
+  if (x.id && ev.actionId === 'done') return alMark(x.id, true);
+  if (x.id && ev.actionId === 'skip') return alMark(x.id, false);
+  if (x.id) return alCheckin();
+  if (x.game) { closeSheet(); return EB.open(); }
+  if (x.month != null && D.months[+x.month]) { closeSheet(); return setCur(+x.month, true); }
+  if (x.bday && x.nick && personBy(x.nick)) return heroEntry(x.nick);
+  if (x.iso && /^2027-\d\d-\d\d$/.test(x.iso)) { const mi = +x.iso.slice(5, 7) - 1; if (mi !== cur) setCur(mi, true); return dateSheet(x.iso); }
+}
+// a sample of each kind, for the Test buttons
+function nSample(k) {
+  if (k === 'card') { for (let d = 0; d < 60; d++) { const iso = isoOf(new Date(Math.max(parse(TODAY).getTime(), parse('2027-01-01').getTime()) + d * 864e5 + 36e5)), c = cardFor(iso); if (c) return {title: `🎬 ${nice(iso)} · ${c.label.en}`, body: c.callout.caption.teLatn, extra: {daily: 1, iso}}; } }
+  if (k === 'bday') { const p = people().filter(p => /^\d\d-\d\d$/.test(p.birthday || '') && !isMe(p)).sort((a, b) => daysTo(a.birthday) - daysTo(b.birthday))[0];
+    return p ? {title: `🎉 Happy birthday ${String(p.nick).toUpperCase()}! 🎂`, body: roastFor(p), extra: {bday: 1, nick: p.nick, iso: '2027-' + p.birthday}} : {title: '🎉 Happy birthday BANISA! 🎂', body: 'Cake fund ready cheyyandi. Roast loading… 🎤', extra: {}}; }
+  if (k === 'month') { const mi = (cur + 1) % 12, m = D.months[mi]; return {title: `🗓️ ${m.name.en} 2027 is here · ${m.hero.season}`, body: m.hero.caption.teLatn, extra: {month: mi}}; }
+  if (k === 'radar') { const r = radarReminders()[0]; return r ? {title: pick(RADAR[r.kind + 'T'], r.x.take), body: fill(pick(RADAR[r.kind + 'B'], r.x.take + r.kind), radarVars(r.x)), extra: {radar: 1, iso: r.x.take}} : {title: '🏖 Long weekend loading…', body: 'Okka PTO pettu, 4 rojulu free. Manager ki cousin pelli story ready.', extra: {}}; }
+  if (k === 'game') return {title: '💣 Friday game night', body: 'Exploding Banisa room ready. Evaru Disaster Talk ni tappinchukuntaro chuddam 😈', extra: {game: 1}};
+  const a = alList()[0]; return a ? {title: `${alPre(a.cat).emoji} ${alName(a)}`, body: alLine(a, TODAY), extra: {}} : {title: '💊 Vitamins', body: 'Hero entry ki muscles kavali. Tablet veskondi, interval lo samosa tarvata.', extra: {}};
+}
+// on the web: a banner that looks like the phone notification, with its real sound
+function nBanner(k, n) {
+  let b = document.getElementById('nban'); if (!b) { b = document.createElement('div'); b.id = 'nban'; b.setAttribute('role', 'status'); document.body.appendChild(b); }
+  b.innerHTML = `<img src="icon-192.png" alt=""><div><small>GOLA 2027 · now</small><b>${esc(n.title)}</b><p>${esc(n.body)}</p></div>`;
+  b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); clearTimeout(nBanner.t); nBanner.t = setTimeout(() => b.classList.remove('on'), 4600);
+  if (sfxOn) { try { const au = new Audio('gola_' + k + '.wav'); au.volume = .85; au.play().catch(() => {}); } catch (e) {} }
+}
+async function nTest(k) {
+  const n = nSample(k) || {title: 'GOLA 2027', body: '', extra: {}}, ln = LN();
+  if (!ln) return nBanner(k, n);
+  let pm = await ln.checkPermissions(); if (pm.display !== 'granted') pm = await ln.requestPermissions();
+  if (pm.display !== 'granted') return toast('Notifications are off. Settings → GOLA 2027 → Notifications');
+  await nChannels();
+  await ln.schedule({notifications: [{id: 98, title: n.title, body: n.body, largeBody: n.body, schedule: {at: new Date(Date.now() + 5000)}, extra: n.extra, ...nOpts(k, false)}]});
+  toast('Lock your phone. It rings in 5 seconds 🔔');
+}
+const NLIST = [['card', '🎬'], ['bday', '🎂'], ['month', '🗓️'], ['radar', '🏖'], ['game', '💣'], ['alarm', '⏰']];
+const nDesc = k => ({card: `Every morning at ${nice12(nCardAt())}: the day’s meme card.`, bday: 'The night before (8:33 PM) and the morning of (9:03 AM). Whistles and claps.', month: 'The 1st of every month at 9:03 AM: whose month it is.',
+  radar: '3 weeks and 1 week before a long-weekend deal, at 9:07 AM.', game: 'Fridays at 8 PM: an Exploding Banisa room call. Off until you turn it on.', alarm: `${alList().filter(a => a.on).length} alarm${alList().filter(a => a.on).length === 1 ? '' : 's'} on. Each rings with a new roast.`})[k];
+const nice12 = hm => { const [h, m] = hm.split(':').map(Number); return `${(h % 12) || 12}:${pad2(m)} ${h < 12 ? 'AM' : 'PM'}`; };
+async function notifSheet() {
+  const ln = LN(); let perm = 'web', exact = true;
+  if (ln) { try { perm = (await ln.checkPermissions()).display; } catch (e) { perm = 'prompt'; } exact = await nExactOK(); }
+  const on = NLIST.filter(([k]) => k !== 'alarm' && nIsOn(k)).length;
+  openSheet(`<div class="shd"><h2 id="sht">🔔 Notifications<span class="te">నోటిఫికేషన్స్</span></h2><button class="x" aria-label="Close">×</button></div>
+   <p class="sub">${ln ? `Each kind has its own sound, so you know it’s GOLA (and which GOLA) before you look. ${on} of 5 on.` : 'Real notifications come with the GOLA phone app, even when it’s closed. Here, tap Test to see and hear each one.'}</p>
+   ${ln && perm !== 'granted' ? '<button class="btn dark eb-wide" data-nperm>🔔 Turn on notifications</button>' : ''}
+   ${ln && !exact ? '<div class="blk"><b>⏱ Alarms on the dot</b><p class="sub" style="margin:4px 0 8px">Android can run alarms a few minutes late. Allow exact alarms and they ring on time.</p><button class="btn" data-nexact>Allow exact alarms</button></div>' : ''}
+   ${NLIST.map(([k, e]) => `<div class="blk nrow"><div class="nh"><span class="ne">${e}</span><b>${esc(NKIND[k][0])}</b>${k === 'alarm' ? '' : `<button class="nsw" data-ntoggle="${k}" aria-pressed="${nIsOn(k)}" aria-label="${esc(NKIND[k][0])}"><i></i></button>`}</div>
+     <p class="sub">${esc(nDesc(k))}</p>${k === 'card' ? `<div class="nchips">${['07:30', '08:47', '12:30', '18:00'].map(t => `<button class="chip" data-ntime="${t}" aria-pressed="${nCardAt() === t}">${nice12(t)}</button>`).join('')}</div>` : ''}
+     <div class="tools"><button class="btn" data-ntest="${k}">🔔 Test</button>${k === 'alarm' ? '<button class="btn" data-alarms>Open alarms</button>' : ''}</div></div>`).join('')}
+   ${ln ? '' : '<p class="sub">While GOLA is open in your browser, alarms still ring with sound.</p>'}`, '#111');
+}
+if (NATIVE) setTimeout(() => { radarSync(false); dailySync(); extraSync(); }, 3000);
+window.__gola = {uiSoundFor, notifSheet, closeSheet: () => closeSheet(), sfx: () => Object.keys(SFX)};   // test hooks
+if (NATIVE) setTimeout(async () => { const ln = LN(); if (!ln || store.get('nAsked', false) || document.querySelector('.sheet.on') || document.getElementById('intro') || document.getElementById('bdto')) return;
+  try { if ((await ln.checkPermissions()).display === 'granted') return store.set('nAsked', true); } catch (e) { return; } store.set('nAsked', true); notifSheet(); }, 9000);
 
 
 /* ---------- seasonal hero effects (current page only; off with reduced motion) ---------- */
@@ -3966,8 +4194,8 @@ function ySearch(q) {
 }
 document.addEventListener('click', e => {
   const t = e.target; if (!t.closest) return;
-  if (t.closest('[data-year]')) { e.stopPropagation(); snd('pop'); return yearSheet(); }
-  const g = t.closest('[data-ygo]'); if (g) { e.stopPropagation(); closeSheet(); snd('flip'); return go(+g.dataset.ygo); }
+  if (t.closest('[data-year]')) { e.stopPropagation(); return yearSheet(); }
+  const g = t.closest('[data-ygo]'); if (g) { e.stopPropagation(); closeSheet(); return go(+g.dataset.ygo); }
 }, true);
 
 /* ---------- print mode (?print): every month as an A5 desk-calendar page, for tools/print_calendar.py ---------- */
