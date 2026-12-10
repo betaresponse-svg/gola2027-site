@@ -529,30 +529,73 @@ body{background:var(--bg)}
 .gamegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .game{display:grid;gap:4px;justify-items:start;text-align:left;border:2px solid #111;border-radius:18px;background:#fff;padding:14px;box-shadow:4px 5px 0 #111;font:inherit;color:#111;cursor:pointer}
 .game i{font-style:normal;font-size:30px}.game b{font:400 18px/1 GolaHand,Bangers,Impact,sans-serif;letter-spacing:.02em}.game small{font-size:12px;color:var(--muted)}
-/* film-leader intro */
-#intro{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:#0c0b0a;color:#f4ecdd;overflow:hidden;cursor:pointer;transition:opacity .45s,transform .45s}
-#intro.out{opacity:0;transform:scale(1.08)}
-#intro .grain{position:absolute;inset:-50%;background:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.3px) 0 0/5px 5px;animation:grain .25s steps(3) infinite;pointer-events:none}
-#intro .scr{position:absolute;inset:0;background:linear-gradient(90deg,transparent 22%,rgba(255,255,255,.08) 22.3%,transparent 22.6%,transparent 71%,rgba(255,255,255,.06) 71.2%,transparent 71.5%),radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.75) 100%);animation:flick .18s steps(2) infinite;pointer-events:none}
+/* the theatre opening: curtain → censor certificate → mass-entry logo → your birthday */
+#intro{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:#0b0908;color:#f4ecdd;overflow:hidden;transition:opacity .45s,transform .45s;-webkit-user-select:none;user-select:none;cursor:pointer}
+#intro.out{opacity:0;transform:scale(1.06)}
+#intro .grain{position:absolute;inset:-50%;z-index:8;background:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1.3px) 0 0/5px 5px;animation:grain .25s steps(3) infinite;pointer-events:none}
+#intro .cur{position:absolute;top:0;bottom:0;width:51%;z-index:5;background:repeating-linear-gradient(90deg,#5e0a0e 0 18px,#931319 18px 34px,#6d0c11 34px 46px);box-shadow:inset 0 -60px 80px rgba(0,0,0,.55);transition:transform 1s cubic-bezier(.7,0,.3,1)}
+#intro .cur.l{left:0;border-right:3px solid #3a0508}#intro .cur.r{right:0;border-left:3px solid #3a0508}
+#intro.open .cur.l{transform:translateX(-102%)}#intro.open .cur.r{transform:translateX(102%)}
+#intro .marq{position:absolute;top:calc(var(--sat,0px) + 22px);z-index:6;font:400 22px/1 GolaHand,Bangers,Impact,sans-serif;letter-spacing:.12em;color:#FFD23F;padding:10px 18px;border:3px dotted #FFD23F;border-radius:12px;background:#1a0d06;box-shadow:0 0 0 4px #1a0d06,0 0 26px rgba(255,210,63,.55)}
+#intro .go{position:relative;z-index:6;font:400 26px/1.1 GolaHand,Bangers,Impact,sans-serif;letter-spacing:.04em;padding:18px 26px;min-height:56px;border-radius:999px;border:3px solid #111;background:#FFD23F;color:#111;box-shadow:0 6px 0 #111;animation:goPulse 1.4s ease-in-out infinite}
+#intro.open .go,#intro.open .marq{opacity:0;pointer-events:none;transition:opacity .3s}
+#intro .cert{position:absolute;z-index:2;width:min(86vw,360px);padding:18px 18px 24px;background:#efe6d2;color:#1b1712;border:3px double #1b1712;outline:2px solid #efe6d2;outline-offset:4px;font:600 13px/1.45 "Courier New",ui-monospace,monospace;opacity:0;transform:scale(.96);filter:sepia(.25) contrast(1.05)}
+#intro.cert-on .cert{opacity:1;transform:none;transition:opacity .25s,transform .4s;animation:flick .12s steps(2) 6}
+#intro .cert h3{margin:0 0 2px;text-align:center;font-size:14px;font-weight:800;letter-spacing:.06em}
+#intro .cert .no{text-align:center;font-size:11px;margin:0 0 10px}
+#intro .cert dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0}#intro .cert dt{opacity:.7}#intro .cert dd{margin:0;font-weight:800}
+#intro .stamp{position:absolute;right:16px;bottom:20px;transform:rotate(-14deg) scale(3);opacity:0;color:#c1121f;border:4px solid #c1121f;border-radius:10px;padding:4px 10px;font:400 30px/1 GolaHand,Bangers,Impact,sans-serif;letter-spacing:.06em;mix-blend-mode:multiply}
+#intro.stamped .stamp{opacity:.92;transform:rotate(-14deg) scale(1);transition:transform .18s cubic-bezier(.3,1.6,.5,1),opacity .1s}
+#intro.stamped .cert{animation:thud .25s}
+#intro .burst{position:absolute;inset:0;z-index:3;display:grid;place-items:center;opacity:0;pointer-events:none}
+#intro.mass .burst{opacity:1;animation:shake .5s cubic-bezier(.36,.07,.19,.97) both}
+#intro.mass .cert{opacity:0;transition:opacity .15s}
+#intro .flash{position:absolute;inset:0;z-index:4;background:#fff;opacity:0;pointer-events:none}
+#intro.mass .flash{animation:flash .45s ease-out}
+#intro .rays{position:absolute;width:220vmax;aspect-ratio:1;background:repeating-conic-gradient(from 0deg,#E5302A 0 9deg,#a8141a 9deg 18deg);animation:spin 16s linear infinite}
+#intro .rays::after{content:'';position:absolute;inset:0;background:radial-gradient(circle,rgba(255,210,63,.6) 0,transparent 36%)}
+#intro .lg{position:relative;display:grid;justify-items:center;gap:8px;margin-top:-12vh}
+#intro .lg .te{display:block;width:min(78vw,360px);aspect-ratio:900/519;background:#FFD23F;-webkit-mask:url(art/ink/logo-te.webp) center/contain no-repeat;mask:url(art/ink/logo-te.webp) center/contain no-repeat;filter:drop-shadow(0 6px 0 #111) drop-shadow(0 0 18px rgba(255,210,63,.55));opacity:0}
+#intro.mass .lg .te{animation:crash .55s cubic-bezier(.2,1.5,.35,1) .05s forwards}
+#intro .lg b{font:400 clamp(64px,20vw,96px)/.9 GolaMark,"Bebas Neue",Impact,sans-serif;color:#fff;-webkit-text-stroke:3px #111;text-shadow:0 6px 0 #111;opacity:0}
+#intro.mass .lg b{animation:stamp2 .3s cubic-bezier(.3,1.7,.5,1) .5s forwards}
+#intro .lg em{font:400 22px/1 GolaHand,Bangers,Impact,sans-serif;font-style:normal;letter-spacing:.06em;background:#111;color:#FFD23F;padding:7px 14px;border-radius:8px;opacity:0}
+#intro.mass .lg em{animation:up .35s ease-out 1.1s forwards}
+#intro .paper{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#intro .paper i{position:absolute;top:-6%;width:9px;height:14px;border-radius:2px;opacity:0}
+#intro.mass .paper i{animation:fall var(--d,2.6s) linear var(--w,0s) forwards}
+#intro .skip{position:absolute;z-index:9;right:16px;bottom:calc(var(--sab,0px) + 22px);border:1px solid rgba(244,236,221,.45);background:rgba(0,0,0,.35);color:#f4ecdd;border-radius:999px;padding:10px 16px;min-height:44px;font:700 14px GolaSans,system-ui,sans-serif}
+#intro.asking{cursor:default}#intro.asking .skip{display:none}
+#intro .lg{transition:transform .5s cubic-bezier(.3,1.2,.4,1)}#intro.asking .lg{transform:translateY(-16vh) scale(.82)}
+#intro .dob{position:absolute;z-index:7;left:50%;bottom:calc(var(--sab,0px) + 18px);width:min(92vw,420px);transform:translateX(-50%);background:#fffaf0;color:#111;border:3px solid #111;border-radius:22px;box-shadow:0 8px 0 #111;padding:18px 18px 14px;display:grid;gap:8px;cursor:default;animation:dobIn .45s cubic-bezier(.2,1.3,.35,1)}
+#intro .dob .k{margin:0;font:800 12px GolaSans,system-ui,sans-serif;letter-spacing:.08em;color:#c1121f}
+#intro .dob h2{margin:0;font:400 34px/1 GolaHand,Bangers,Impact,sans-serif;letter-spacing:.02em}
+#intro .dob .s{margin:0;font-size:13px;color:#555}
+#intro .dob .row{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
+#intro .dob select{font:700 18px GolaSans,system-ui,sans-serif;padding:10px 12px;border:2px solid #111;border-radius:12px;background:#fff;color:#111;min-height:48px}
+#intro .dob .btn{justify-content:center;min-height:52px;font-size:18px}#intro .dob .btn:disabled{opacity:.45}
+#intro .dob .lnk{background:none;border:0;color:#555;text-decoration:underline;font:600 14px GolaSans,system-ui,sans-serif;min-height:44px;cursor:pointer}
+#intro .tick{display:grid;gap:4px;justify-items:center;text-align:center}
+#intro .tick small{font:800 12px GolaSans,system-ui,sans-serif;letter-spacing:.1em;color:#c1121f}
+#intro .tick b{font:400 56px/1 GolaHand,Bangers,Impact,sans-serif}
+#intro .tick code{font:700 30px/1 ui-monospace,Menlo,monospace;letter-spacing:.04em;background:#111;color:#FFD23F;padding:8px 14px;border-radius:10px}
+#intro .tick p{margin:4px 0 0;font-size:13px;color:#444}
+@keyframes goPulse{50%{transform:scale(1.05)}}
+@keyframes thud{30%{transform:translate(2px,3px) scale(.985)}}
+@keyframes flash{0%{opacity:.95}100%{opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes crash{0%{transform:scale(5) rotate(-8deg);opacity:0;filter:blur(8px)}60%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes stamp2{0%{transform:scale(2.6) rotate(6deg);opacity:0}100%{transform:rotate(-3deg);opacity:1}}
+@keyframes up{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
+@keyframes fall{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:1;transform:translate(var(--x,0),112vh) rotate(var(--r,540deg))}}
+@keyframes shake{10%,90%{transform:translate(-1px,1px)}20%,80%{transform:translate(3px,-2px)}30%,50%,70%{transform:translate(-5px,3px)}40%,60%{transform:translate(5px,-3px)}}
+@keyframes dobIn{from{transform:translate(-50%,120%)}}
+@media (prefers-reduced-motion:reduce){#intro *{animation:none!important;transition:none!important}}
 @keyframes grain{0%{transform:translate(0,0)}33%{transform:translate(-2%,1%)}66%{transform:translate(1%,-2%)}}
 @keyframes flick{50%{opacity:.75}}
-#intro .ld{position:relative;width:min(64vw,260px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 6px #f4ecdd,0 0 0 14px #0c0b0a,0 0 0 17px rgba(244,236,221,.6)}
-#intro .sw{position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(244,236,221,.28) var(--a,0deg),transparent 0)}
-#intro.beat .sw{animation:sweep .56s linear both}
 @property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
 @keyframes sweep{from{--a:0deg}to{--a:360deg}}
-#intro .cx{position:absolute;inset:0;background:linear-gradient(#f4ecdd,#f4ecdd) center/2px 100% no-repeat,linear-gradient(#f4ecdd,#f4ecdd) center/100% 2px no-repeat;opacity:.5}
-#intro .ld b{position:relative;font:400 clamp(110px,34vw,150px)/1 GolaMark,"Bebas Neue",Impact,sans-serif}
-#intro.beat .ld b{animation:numIn .3s cubic-bezier(.2,1.6,.4,1)}
 @keyframes numIn{from{transform:scale(1.6);opacity:.2}}
-#intro .tc{position:absolute;display:grid;justify-items:center;gap:6px;opacity:0;transform:scale(1.6);text-align:center}
-#intro.title .ld{animation:out .25s both}
-#intro.title .tc{animation:tcIn .6s .1s cubic-bezier(.2,1.4,.35,1) both}
-#intro .tc .te{font-size:clamp(64px,22vw,96px);line-height:1;color:#FFD23F;text-shadow:0 0 30px rgba(255,210,63,.45)}
-#intro .tc b{font:400 clamp(110px,36vw,170px)/.82 GolaMark,"Bebas Neue",Impact,sans-serif;letter-spacing:.02em;color:#f4ecdd}
-#intro .tc small{font:800 11px GolaSans,Archivo,sans-serif;letter-spacing:.4em;text-transform:uppercase;opacity:.7}
-#intro .tc em{font:400 18px/1 GolaHand,Bangers,Impact,sans-serif;font-style:normal;letter-spacing:.06em;background:#E5302A;color:#fff;padding:7px 12px 5px;border-radius:999px;margin-top:8px}
-#intro .skip{position:absolute;right:16px;bottom:calc(var(--sab,0px) + 22px);border:1px solid rgba(244,236,221,.35);background:none;color:#f4ecdd;font:800 12px GolaSans,Archivo,sans-serif;padding:8px 14px;border-radius:999px}
 @keyframes out{to{transform:scale(.4);opacity:0}}
 @keyframes tcIn{to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.page.cur .mh::before{animation:none}.ptot,.ping::after{animation:none}}
@@ -1423,7 +1466,9 @@ async function relLoad() {
   if (!REL) REL = store.get('rel', null); todayRefresh(); if (NATIVE) extraSync();
 }
 const weekStart = (k = 0) => { const t = parse(TODAY); return new Date(t.getTime() - ((t.getDay() + 6) % 7) * 864e5 + k * 7 * 864e5 + 36e5); };
-const relRange = (a, b) => ((REL && REL.films) || []).filter(f => f && f.t && /^\d{4}-\d\d-\d\d$/.test(f.d || '') && f.d >= isoOf(a) && f.d <= isoOf(b));
+// Telugu films only: the gang's cinema (the weekly list also carries Tamil, Malayalam and Kannada; they stay out of the app).
+const REL_LANGS = ['te'];
+const relRange = (a, b) => ((REL && REL.films) || []).filter(f => f && f.t && REL_LANGS.includes(f.l) && /^\d{4}-\d\d-\d\d$/.test(f.d || '') && f.d >= isoOf(a) && f.d <= isoOf(b));
 const relWeek = k => relRange(weekStart(k), new Date(weekStart(k).getTime() + 6 * 864e5));
 const myHeroName = () => String(store.get('eb:hero', '') || (meGet() || {}).hero || '').toLowerCase();
 const relMine = f => { const h = myHeroName(); return !!h && (f.s || []).some(x => String(x).toLowerCase().includes(h)); };
@@ -1446,7 +1491,7 @@ function releasesSheet() {
     const top = fs.filter(relBig), lead = top.length ? top : fs.slice(0, 3), rest = fs.filter(f => !lead.includes(f));
     return `<h3 class="relh">${label}</h3>` + byDay(lead) + (rest.length ? `<details class="relmore"><summary>+${rest.length} more release${rest.length === 1 ? '' : 's'}</summary>${byDay(rest)}</details>` : ''); };
   openSheet(`<div class="shd"><h2 id="sht">🎟️ This week in theatres<span class="te">ఈ వారం సినిమాలు</span></h2><button class="x" aria-label="Close">×</button></div>
-   <p class="sub">Telugu, Tamil, Malayalam and Kannada releases, star films first. Dates can move; check before you book.</p>
+   <p class="sub">Telugu releases, star films first. Dates can move; check before you book.</p>
    ${!REL ? '<p class="sub">Loading the list…</p>' : block('This week', relWeek(0)) + block('Next week', relWeek(1)) + (later.length ? block('Coming up', later) : '')}
    <p class="fine">From Wikipedia's film lists, refreshed every Monday${REL && REL.updated ? ` (last: ${esc(REL.updated)})` : ''}.</p>`, '#111');
 }
@@ -2071,7 +2116,7 @@ const bdayNice = mmdd => parse('2027-' + (mmdd === '02-29' ? '02-28' : mmdd)).to
 function castSheet() {
   const C = CC(), me = meGet() || {}, gp = D.gangPack;
   const chip = (type, name, val, label, on) => `<label class="pick"><input type="${type}" name="${name}" value="${esc(val)}"${on ? ' checked' : ''}><span>${esc(label)}</span></label>`;
-  const [bm, bd] = (me.birthday || '-').split('-'), v = k => esc(me[k] || '');
+  const [bm, bd] = (me.birthday || store.get('dob', '') || '-').split('-'), v = k => esc(me[k] || '');
   openSheet(`<div class="shd"><h2 id="sht">🎬 Casting call<span class="te">మీ వివరాలు</span></h2><button class="x" aria-label="Close">×</button></div>
   <p class="sub">Tell the director who you are. Your birthday becomes a release day: hero entry, mass poster and a personal birthday pack. Saved on this phone; your gangs get your card, encrypted with the gang code.</p>
   ${inClaude() || !(meGet() || gangsList().length) ? '' : `<div class="tools" style="margin:0 0 10px"><button type="button" class="btn" data-gangs>👥 Your gangs (${gangsList().length})</button></div>`}
@@ -2857,7 +2902,8 @@ function countdown() {
   const lab = cdLabel(Date.now()); clearTimeout(countdown.t); countdown.t = setTimeout(countdown, lab && /\d\d:\d\d:\d\d$/.test(lab) ? 1000 - Date.now() % 1000 + 5 : 60000);
   if (me && me.nick && me.birthday && daysTo(me.birthday) === 0) { el.textContent = `🎂 Happy birthday, ${me.nick}!` + rt; return; }
   if (lab) { el.textContent = lab + rt; return; }
-  if (me && me.nick && me.birthday) { const k = daysTo(me.birthday); el.textContent = `${me.nick} · 🎂 in ${k} day${k === 1 ? '' : 's'}` + rt; return; }
+  const md = myBday();
+  if (md) { const ms = bdayMs(md); el.textContent = `${me && me.nick ? me.nick : 'Your release'} · 🎂 ${ms ? `${Math.floor(ms / 864e5)}d ${hms(ms)}` : 'TODAY'}` + rt; clearTimeout(countdown.t); countdown.t = setTimeout(countdown, 1000 - Date.now() % 1000 + 5); return; }
   el.textContent = '🎬 Join the cast';
 }
 
@@ -3204,24 +3250,73 @@ document.addEventListener('click', e => {
   if (t.closest('.grid [data-date]')) { snd('clap'); buzz(8); }
 }, true);
 
-/* ---------- film-leader intro (once a day) ---------- */
+/* ---------- the theatre opening (replaced the film-leader countdown) ----------
+   First time: a red curtain ("Tap to start the show": the tap also lets the sounds play), the censor certificate with a
+   PASSED stamp, then the mass-entry logo with whistles, rays and paper rain, then your birthday and its countdown.
+   Later days: a 2-second logo slam, once a day. Tap to skip. Reduced motion: no show, just the birthday question. */
+const myBday = () => { const me = meGet(); return (me && MMDD.test(me.birthday || '') && me.birthday) || store.get('dob', null); };
+const bdayMs = (md, now = Date.now()) => { const t = new Date(now), today = new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime(), [m, d] = md.split('-').map(Number);
+  let at = new Date(t.getFullYear(), m - 1, d).getTime(); if (at < today) at = new Date(t.getFullYear() + 1, m - 1, d).getTime(); return at === today ? 0 : at - now; };
+const hms = ms => `${pad2(Math.floor(ms % 864e5 / 36e5))}:${pad2(Math.floor(ms % 36e5 / 6e4))}:${pad2(Math.floor(ms % 6e4 / 1e3))}`;
 function intro(force) {
   if (PRINT) return;
-  if (!force && (RM() || navigator.webdriver || store.get('introDay', '') === TODAY || /^#d2027-/.test(location.hash))) return;
+  const deep = /^#(d2027-|join=|gang=|banisa)/i.test(location.hash), full = force === 'full' || (!force && !store.get('introFull', false));
+  if (!force && (navigator.webdriver || deep)) return;
+  if (!force && !full && store.get('introDay', '') === TODAY) return;
   store.set('introDay', TODAY);
-  const days = Math.round((parse('2027-01-01') - parse(TODAY)) / 864e5);
-  const sub = days > 0 ? `In cinemas Jan 1, 2027 · ${days} day${days === 1 ? '' : 's'} to go` : `Now showing · ${parse(TODAY).toLocaleDateString('en-US', {weekday: 'long', month: 'short', day: 'numeric'})}`;
-  const el = document.createElement('div'); el.id = 'intro'; el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = `<i class="grain"></i><i class="scr"></i><div class="ld"><i class="sw"></i><i class="cx"></i><b>3</b></div>
-    <div class="tc"><span class="te">గోల</span><b>2027</b><small>A gang production</small><em>${esc(sub)}</em></div><button class="skip" aria-label="Skip intro">Skip ›</button>`;
+  const ask = !myBday() && (full || store.get('dobAsks', 0) < 2);
+  if (RM() && !ask) return;
+  const el = document.createElement('div'); el.id = 'intro'; const T = [], at = (ms, f) => T.push(setTimeout(f, ms));
+  const finish = () => { T.forEach(clearTimeout); if (el.classList.contains('out')) return; el.classList.add('out');
+    setTimeout(() => { el.remove(); countdown(); speakAuto.t = setTimeout(() => speakAuto(cur), 900); }, 450); };
+  const end = () => { T.forEach(clearTimeout); ask ? dobAsk(el, finish) : finish(); };
   document.body.appendChild(el);
-  const num = el.querySelector('.ld b'), T = []; let n = 3;
-  const done = () => { T.forEach(clearTimeout); if (el.classList.contains('out')) return; el.classList.add('out'); setTimeout(() => { el.remove(); speakAuto.t = setTimeout(() => speakAuto(cur), 900); }, 500); };
-  const step = () => { if (n > 0) { num.textContent = n; el.classList.remove('beat'); void el.offsetWidth; el.classList.add('beat'); snd('beep'); n--; T.push(setTimeout(step, 560)); }
-    else { el.classList.add('title'); snd('slam'); T.push(setTimeout(done, 1700)); } };
-  el.addEventListener('click', done); snd('projector'); T.push(setTimeout(step, 150)); setTimeout(done, 4200);
+  if (RM()) { el.classList.add('plain'); return dobAsk(el, finish); }
+  if (full) store.set('introFull', true);
+  const paper = Array.from({length: 46}, (_, i) => `<i style="left:${(i * 37) % 100}%;background:${['#FFD23F', '#fff', '#2EC4B6', '#FF8FB1', '#E5302A', '#9B5DE5'][i % 6]};--d:${(2.2 + (i % 7) * .25).toFixed(2)}s;--w:${((i * 53) % 90) / 100}s;--x:${((i % 5) - 2) * 14}vw;--r:${360 + (i % 4) * 180}deg"></i>`).join('');
+  el.innerHTML = `<i class="grain"></i>
+    <div class="burst"><i class="rays"></i><div class="lg"><i class="te" role="img" aria-label="గోల"></i><b>2027</b><em>Mana gang. Mana gola.</em></div><div class="paper">${paper}</div></div>
+    ${full ? `<div class="cert"><h3>CENTRAL BOARD OF GANG CERTIFICATION</h3><p class="no">Certificate No. GOLA/2027/365</p>
+      <dl><dt>Title</dt><dd>గోల 2027 (Telugu)</dd><dt>Certificate</dt><dd>U/A · Unlimited Atrocity</dd><dt>Length</dt><dd>365 days · 12 reels</dd>
+      <dt>Language</dt><dd>Telugu, English, WhatsApp forwards</dd><dt>Certified for</dt><dd>Mana gang matrame</dd><dt>Examined by</dt><dd>The gang's laziest member (asleep)</dd></dl>
+      <span class="stamp">PASSED</span></div>
+      <i class="cur l"></i><i class="cur r"></i><div class="marq">GOLA TALKIES · 70MM · DTS</div><button class="go">🎬 Tap to start the show</button>` : ''}
+    <i class="flash"></i><button class="skip" aria-label="Skip the opening">Skip ›</button>`;
+  const mass = t => { at(t, () => { el.classList.add('mass'); snd('slam'); buzz(40); }); at(t + 250, () => snd('whistle')); at(t + 600, () => snd('dhol')); };
+  let started = false;
+  const start = () => { if (started) return; started = true; el.classList.add('open'); snd('projector');
+    at(700, () => el.classList.add('cert-on')); at(1900, () => { el.classList.add('stamped'); snd('slam'); buzz(25); }); mass(3300); at(5900, end); };
+  el.querySelector('.skip').addEventListener('click', e => { e.stopPropagation(); end(); });
+  el.addEventListener('click', e => { if (el.classList.contains('asking')) return; if (full && !started) return start(); end(); });
+  if (full) { const go = el.querySelector('.go'); go.addEventListener('click', e => { e.stopPropagation(); start(); }); at(6000, start); }
+  else { mass(60); at(2300, end); }
 }
-intro(/[?&]intro\b/.test(location.search));
+// "Show start ayye mundu… nee release date enti?" One question, day and month only; then the countdown starts.
+function dobAsk(el, finish) {
+  if (el.querySelector('.dob')) return; store.set('dobAsks', store.get('dobAsks', 0) + 1); el.classList.add('asking');
+  const opt = (n, label) => Array.from({length: n}, (_, i) => `<option value="${pad2(i + 1)}">${label(i)}</option>`).join('');
+  const box = document.createElement('div'); box.className = 'dob'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Your birthday');
+  box.innerHTML = `<p class="k">SHOW START AYYE MUNDU…</p><h2>Nee release date enti? 🎂</h2><p class="s">Your birthday: day and month only. It stays on this phone.</p>
+    <div class="row"><select name="m" aria-label="Birth month"><option value="">Month</option>${opt(12, i => new Date(2027, i, 1).toLocaleDateString('en-US', {month: 'long'}))}</select>
+    <select name="d" aria-label="Birth day"><option value="">Day</option>${opt(31, i => i + 1)}</select></div>
+    <button class="btn dark" data-dobgo disabled>🎂 Start my countdown</button><button class="lnk" data-doblater>Later</button>`;
+  el.appendChild(box);
+  const m = box.querySelector('[name=m]'), d = box.querySelector('[name=d]'), go = box.querySelector('[data-dobgo]'), ok = () => { go.disabled = !(m.value && d.value); };
+  m.addEventListener('change', () => { const n = m.value ? new Date(2028, +m.value, 0).getDate() : 31, v = d.value; d.innerHTML = `<option value="">Day</option>${opt(n, i => i + 1)}`; if (v && +v <= n) d.value = v; ok(); });
+  d.addEventListener('change', ok); box.addEventListener('click', e => e.stopPropagation());
+  box.querySelector('[data-doblater]').addEventListener('click', finish);
+  go.addEventListener('click', () => { const md = `${m.value}-${d.value}`; if (!MMDD.test(md)) return; store.set('dob', md); dobTick(box, md, finish); });
+}
+function dobTick(box, md, finish) {
+  snd('chime'); buzz(30);
+  const nm = new Date(2027, +md.slice(0, 2) - 1, +md.slice(3)).toLocaleDateString('en-US', {month: 'long', day: 'numeric'});
+  box.innerHTML = `<div class="tick"><small>YOUR RELEASE IN</small><b></b><code></code><p>GOLA throws you a mass entry on ${esc(nm)} 🎉</p></div><button class="btn dark" data-dobin>Enter GOLA ›</button>`;
+  const b = box.querySelector('.tick b'), c = box.querySelector('.tick code');
+  const tick = () => { const ms = bdayMs(md), dd = Math.floor(ms / 864e5); b.textContent = ms ? `${dd} day${dd === 1 ? '' : 's'}` : 'TODAY! 🎂'; c.textContent = ms ? hms(ms) : '00:00:00'; };
+  tick(); const iv = setInterval(tick, 1000), go = () => { clearInterval(iv); finish(); };
+  box.querySelector('[data-dobin]').addEventListener('click', go); setTimeout(go, 5500);
+}
+intro(/[?&]intro=full\b/.test(location.search) ? 'full' : /[?&]intro\b/.test(location.search));
 
 /* ===================== DIRECTOR'S CUT 2 =====================
    Birthday takeover · story posters · shake for excuse · card-of-the-day notifications · release tickets. */
