@@ -2769,6 +2769,7 @@ document.addEventListener('click', e => {
   if (el.dataset.alarms != null) return alarmsSheet();
   if (el.dataset.wpon != null) return wpEnable();
   if (el.dataset.wpoff != null) return wpDisable();
+  if (el.dataset.wptest != null) { store.set('wpTest', Date.now() + 60000); wpSync(); return toast('Test alert queued. It lands on the next relay run (up to an hour).', 3500); }
   if (el.dataset.wpnote != null) { store.set('wp:noteOff', true); return todayRefresh(); }
   if (el.dataset.qweekpic) return quizWeekPic(el.dataset.qweekpic);
   if (el.dataset.react != null && el.dataset.iso) return reactSet(el.dataset.iso, el.dataset.react);
@@ -3854,6 +3855,9 @@ function wpPlan(now = Date.now()) {
     if (n.schedule && n.schedule.at) add(n, new Date(n.schedule.at).getTime());
     else if (n.schedule && n.schedule.on) { const o = n.schedule.on; for (let k = 0; k < 8; k++) { const d = new Date(parse(TODAY).getTime() + k * 864e5 + 36e5); if (d.getDay() + 1 !== o.weekday) continue; d.setHours(o.hour, o.minute, 0, 0); add(n, d.getTime()); } }
   }
+  // "Send a test alert": stays in the plan for 2 hours, past its minute, until the relay picks it up
+  const tt = store.get('wpTest', 0);
+  if (tt && tt > now - 2 * 36e5) out.push({i: 'test-' + tt, at: tt, t: '🔔 GOLA alerts work!', b: 'Mana gang alerts are on. Card of the day comes at 8:47 AM.', u: '#', g: 'test'});
   return out.sort((a, b) => a.at - b.at).slice(0, 60);
 }
 async function wpSid(endpoint) { const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(endpoint))); return [...h.slice(0, 12)].map(x => x.toString(16).padStart(2, '0')).join(''); }
@@ -3888,7 +3892,7 @@ async function wpDisable() {
 }
 function wpBox() {
   if (NATIVE || inClaude()) return '';
-  if (wpOn()) return `<div class="wpbox on"><b>🔔 Alerts are on for this phone</b><small>Meme cards, the gang question, gang birthdays and Friday releases. They come through GOLA's free relay, usually within 10 minutes of the time. Your own ⏰ alarms need the Android app.</small><div class="tools"><button class="btn" data-wpoff>Turn off</button></div></div>`;
+  if (wpOn()) return `<div class="wpbox on"><b>🔔 Alerts are on for this phone</b><small>Meme cards, the gang question, gang birthdays and Friday releases. They come through GOLA's free relay, which runs every so often: an alert can land up to an hour after its time. Your own ⏰ alarms need the Android app.</small><div class="tools"><button class="btn dark" data-wptest>Send a test alert</button><button class="btn" data-wpoff>Turn off</button></div></div>`;
   if (wpIOSNeedsHome()) return `<div class="wpbox"><b>📲 Alerts on iPhone</b><small>Tap Share → Add to Home Screen, open GOLA from your Home Screen, then come back here and turn alerts on. Needs iOS 16.4 or newer.</small></div>`;
   if (wpOK()) return `<div class="wpbox"><b>🔔 Get GOLA alerts on this phone</b><small>Meme cards, the gang question, gang birthdays and Friday releases, never more than one a day for the daily stuff.</small><div class="tools"><button class="btn dark" data-wpon>Turn on alerts</button></div></div>`;
   return '';
