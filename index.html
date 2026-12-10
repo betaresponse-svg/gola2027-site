@@ -611,10 +611,11 @@ html.print .top,html.print .dock,html.print #tip,html.print .xtra,html.print .dl
 .nsw{flex:none;width:52px;height:30px;border-radius:999px;border:0;background:rgba(0,0,0,.25);position:relative;transition:background .2s;padding:0}
 .nsw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.3);transition:translate .2s cubic-bezier(.3,1.4,.5,1)}
 .nsw[aria-pressed=true]{background:#29C46A}.nsw[aria-pressed=true] i{translate:22px 0}
-.qyest{display:grid;gap:2px;margin:0 0 10px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.08);border:1px dashed rgba(255,255,255,.35)}.qyest small{opacity:.75;font-size:12px;line-height:1.3}.qyest b{font-size:15px}
+.qyest{display:grid;gap:2px;margin:0 0 10px;padding:8px 12px;border-radius:12px;background:rgba(127,127,127,.07);border:1.5px dashed currentColor}.qyest small{opacity:.75;font-size:12px;line-height:1.3}.qyest b{font-size:15px}
 details.more{margin:6px 0 4px;border:2px dashed rgba(255,255,255,.28);border-radius:14px;padding:10px 12px}details.more>summary{cursor:pointer;font-weight:800;list-style:none}details.more>summary::-webkit-details-marker{display:none}details.more>summary .sub{display:block;font-weight:400}details.more[open]>summary{margin-bottom:8px}
 details.relmore{margin:8px 0 2px}details.relmore>summary{cursor:pointer;font-weight:800;opacity:.85;padding:6px 0}.rel.big .relt{font-size:17px}.rel.big{border-left:4px solid #FFD43B;padding-left:8px}
 .reacts{margin:10px 0 4px}.gxbar{display:flex;gap:8px}.gx{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid currentColor;background:transparent;color:inherit;font-size:20px;line-height:1}.gx b{font-size:14px}.gx.on{background:#FFD43B;color:#111;border-color:#111;transform:rotate(-3deg)}.gxn{margin:6px 0 0;font-size:13px;opacity:.8}
+details.qall,details.qweek{margin:10px 0}details.qall>summary,details.qweek>summary{cursor:pointer;font-weight:800;padding:6px 0}.qweek{border:1.5px dashed currentColor;border-radius:12px;padding:6px 12px;background:rgba(127,127,127,.07)}.qmvp{margin:4px 0 8px;font-size:16px}.qwrow{display:grid;gap:1px;padding:6px 0;border-top:1px solid rgba(127,127,127,.25)}.qwrow small{opacity:.72;font-size:12px;line-height:1.3}
 .nweek{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#fff6c2;color:#111;font-weight:700;font-size:14px;line-height:1.35}
 .nchips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.nchips .chip{background:rgba(0,0,0,.08);color:inherit}.nchips .chip[aria-pressed=true]{background:#111;color:#fff}
 #nban{position:fixed;left:50%;top:calc(var(--sat) + 8px);z-index:120;width:min(420px,94vw);display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:20px;background:rgba(250,250,252,.94);color:#111;
@@ -1163,7 +1164,7 @@ function gMerge(st, kind, key, o) {
     if ((gone(from) && at(o.at) <= gone(from)) || (gone(to) && at(o.at) <= gone(to))) return false; const old = st.wishes[key]; if (old && at(old.at) >= at(o.at)) return false;
     st.wishes[key] = {v: 1, to, from, nick: String(o.nick || '').slice(0, 20), text: o.text.slice(0, 140), at: at(o.at)}; return true; }
   if (kind === 'v') { const [day, voter] = String(key).split('/'); if (!/^\d{8}$/.test(day || '') || !MID.test(voter || '') || o.voter !== voter || o.day !== day || !MID.test(o.pick || '') || gone(voter)) return false;
-    const old = (st.votes = st.votes || {})[key]; if (old && at(old.at) >= at(o.at)) return false; const keep = ymd8(-3);
+    const old = (st.votes = st.votes || {})[key]; if (old && at(old.at) >= at(o.at)) return false; const keep = ymd8(-8);
     for (const k of Object.keys(st.votes)) if (k.slice(0, 8) < keep) delete st.votes[k];
     if (day < keep) return false; st.votes[key] = {v: 1, day, voter, pick: o.pick, nick: String(o.nick || '').slice(0, 20), streak: Math.max(0, Math.min(9999, +o.streak || 0)), at: at(o.at)}; return true; }
   if (kind === 'r') { const [day, who] = String(key).split('/'); if (!/^\d{8}$/.test(day || '') || !MID.test(who || '') || o.who !== who || o.day !== day || !REACTS.includes(o.e) || gone(who)) return false;
@@ -1332,8 +1333,20 @@ const QBANK = ['Evaru 3 biryanis order chesi, inka "light ga tinna" antaru?', 'W
   'Evaru selfie lo always eyes close chestaru?', 'Who would be the first to say "nenu cheppana mundhe"?'];
 const dayNo = iso => Math.round((parse(iso) - parse('2026-01-01')) / 864e5);
 const quizFor = (gid, iso) => QBANK[((dayNo(iso) * 7 + hash(String(gid)) % QBANK.length) % QBANK.length + QBANK.length) % QBANK.length];
-const quizOptions = gid => { const st = gState(gid), me = meGet(), out = Object.entries(st.members).filter(([k, c]) => !st.removed[k] && c && c.nick).map(([k, c]) => ({mid: k, nick: c.nick}));
+const quizPeople = gid => { const st = gState(gid), me = meGet(), out = Object.entries(st.members).filter(([k, c]) => !st.removed[k] && c && c.nick).map(([k, c]) => ({mid: k, nick: c.nick}));
   if (me && !st.members[devId()]) out.push({mid: devId(), nick: me.nick}); return out.sort((a, b) => a.nick.localeCompare(b.nick)); };
+// Big gangs (6+) get 4 names a day, Gas-style: a fixed shuffle per gang walked 4 at a time, so everyone comes up equally often
+// and every phone shows the same 4 on the same day. Anyone else is one tap away under "Someone else?".
+const quizOptions = (gid, iso = TODAY) => { const all = quizPeople(gid); if (all.length <= 5) return all;
+  const ring = [...all].sort((a, b) => hash(gid + a.mid) - hash(gid + b.mid) || (a.mid < b.mid ? -1 : 1)), n = ring.length, at0 = ((dayNo(iso) * 4) % n + n) % n;
+  return [0, 1, 2, 3].map(i => ring[(at0 + i) % n]).sort((a, b) => a.nick.localeCompare(b.nick)); };
+// The last 7 days' verdicts (yesterday back), and the week's MVP: whoever the gang picked on the most days.
+function quizWeek(gid, iso = TODAY) { const ppl = {}; quizPeople(gid).forEach(o => { ppl[o.mid] = o.nick; }); const days = [], wins = {};
+  for (let k = 1; k <= 7; k++) { const d = isoOf(new Date(parse(iso).getTime() - k * 864e5 + 36e5)), vs = quizVotes(gid, d); if (!vs.length) continue;
+    const n = {}; vs.forEach(v => { n[v.pick] = (n[v.pick] || 0) + 1; }); const top = Math.max(...Object.values(n)), w = Object.keys(n).filter(m => n[m] === top);
+    w.forEach(m => { wins[m] = (wins[m] || 0) + 1; }); days.push({iso: d, q: quizFor(gid, d), win: w.map(m => ppl[m] || '?'), mids: w, n: top, total: vs.length}); }
+  const best = Object.keys(wins).length ? Math.max(...Object.values(wins)) : 0, mv = Object.keys(wins).filter(m => wins[m] === best);
+  return {days, mvp: best ? {nicks: mv.map(m => ppl[m] || '?'), mids: mv, n: best} : null}; }
 const quizVotes = (gid, iso) => { const d = iso.replace(/-/g, ''); return Object.values(gState(gid).votes || {}).filter(v => v.day === d); };
 const quizDays = () => store.get('q:days', []);
 // Days in a row you voted. One missed day a week is frozen (🧊), not lost; a second miss inside 7 days ends the streak.
@@ -1369,22 +1382,30 @@ const quizMine = gid => quizVotes(gid, TODAY).find(v => v.voter === devId());
 const quizReveal = () => new Date().getHours() >= 21;
 function quizSheet(gid) {
   const xs = gangsList(); if (!xs.length) return gangsSheet(); const g = gangOf(gid) || xs[0]; gid = g.id;
-  const q = quizFor(gid, TODAY), opts = quizOptions(gid), votes = quizVotes(gid, TODAY), mine = votes.find(v => v.voter === devId()), rev = quizReveal(), st = quizStreak();
+  const q = quizFor(gid, TODAY), ppl = quizPeople(gid), opts = quizOptions(gid), others = ppl.filter(o => !opts.some(x => x.mid === o.mid)), votes = quizVotes(gid, TODAY), mine = votes.find(v => v.voter === devId()), rev = quizReveal(), st = quizStreak();
+  const vbtn = o => `<button class="btn" data-qvote="${esc(o.mid)}" data-qgang="${esc(gid)}">${esc(o.nick)}</button>`;
+  const ballot = `<div class="qopts">${opts.map(vbtn).join('')}</div>${others.length ? `<details class="qall"><summary>Someone else?</summary><div class="qopts">${others.map(vbtn).join('')}</div></details>` : ''}`;
+  const wk = quizWeek(gid), sunday = parse(TODAY).getDay() === 0;
+  const wkText = wk.days.length ? `📊 ${g.name}: the week's verdicts on GOLA\n${wk.days.slice().reverse().map(d => `• ${d.q} → ${d.win.join(' & ')}`).join('\n')}${wk.mvp ? `\n🏅 MVP: ${wk.mvp.nicks.join(' & ')} (${wk.mvp.n} day${wk.mvp.n === 1 ? '' : 's'})` : ''}` : '';
+  const wkHTML = wk.days.length ? `<details class="qweek"${sunday ? ' open' : ''}><summary>📊 This week's verdicts</summary>
+     ${wk.mvp ? `<p class="qmvp">🏅 Gang MVP: <b>${esc(wk.mvp.nicks.join(' & '))}</b> · picked ${wk.mvp.n} day${wk.mvp.n === 1 ? '' : 's'}</p>` : ''}
+     ${wk.days.map(d => `<div class="qwrow"><small>${esc(parse(d.iso).toLocaleDateString('en-US', {weekday: 'short'}))} · ${esc(d.q)}</small><b>${esc(d.win.join(' & '))}${d.mids.includes(devId()) ? ' (you!)' : ''}</b></div>`).join('')}
+     <div class="tools"><a class="btn dark" data-qweekshare href="${esc(wa(wkText))}" target="_blank" rel="noopener">Share the week</a></div></details>` : '';
   const tabs = xs.length > 1 ? `<div class="chips gtabs">${xs.map(x => `<button class="chip" data-quiz="${esc(x.id)}" aria-pressed="${x.id === gid}">${esc(x.name)}</button>`).join('')}</div>` : '';
-  const tally = opts.map(o => ({...o, n: votes.filter(v => v.pick === o.mid).length})).sort((a, b) => b.n - a.n), top = tally[0] && tally[0].n ? tally.filter(t => t.n === tally[0].n) : [];
+  const tally = ppl.map(o => ({...o, n: votes.filter(v => v.pick === o.mid).length})).filter(t => t.n || opts.some(x => x.mid === t.mid)).sort((a, b) => b.n - a.n), top = tally[0] && tally[0].n ? tally.filter(t => t.n === tally[0].n) : [];
   const verdict = top.length ? `${top.map(t => t.nick).join(' & ')} (${top[0].n} of ${votes.length})` : '';
   const share = `🎯 ${g.name} verdict on GOLA: "${q}"\n🏆 ${verdict} 😂`;
   const y = isoOf(new Date(parse(TODAY).getTime() - 864e5 + 36e5)), yv = quizVotes(gid, y), yn = {}; yv.forEach(v => { yn[v.pick] = (yn[v.pick] || 0) + 1; });
-  const ytop = yv.length ? Math.max(...Object.values(yn)) : 0, ywin = opts.filter(o => yn[o.mid] === ytop).map(o => o.mid === devId() ? `${o.nick} (you!)` : o.nick);
+  const ytop = yv.length ? Math.max(...Object.values(yn)) : 0, ywin = ppl.filter(o => yn[o.mid] === ytop).map(o => o.mid === devId() ? `${o.nick} (you!)` : o.nick);
   const yHTML = ywin.length ? `<div class="qyest"><small>Yesterday: ${esc(quizFor(gid, y))}</small><b>🏆 ${esc(ywin.join(' & '))} · ${ytop} of ${yv.length}</b></div>` : '';
   openSheet(`<div class="shd"><h2 id="sht">🎯 Gang question<span class="te">${esc(g.name)}</span></h2><button class="x" aria-label="Close">×</button></div>${tabs}
-   ${yHTML}<p class="qq comic">${esc(q)}</p>
-   ${opts.length < 2 ? `<p class="sub">You're the only one here. Invite the gang and the question gets interesting.</p><div class="tools"><a class="btn dark" href="${esc(wa(gangInviteMsg(g)))}" target="_blank" rel="noopener">🎟️ Invite</a></div>`
+   ${sunday ? wkHTML : yHTML}<p class="qq comic">${esc(q)}</p>
+   ${ppl.length < 2 ? `<p class="sub">You're the only one here. Invite the gang and the question gets interesting.</p><div class="tools"><a class="btn dark" href="${esc(wa(gangInviteMsg(g)))}" target="_blank" rel="noopener">🎟️ Invite</a></div>`
      : mine || rev ? `${rev && top.length ? `<p class="qverdict">🏆 Verdict: <b>${esc(verdict)}</b></p>` : ''}<div class="qres">${tally.map(t => `<div class="qrow${mine && mine.pick === t.mid ? ' me' : ''}"><span>${esc(t.nick)}</span><i class="qbar" style="--w:${votes.length ? Math.round(t.n / votes.length * 100) : 0}%"></i><b>${t.n}</b></div>`).join('')}</div>
        <p class="sub">${votes.length} voted${rev ? '' : ' · verdict at 9 PM'}${mine ? '' : ' · you can still vote'}</p>
-       ${rev && top.length ? `<div class="tools"><a class="btn dark" data-qshare href="${esc(wa(share))}" target="_blank" rel="noopener">Share the verdict</a></div>` : ''}${!mine ? `<div class="qopts">${opts.map(o => `<button class="btn" data-qvote="${esc(o.mid)}" data-qgang="${esc(gid)}">${esc(o.nick)}</button>`).join('')}</div>` : ''}`
-     : `<div class="qopts">${opts.map(o => `<button class="btn" data-qvote="${esc(o.mid)}" data-qgang="${esc(gid)}">${esc(o.nick)}</button>`).join('')}</div><p class="sub">${votes.length} voted · you'll see the tally after you vote</p>`}
-   <p class="qstreak">${st ? `🔥 ${st}-day streak${quizStreakInfo().frozen ? ' · 🧊 freeze used this week' : ''}` : '🔥 Vote today to start a streak'}</p>`, '#111');
+       ${rev && top.length ? `<div class="tools"><a class="btn dark" data-qshare href="${esc(wa(share))}" target="_blank" rel="noopener">Share the verdict</a></div>` : ''}${!mine ? ballot : ''}`
+     : `${ballot}<p class="sub">${votes.length} voted · you'll see the tally after you vote</p>`}
+   ${sunday ? '' : wkHTML}<p class="qstreak">${st ? `🔥 ${st}-day streak${quizStreakInfo().frozen ? ' · 🧊 freeze used this week' : ''}` : '🔥 Vote today to start a streak'}</p>`, '#111');
 }
 async function quizVote(gid, pick) {
   const me = meGet(); if (!me) return castSheet();
@@ -2793,6 +2814,8 @@ sheet.addEventListener('touchmove', e => { if (sy != null && e.touches[0].client
 let raf = 0; pager.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const i = Math.round(pager.scrollLeft / pager.clientWidth); if (i !== cur) setCur(i); }); }, {passive: true});
 const ro = new ResizeObserver(() => { if (D) pager.scrollTo({left: cur * pager.clientWidth, behavior: 'instant'}); }); ro.observe(pager);
 const deepDate = () => { const m = /^#d(2027-\d\d-\d\d)$/.exec(location.hash); if (!m || !byDate) return false; const i = +m[1].slice(5, 7) - 1; setCur(i, true); dateSheet(m[1]); return true; };
+// The phone widget's tap: open a 2027 day's card (native MainActivity retries until this returns true).
+window.__golaOpen = iso => { if (!D || !/^2027-\d\d-\d\d$/.test(String(iso))) return false; closeSheet(); history.replaceState(null, '', '#d' + iso); return deepDate(); };
 window.addEventListener('hashchange', () => { if (location.hash === '#banisa' && D) return EB.open(); const rm = /^#banisa-([a-z]{4})$/i.exec(location.hash); if (rm && D) return EB.join(rm[1]); const jm = /^#(?:join|gang)=([^&]+)/i.exec(location.hash); if (jm && D) return acceptInvite(decodeURIComponent(jm[1])); if (location.hash === '#gang' && D) return joined() ? castReveal() : gangsList().length ? gangsSheet() : gangLock('The gang'); if (location.hash === '#alarms' && D) return alarmsSheet(); if (location.hash === '#excuse') return excuseSheet(); if (location.hash === '#creator') { store.set('creator', !store.get('creator', false)); toast(store.get('creator', false) ? 'Creator mode on' : 'Creator mode off'); const y = pager.children[cur].scrollTop; render(); pager.children[cur].scrollTop = y; return; } if (location.hash === '#bingo') return bingoSheet(); if (location.hash === '#pinni') return pinniSheet(); if (location.hash === '#dle') return dleSheet(); if (location.hash === '#awards') return awSheet(); if (location.hash === '#awards-preview') { awPreview = true; return awSheet(); } if (deepDate()) return; const i = SLUG.indexOf(location.hash.slice(1)); if (i > -1 && i !== cur) go(i); });
 
 // Box-office run: consecutive days the app was opened, with TFI milestone toasts.
@@ -3404,7 +3427,7 @@ async function dailySync() {
     if (!store.get('daily', true)) return; await nChannels(); const [ch, cm] = nCardAt().split(':').map(Number);
     const out = []; for (let k = 0; k < 40 && out.length < 4; k++) { const d = new Date(parse(TODAY).getTime() + k * 864e5 + 36e5), iso = isoOf(d), card = cardFor(iso), at = parse(iso); at.setHours(ch, cm, 0, 0);
       if (!card || at.getTime() < Date.now() + 6e4) continue;
-      const g = nIsOn('quiz') && gangsList()[0], body = card.callout.caption.teLatn + (g ? `\n🎯 ${g.name} question: ${quizFor(g.id, iso)}` : '');
+      const g = nIsOn('quiz') && gangsList()[0], wkIn = g && parse(iso).getDay() === 0 && quizWeek(g.id, iso).days.length, body = card.callout.caption.teLatn + (g ? `\n🎯 ${g.name} question: ${quizFor(g.id, iso)}${wkIn ? '\n📊 This week\u2019s verdicts are in.' : ''}` : '');
       out.push({id: 310000 + out.length, title: `🎬 ${nice(iso)} · ${card.label.en}`, body, largeBody: body, schedule: {at, allowWhileIdle: true}, extra: {daily: 1, iso, ...(g ? {gid: g.id} : {})}, ...nOpts('card')}); }
     if (out.length) await ln.schedule({notifications: out});
   } catch (e) {}
@@ -3440,7 +3463,7 @@ function quizYesterday(gid, iso, now) {
 function quizNotifs(now) {
   const g = gangsList()[0]; if (!g || !D) return []; const out = [], gname = g.name, at = (iso, h, m) => { const d = parse(iso); d.setHours(h, m, 0, 0); return d; }, tom = isoOf(new Date(parse(TODAY).getTime() + 864e5 + 36e5));
   const push = (id, t, title, body) => { if (t.getTime() > now + 6e4) out.push({id, title, body, largeBody: body, schedule: {at: t, allowWhileIdle: true}, extra: {quiz: 1, gid: g.id}, ...nOpts('quiz')}); };
-  const live = (id, iso) => { if (quizCardDay(iso)) return; const y = quizYesterday(g.id, iso, now), q = quizFor(g.id, iso); push(id, at(iso, 12, 30), `🎯 Today's ${gname} question is live`, y ? `${y} Today: ${q}` : q); };
+  const live = (id, iso) => { if (quizCardDay(iso)) return; const sun = parse(iso).getDay() === 0 && quizWeek(g.id, iso).days.length, y = sun ? '📊 This week\u2019s verdicts are in, MVP inside.' : quizYesterday(g.id, iso, now), q = quizFor(g.id, iso); push(id, at(iso, 12, 30), `🎯 Today's ${gname} question is live`, y ? `${y} Today: ${q}` : q); };
   const st = quizStreak();
   live(2000300, TODAY);
   if (!quizMine(g.id) && st >= 3) push(2000301, at(TODAY, 20, 0), `🔥 Your ${st}-day streak ends tonight`, 'One tap. Three seconds. Verdict at 9 PM.');
@@ -3548,7 +3571,7 @@ async function notifSheet() {
 }
 if (NATIVE) setTimeout(() => { radarSync(false); dailySync(); extraSync(); }, 3000);
 window.__gola = {uiSoundFor, notifSheet, closeSheet: () => closeSheet(), sfx: () => Object.keys(SFX),   // test hooks
-  gang: {nWeekly: () => nWeekly(), reactSet, reactsFor, devId, gangNewCode, gangIdOf, gangKeyOf, gSeal, gOpen, gAdminNew, gSign, gVerify, gangsList, gangsSave, gState, gStateSave, gMerge, cardOf, gangPeople, people: () => people(), bdayMembers: () => bdayMembers(), GS, startGang, joinGang, gangLeave, gangRemove, mqtt: mqttConn, gangsSheet: n => gangsSheet(n), cdLabel, countdown: () => countdown(), wishSheet: n => wishSheet(n), bdayNotifs, extraSync: () => extraSync(), quizFor, quizVotes: (g, d) => quizVotes(g, d), quizSheet: g => quizSheet(g), quizStreak: () => quizStreak(), releasesSheet: () => releasesSheet(), renderNow: () => render()}};
+  gang: {nWeekly: () => nWeekly(), reactSet, reactsFor, quizOptions, quizWeek, quizPeople, devId, gangNewCode, gangIdOf, gangKeyOf, gSeal, gOpen, gAdminNew, gSign, gVerify, gangsList, gangsSave, gState, gStateSave, gMerge, cardOf, gangPeople, people: () => people(), bdayMembers: () => bdayMembers(), GS, startGang, joinGang, gangLeave, gangRemove, mqtt: mqttConn, gangsSheet: n => gangsSheet(n), cdLabel, countdown: () => countdown(), wishSheet: n => wishSheet(n), bdayNotifs, extraSync: () => extraSync(), quizFor, quizVotes: (g, d) => quizVotes(g, d), quizSheet: g => quizSheet(g), quizStreak: () => quizStreak(), releasesSheet: () => releasesSheet(), renderNow: () => render()}};
 if (NATIVE) setTimeout(async () => { const ln = LN(); if (!ln || store.get('nAsked', false) || document.querySelector('.sheet.on') || document.getElementById('intro') || document.getElementById('bdto')) return;
   try { if ((await ln.checkPermissions()).display === 'granted') return store.set('nAsked', true); } catch (e) { return; } store.set('nAsked', true); notifSheet(); }, 9000);
 
