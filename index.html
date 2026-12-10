@@ -58,7 +58,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <header class="top">
   <div class="mark"><button class="logo" data-year aria-label="Year at a glance and search"><span class="te">గోల</span> <span class="comic">2027</span></button><button id="cd" class="mebtn" data-me></button></div>
   <button class="install" id="install">Install</button>
-  <button class="sfxb" id="almb" aria-label="GOLA Alarms" data-alarms>⏰</button>
+  <button class="sfxb" id="bellb" aria-label="Notifications" data-notif>🔔</button>
   <button class="sfxb" id="sfxb" aria-label="Sound effects" aria-pressed="true">♪</button>
   <div class="seg" role="group" aria-label="Holiday region">
     <button data-r="TS">HYD</button><button data-r="BOTH">BOTH</button><button data-r="US">DFW</button>
@@ -611,6 +611,11 @@ html.print .top,html.print .dock,html.print #tip,html.print .xtra,html.print .dl
 .nsw{flex:none;width:52px;height:30px;border-radius:999px;border:0;background:rgba(0,0,0,.25);position:relative;transition:background .2s;padding:0}
 .nsw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.3);transition:translate .2s cubic-bezier(.3,1.4,.5,1)}
 .nsw[aria-pressed=true]{background:#29C46A}.nsw[aria-pressed=true] i{translate:22px 0}
+.qyest{display:grid;gap:2px;margin:0 0 10px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.08);border:1px dashed rgba(255,255,255,.35)}.qyest small{opacity:.75;font-size:12px;line-height:1.3}.qyest b{font-size:15px}
+details.more{margin:6px 0 4px;border:2px dashed rgba(255,255,255,.28);border-radius:14px;padding:10px 12px}details.more>summary{cursor:pointer;font-weight:800;list-style:none}details.more>summary::-webkit-details-marker{display:none}details.more>summary .sub{display:block;font-weight:400}details.more[open]>summary{margin-bottom:8px}
+details.relmore{margin:8px 0 2px}details.relmore>summary{cursor:pointer;font-weight:800;opacity:.85;padding:6px 0}.rel.big .relt{font-size:17px}.rel.big{border-left:4px solid #FFD43B;padding-left:8px}
+.reacts{margin:10px 0 4px}.gxbar{display:flex;gap:8px}.gx{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid currentColor;background:transparent;color:inherit;font-size:20px;line-height:1}.gx b{font-size:14px}.gx.on{background:#FFD43B;color:#111;border-color:#111;transform:rotate(-3deg)}.gxn{margin:6px 0 0;font-size:13px;opacity:.8}
+.nweek{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#fff6c2;color:#111;font-weight:700;font-size:14px;line-height:1.35}
 .nchips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.nchips .chip{background:rgba(0,0,0,.08);color:inherit}.nchips .chip[aria-pressed=true]{background:#111;color:#fff}
 #nban{position:fixed;left:50%;top:calc(var(--sat) + 8px);z-index:120;width:min(420px,94vw);display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:20px;background:rgba(250,250,252,.94);color:#111;
   -webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:0 12px 34px rgba(0,0,0,.28);translate:-50% -150%;transition:translate .45s cubic-bezier(.2,1.2,.4,1);pointer-events:none;font-family:system-ui,-apple-system,sans-serif}
@@ -1092,6 +1097,7 @@ const t0 = new Date(); const TODAY = isoOf(new Date(t0.getFullYear(), t0.getMont
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 
 let vault = null, extraPack = null;
+const OPENS = store.get('opens', 0); store.set('opens', OPENS + 1);
 let D = null, byDate = {}, cur = 0, region = store.get('region', 'BOTH'), gang = store.get('gang', {}), mates = store.get('mates', []), sfxOn = store.get('sfx', true), lastExcuse = -1, deferred = null;
 const pager = $('#pager'), sheet = $('#sheet'), scrim = $('#scrim'), shb = $('#shb');
 
@@ -1141,7 +1147,7 @@ async function gSign(priv, text) { const k = await crypto.subtle.importKey('jwk'
 // ---- Gangs on this phone: the list, each gang's state (meta, member cards, wishes, removals), merging ----
 const gangsList = () => store.get('gangs', []);
 const gangsSave = xs => store.set('gangs', xs);
-const gState = id => { const s = store.get('gang:' + id, null) || {}; return {meta: s.meta || null, members: s.members || {}, wishes: s.wishes || {}, removed: s.removed || {}, votes: s.votes || {}}; };
+const gState = id => { const s = store.get('gang:' + id, null) || {}; return {meta: s.meta || null, members: s.members || {}, wishes: s.wishes || {}, removed: s.removed || {}, votes: s.votes || {}, reacts: s.reacts || {}}; };
 const gStateSave = (id, st) => store.set('gang:' + id, st);
 const MID = /^[a-z0-9]{8}$/, MMDD = /^\d\d-\d\d$/;
 const ymd8 = (n = 0) => isoOf(new Date(parse(TODAY).getTime() + n * 864e5 + 36e5)).replace(/-/g, '');
@@ -1160,6 +1166,10 @@ function gMerge(st, kind, key, o) {
     const old = (st.votes = st.votes || {})[key]; if (old && at(old.at) >= at(o.at)) return false; const keep = ymd8(-3);
     for (const k of Object.keys(st.votes)) if (k.slice(0, 8) < keep) delete st.votes[k];
     if (day < keep) return false; st.votes[key] = {v: 1, day, voter, pick: o.pick, nick: String(o.nick || '').slice(0, 20), streak: Math.max(0, Math.min(9999, +o.streak || 0)), at: at(o.at)}; return true; }
+  if (kind === 'r') { const [day, who] = String(key).split('/'); if (!/^\d{8}$/.test(day || '') || !MID.test(who || '') || o.who !== who || o.day !== day || !REACTS.includes(o.e) || gone(who)) return false;
+    const old = (st.reacts = st.reacts || {})[key]; if (old && at(old.at) >= at(o.at)) return false; const keep = ymd8(-30);
+    for (const k of Object.keys(st.reacts)) if (k.slice(0, 8) < keep) delete st.reacts[k];
+    if (day < keep) return false; st.reacts[key] = {v: 1, day, who, nick: String(o.nick || '').slice(0, 20), e: o.e, at: at(o.at)}; return true; }
   if (kind === 'x') { if (!MID.test(key) || o.id !== key) return false; const old = st.removed[key]; if (old && at(old.at) >= at(o.at)) return false;
     st.removed[key] = o; if (st.members[key] && at(st.members[key].updated) <= at(o.at)) delete st.members[key];
     for (const [k, w] of Object.entries(st.wishes)) if ((w.from === key || w.to === key) && at(w.at) <= at(o.at)) delete st.wishes[k]; return true; }
@@ -1204,7 +1214,7 @@ GS.connect = url => mqttConn(url, {clientId: 'golag-' + devId() + '-' + Math.ran
 // a gang joined or started while connected: subscribe now
 GS.ensure = id => { if (GS.closed) return GS.start(); for (const c of GS.conns.values()) if (c.open) c.sub(GANG_T + id + '/#'); };
 const gangOf = id => gangsList().find(g => g.id === id);
-const gPath = path => { const p = String(path).split('/'); return p[0] === 'meta' && p.length === 1 ? ['meta', 'meta'] : (p[0] === 'm' || p[0] === 'x') && p.length === 2 ? [p[0], p[1]] : (p[0] === 'w' || p[0] === 'v') && p.length === 3 ? [p[0], p[1] + '/' + p[2]] : null; };
+const gPath = path => { const p = String(path).split('/'); return p[0] === 'meta' && p.length === 1 ? ['meta', 'meta'] : (p[0] === 'm' || p[0] === 'x') && p.length === 2 ? [p[0], p[1]] : (p[0] === 'w' || p[0] === 'v' || p[0] === 'r') && p.length === 3 ? [p[0], p[1] + '/' + p[2]] : null; };
 GS.merge = (id, kind, key, o) => { const st = gState(id); if (!gMerge(st, kind, key, o)) return false; gStateSave(id, st);
   if (kind === 'meta') { const xs = gangsList(), g = xs.find(x => x.id === id); if (g && g.name !== st.meta.name) { g.name = st.meta.name; gangsSave(xs); } }
   clearTimeout(GS.ct); GS.ct = setTimeout(() => GS.onChange.forEach(f => { try { f(id); } catch (e) {} }), 300); return true; };
@@ -1233,6 +1243,7 @@ GS.repair = async () => { for (const g of gangsList()) { const st = gState(g.id)
     for (const [k, w] of Object.entries(st.wishes)) items.push(['w/' + k, w]);
     for (const [k, x] of Object.entries(st.removed)) items.push(['x/' + k, x]);
     for (const [k, v] of Object.entries(st.votes || {})) if (k.slice(0, 8) >= ymd8(-1)) items.push(['v/' + k, v]);
+    for (const [k, r] of Object.entries(st.reacts || {})) if (k.slice(0, 8) >= ymd8(-7)) items.push(['r/' + k, r]);
     for (const [path, o] of items) if (!GS.seen.has(T + path)) { const txt = await gSeal(await gangKeyOf(g.code), o); for (const c of GS.conns.values()) if (c.open) c.pub(T + path, txt, true); GS.seen.add(T + path); } } };
 async function startGang(name) {
   const code = gangNewCode(), id = await gangIdOf(code), admin = await gAdminNew(), nm = String(name || '').trim().slice(0, 30) || 'Our gang';
@@ -1325,7 +1336,35 @@ const quizOptions = gid => { const st = gState(gid), me = meGet(), out = Object.
   if (me && !st.members[devId()]) out.push({mid: devId(), nick: me.nick}); return out.sort((a, b) => a.nick.localeCompare(b.nick)); };
 const quizVotes = (gid, iso) => { const d = iso.replace(/-/g, ''); return Object.values(gState(gid).votes || {}).filter(v => v.day === d); };
 const quizDays = () => store.get('q:days', []);
-function quizStreak() { const ds = new Set(quizDays()); let n = 0, k = ds.has(TODAY) ? 0 : 1; for (;; k++) { const d = isoOf(new Date(parse(TODAY).getTime() - k * 864e5 + 36e5)); if (!ds.has(d)) break; n++; } return n; }
+// Days in a row you voted. One missed day a week is frozen (🧊), not lost; a second miss inside 7 days ends the streak.
+function quizStreakInfo() { const ds = new Set(quizDays()); let n = 0, f = null, used = null;
+  for (let k = ds.has(TODAY) ? 0 : 1; k < 400; k++) { const d = isoOf(new Date(parse(TODAY).getTime() - k * 864e5 + 36e5));
+    if (ds.has(d)) { n++; if (f !== null && used === null) used = f; continue; }
+    if (f === null || k - f >= 7) { f = k; continue; }
+    break; }
+  return {n, frozen: used !== null && used <= 7}; }
+function quizStreak() { return quizStreakInfo().n; }
+// ---- gang reactions on date cards: 😂 🔥 💀, one per person per card, sent to every gang you're in (encrypted, r/<YYYYMMDD>/<member>) ----
+const REACTS = ['', 'lol', 'fire', 'dead'], REACT_EMOJI = {lol: '😂', fire: '🔥', dead: '💀'};
+function reactsFor(iso) { const d = iso.replace(/-/g, ''), by = {};
+  for (const g of gangsList()) for (const r of Object.values(gState(g.id).reacts || {})) if (r.day === d && (!by[r.who] || by[r.who].at < r.at)) by[r.who] = r;
+  return Object.values(by).filter(r => r.e).sort((a, b) => a.at - b.at); }
+async function reactSet(iso, e) {
+  const me = meGet(); if (!me) return castSheet(); const xs = gangsList(); if (!xs.length) return gangsSheet();
+  const mine = reactsFor(iso).find(r => r.who === devId()), next = mine && mine.e === e ? '' : e, day = iso.replace(/-/g, ''), key = `${day}/${devId()}`;
+  const last = Math.max(0, ...xs.map(g => ((gState(g.id).reacts || {})[key] || {}).at || 0));   // newest wins, so never reuse a timestamp
+  const o = {v: 1, day, who: devId(), nick: String(me.nick).slice(0, 20), e: next, at: Math.max(Date.now(), last + 1)};
+  for (const g of xs) await GS.pub(g.id, `r/${day}/${devId()}`, o);
+  reactRefresh(iso); if (next) buzz(15);
+}
+function reactBar(iso) {
+  const rs = reactsFor(iso), mine = (rs.find(r => r.who === devId()) || {}).e;
+  const names = Object.keys(REACT_EMOJI).map(k => { const ns = rs.filter(r => r.e === k).map(r => r.who === devId() ? 'You' : r.nick); return ns.length ? `${REACT_EMOJI[k]} ${ns.slice(0, 3).join(', ')}${ns.length > 3 ? ` +${ns.length - 3}` : ''}` : ''; }).filter(Boolean);
+  return `<div class="gxbar">${Object.entries(REACT_EMOJI).map(([k, em]) => { const n = rs.filter(r => r.e === k).length; return `<button class="gx${mine === k ? ' on' : ''}" data-react="${k}" data-iso="${iso}" aria-pressed="${mine === k}" aria-label="${k}">${em}${n ? `<b>${n}</b>` : ''}</button>`; }).join('')}</div>
+    <p class="gxn">${names.length ? esc(names.join(' · ')) : 'Gang lo first reaction neede 👀'}</p>`;
+}
+const reactHTML = iso => gangsList().length ? `<div class="reacts" data-iso="${iso}">${reactBar(iso)}</div>` : '';
+const reactRefresh = iso => document.querySelectorAll(`.reacts${iso ? `[data-iso="${iso}"]` : ''}`).forEach(x => { x.innerHTML = reactBar(x.dataset.iso); });
 const quizMine = gid => quizVotes(gid, TODAY).find(v => v.voter === devId());
 const quizReveal = () => new Date().getHours() >= 21;
 function quizSheet(gid) {
@@ -1335,14 +1374,17 @@ function quizSheet(gid) {
   const tally = opts.map(o => ({...o, n: votes.filter(v => v.pick === o.mid).length})).sort((a, b) => b.n - a.n), top = tally[0] && tally[0].n ? tally.filter(t => t.n === tally[0].n) : [];
   const verdict = top.length ? `${top.map(t => t.nick).join(' & ')} (${top[0].n} of ${votes.length})` : '';
   const share = `🎯 ${g.name} verdict on GOLA: "${q}"\n🏆 ${verdict} 😂`;
+  const y = isoOf(new Date(parse(TODAY).getTime() - 864e5 + 36e5)), yv = quizVotes(gid, y), yn = {}; yv.forEach(v => { yn[v.pick] = (yn[v.pick] || 0) + 1; });
+  const ytop = yv.length ? Math.max(...Object.values(yn)) : 0, ywin = opts.filter(o => yn[o.mid] === ytop).map(o => o.mid === devId() ? `${o.nick} (you!)` : o.nick);
+  const yHTML = ywin.length ? `<div class="qyest"><small>Yesterday: ${esc(quizFor(gid, y))}</small><b>🏆 ${esc(ywin.join(' & '))} · ${ytop} of ${yv.length}</b></div>` : '';
   openSheet(`<div class="shd"><h2 id="sht">🎯 Gang question<span class="te">${esc(g.name)}</span></h2><button class="x" aria-label="Close">×</button></div>${tabs}
-   <p class="qq comic">${esc(q)}</p>
+   ${yHTML}<p class="qq comic">${esc(q)}</p>
    ${opts.length < 2 ? `<p class="sub">You're the only one here. Invite the gang and the question gets interesting.</p><div class="tools"><a class="btn dark" href="${esc(wa(gangInviteMsg(g)))}" target="_blank" rel="noopener">🎟️ Invite</a></div>`
      : mine || rev ? `${rev && top.length ? `<p class="qverdict">🏆 Verdict: <b>${esc(verdict)}</b></p>` : ''}<div class="qres">${tally.map(t => `<div class="qrow${mine && mine.pick === t.mid ? ' me' : ''}"><span>${esc(t.nick)}</span><i class="qbar" style="--w:${votes.length ? Math.round(t.n / votes.length * 100) : 0}%"></i><b>${t.n}</b></div>`).join('')}</div>
        <p class="sub">${votes.length} voted${rev ? '' : ' · verdict at 9 PM'}${mine ? '' : ' · you can still vote'}</p>
        ${rev && top.length ? `<div class="tools"><a class="btn dark" data-qshare href="${esc(wa(share))}" target="_blank" rel="noopener">Share the verdict</a></div>` : ''}${!mine ? `<div class="qopts">${opts.map(o => `<button class="btn" data-qvote="${esc(o.mid)}" data-qgang="${esc(gid)}">${esc(o.nick)}</button>`).join('')}</div>` : ''}`
      : `<div class="qopts">${opts.map(o => `<button class="btn" data-qvote="${esc(o.mid)}" data-qgang="${esc(gid)}">${esc(o.nick)}</button>`).join('')}</div><p class="sub">${votes.length} voted · you'll see the tally after you vote</p>`}
-   <p class="qstreak">${st ? `🔥 ${st}-day streak` : '🔥 Vote today to start a streak'}</p>`, '#111');
+   <p class="qstreak">${st ? `🔥 ${st}-day streak${quizStreakInfo().frozen ? ' · 🧊 freeze used this week' : ''}` : '🔥 Vote today to start a streak'}</p>`, '#111');
 }
 async function quizVote(gid, pick) {
   const me = meGet(); if (!me) return castSheet();
@@ -1363,23 +1405,38 @@ const relRange = (a, b) => ((REL && REL.films) || []).filter(f => f && f.t && /^
 const relWeek = k => relRange(weekStart(k), new Date(weekStart(k).getTime() + 6 * 864e5));
 const myHeroName = () => String(store.get('eb:hero', '') || (meGet() || {}).hero || '').toLowerCase();
 const relMine = f => { const h = myHeroName(); return !!h && (f.s || []).some(x => String(x).toLowerCase().includes(h)); };
+// Star films lead; small releases fold under "+N more" (a week can list 10+ films, and the gang talks about two of them).
+const REL_STARS = ['Prabhas', 'Mahesh Babu', 'Allu Arjun', 'N. T. Rama Rao Jr.', 'Jr. NTR', 'Ram Charan', 'Pawan Kalyan', 'Chiranjeevi', 'Balakrishna', 'Nandamuri Balakrishna', 'Venkatesh', 'Nagarjuna', 'Nani',
+  'Vijay Deverakonda', 'Ravi Teja', 'Naga Chaitanya', 'Rana Daggubati', 'Sai Durgha Tej', 'Sai Dharam Tej', 'Varun Tej', 'Nithiin', 'Siddhu Jonnalagadda', 'Teja Sajja', 'Adivi Sesh', 'Sharwanand', 'Vishwak Sen', 'Gopichand', 'Akhil Akkineni', 'Sree Vishnu',
+  'Vijay', 'Ajith Kumar', 'Rajinikanth', 'Kamal Haasan', 'Suriya', 'Dhanush', 'Karthi', 'Vikram', 'Sivakarthikeyan', 'Vijay Sethupathi', 'Silambarasan', 'Ravi Mohan',
+  'Mohanlal', 'Mammootty', 'Prithviraj Sukumaran', 'Fahadh Faasil', 'Dulquer Salmaan', 'Tovino Thomas', 'Yash', 'Sudeep', 'Kichcha Sudeep', 'Darshan', 'Shiva Rajkumar', 'Rishab Shetty', 'Upendra', 'Rakshit Shetty',
+  'Samantha Ruth Prabhu', 'Rashmika Mandanna', 'Sai Pallavi', 'Nayanthara', 'Anushka Shetty', 'Sreeleela', 'Keerthy Suresh'];
+let relStarSet = null;
+const relBig = f => { if (relMine(f)) return true; if (!relStarSet) { if (!D) return false; relStarSet = [...new Set([...REL_STARS, ...((CC().heroes) || [])].map(x => String(x).toLowerCase().trim()))]; }
+  return (f.s || []).some(c => { c = String(c).toLowerCase().trim(); return relStarSet.some(st => c === st || c.endsWith(' ' + st) || st.endsWith(' ' + c)); }); };
+const relOrder = fs => [...fs.filter(relBig), ...fs.filter(f => !relBig(f))];
 function releasesSheet() {
   const day = d => parse(d).toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'});
   const later = REL ? relRange(weekStart(2), new Date(weekStart(2).getTime() + 27 * 864e5)) : [];
-  const block = (label, fs) => { const by = {}; fs.forEach(f => (by[f.d] = by[f.d] || []).push(f));
-    return `<h3 class="relh">${label}</h3>` + (fs.length ? Object.keys(by).sort().map(d => `<h4 class="reld">${esc(day(d))}</h4>${by[d].map(f => `<div class="rel${relMine(f) ? ' mine' : ''}"><span class="rl l-${esc(f.l)}">${esc(LANG[f.l] || f.l)}</span><b>${esc(f.t)}</b>${relMine(f) ? '<em>★ your hero</em>' : ''}${(f.s || []).length ? `<small>${esc(f.s.slice(0, 3).join(', '))}</small>` : ''}</div>`).join('')}`).join('') : '<p class="sub">Nothing listed yet.</p>'); };
+  const row = f => `<div class="rel${relMine(f) ? ' mine' : ''}${relBig(f) ? ' big' : ''}"><span class="rl l-${esc(f.l)}">${esc(LANG[f.l] || f.l)}</span><b class="relt">${esc(f.t)}</b>${relMine(f) ? '<em>★ your hero</em>' : ''}${(f.s || []).length ? `<small>${esc(f.s.slice(0, 3).join(', '))}</small>` : ''}</div>`;
+  const byDay = fs => { const by = {}; fs.forEach(f => (by[f.d] = by[f.d] || []).push(f)); return Object.keys(by).sort().map(d => `<h4 class="reld">${esc(day(d))}</h4>${by[d].map(row).join('')}`).join(''); };
+  const block = (label, fs) => { if (!fs.length) return `<h3 class="relh">${label}</h3><p class="sub">Nothing listed yet.</p>`;
+    const top = fs.filter(relBig), lead = top.length ? top : fs.slice(0, 3), rest = fs.filter(f => !lead.includes(f));
+    return `<h3 class="relh">${label}</h3>` + byDay(lead) + (rest.length ? `<details class="relmore"><summary>+${rest.length} more release${rest.length === 1 ? '' : 's'}</summary>${byDay(rest)}</details>` : ''); };
   openSheet(`<div class="shd"><h2 id="sht">🎟️ This week in theatres<span class="te">ఈ వారం సినిమాలు</span></h2><button class="x" aria-label="Close">×</button></div>
-   <p class="sub">Telugu, Tamil, Malayalam and Kannada releases. Dates can move; check before you book.</p>
+   <p class="sub">Telugu, Tamil, Malayalam and Kannada releases, star films first. Dates can move; check before you book.</p>
    ${!REL ? '<p class="sub">Loading the list…</p>' : block('This week', relWeek(0)) + block('Next week', relWeek(1)) + (later.length ? block('Coming up', later) : '')}
    <p class="fine">From Wikipedia's film lists, refreshed every Monday${REL && REL.updated ? ` (last: ${esc(REL.updated)})` : ''}.</p>`, '#111');
 }
 // ---- the two sticky notes above the calendar: today's question and this week's films ----
 function todayInner() {
   const xs = gangsList(), g = xs[0];
-  const q = !g ? `<button class="tnote tq" data-gangs><b>🎯 Gang question</b><span>Start a gang to play</span></button>`
+  const q = !meGet() ? `<button class="tnote tc" data-me><b>🎬 Join the cast</b><span>Your birthday becomes a release day</span></button>` : !g ? `<button class="tnote tq" data-gangs><b>🎯 Gang question</b><span>Start a gang to play</span></button>`
     : (() => { const mine = quizMine(g.id), n = quizVotes(g.id, TODAY).length; return `<button class="tnote tq${mine ? ' done' : ''}" data-quiz="${esc(g.id)}"><b>🎯 Gang question</b><span>${mine ? `${n} voted · ${quizReveal() ? 'verdict is out' : 'see the tally'}` : n ? `${n} voted · your turn` : 'Tap to vote'}</span></button>`; })();
-  const n = REL ? relWeek(0).length : null, mine = REL ? relWeek(0).some(relMine) : false;
-  const m = `<button class="tnote tm${mine ? ' hot' : ''}" data-movies><b>🎟️ This week</b><span>${n == null ? 'In theatres' : `${n} new film${n === 1 ? '' : 's'}${mine ? ' · your hero!' : ''}`}</span></button>`;
+  const wk = REL ? relOrder(relWeek(0)) : null, n = wk ? wk.length : null, mine = wk ? wk.some(relMine) : false, big = wk && wk.find(relBig);
+  const nxt = REL && !big ? relRange(new Date(weekStart(1).getTime()), new Date(parse(TODAY).getTime() + 30 * 864e5)).find(relBig) : null;
+  const line = n == null ? 'In theatres' : big ? `${big.t}${n > 1 ? ` + ${n - 1} more` : ''}${mine ? ' · your hero!' : ''}` : !n ? (nxt ? `Next: ${nxt.t}` : 'Nothing listed yet') : `${n} new film${n === 1 ? '' : 's'}${nxt ? ` · ${nxt.t} ${parse(nxt.d).toLocaleDateString('en-US', {month: 'short', day: 'numeric'})}` : ''}`;
+  const m = `<button class="tnote tm${mine ? ' hot' : ''}" data-movies><b>🎟️ This week</b><span>${esc(line)}</span></button>`;
   return q + m;
 }
 const todayStrip = () => (typeof PRINT !== 'undefined' && PRINT) ? '' : `<div class="today">${todayInner()}</div>`;
@@ -1596,9 +1653,9 @@ function pageHTML(m, i) {
     ${typeof radarStrip === 'function' ? radarStrip(m) : ''}
     <nav class="xtra" aria-label="More gola">
       <button data-x="gags" data-m="${i}"><i aria-hidden="true">📜</i><b>All gags</b><small>${evs.filter(e => e.callout || e.isHero).length + bdays.length + m.floating.length} this month</small></button>
-      <button data-x="radar" data-m="${i}"><i aria-hidden="true">🏖</i><b>Long weekends</b><small>PTO radar</small></button>
+      <button data-x="alarms"><i aria-hidden="true">⏰</i><b>Alarms</b><small>Vitamins, gym, bills</small></button>
       <button data-x="panch" data-m="${i}"><i aria-hidden="true">🕉</i><b>Panchangam</b><small>Meeting Rahu Kalam</small></button>
-      ${D.games ? `<button data-x="games"><i aria-hidden="true">🎲</i><b>Games</b><small>Bingo · Pinni</small></button>` : ''}
+      ${D.games ? `<button data-x="games"><i aria-hidden="true">🎲</i><b>Games</b><small>Banisa · Bingo · Pinni</small></button>` : ''}
       <button data-bdsheet><i aria-hidden="true">🎂</i><b>Birthdays</b><small>Gang takeovers</small></button>
       <button data-mposter="${i}"><i aria-hidden="true">📤</i><b>Story poster</b><small>Share ${esc(m.name.en)}</small></button>
     </nav>
@@ -1708,7 +1765,7 @@ function dateSheet(iso) {
       if (String(e.callout.artKey || '').startsWith('card-')) {
         const k = e.callout.artKey, has = artOK(k);
         body += refsHTML(e.callout) + (has ? `<figure class="card-big"><img src="${esc(D.art.base + k + D.art.ext)}" alt="${esc(e.callout.art)}" loading="lazy" decoding="async"></figure>` : `<figure class="card-big ph" aria-hidden="true"><span>CARD DROPPING SOON</span></figure>`)
-          + `<p class="big">${esc(e.callout.caption.teLatn)}</p>` + (artOK('cardc-' + iso) ? `<div class="tools" style="margin-top:8px"><button class="btn dark" data-cardshare="${iso}">📤 Share this card</button></div>` : '') + shareBar(txt, {iso, cap: e.callout.caption.teLatn, gloss: '', label: e.label.en});
+          + `<p class="big">${esc(e.callout.caption.teLatn)}</p>` + reactHTML(iso) + (artOK('cardc-' + iso) ? `<div class="tools" style="margin-top:8px"><button class="btn dark" data-cardshare="${iso}">📤 Share this card</button></div>` : '') + shareBar(txt, {iso, cap: e.callout.caption.teLatn, gloss: '', label: e.label.en});
         body += '</div>'; continue;
       }
       const sk = stickerFor(iso) === e.callout.artKey ? e.callout.artKey : null;
@@ -1993,29 +2050,32 @@ function castSheet() {
   const chip = (type, name, val, label, on) => `<label class="pick"><input type="${type}" name="${name}" value="${esc(val)}"${on ? ' checked' : ''}><span>${esc(label)}</span></label>`;
   const [bm, bd] = (me.birthday || '-').split('-'), v = k => esc(me[k] || '');
   openSheet(`<div class="shd"><h2 id="sht">🎬 Casting call<span class="te">మీ వివరాలు</span></h2><button class="x" aria-label="Close">×</button></div>
-  <p class="sub">Tell the director who you are. Your birthday becomes a release day: hero entry, mass poster and a personal birthday pack. Answers stay on this phone.</p>
-  ${inClaude() ? '' : `<div class="tools" style="margin:0 0 10px"><button type="button" class="btn" data-gangs>👥 Your gangs (${gangsList().length})</button></div>`}
+  <p class="sub">Tell the director who you are. Your birthday becomes a release day: hero entry, mass poster and a personal birthday pack. Saved on this phone; your gangs get your card, encrypted with the gang code.</p>
+  ${inClaude() || !(meGet() || gangsList().length) ? '' : `<div class="tools" style="margin:0 0 10px"><button type="button" class="btn" data-gangs>👥 Your gangs (${gangsList().length})</button></div>`}
   <form data-cast autocomplete="off" novalidate>
     ${vault ? `<div class="ticket"><b>🎟️ ADMIT ONE · ${esc(gp.groupName.toUpperCase())}</b><span>You're invited. ${gp.memberCount} cast members are waiting; lock your profile to meet them.</span></div>`
-      : `<label class="fld">Gang invite code <span class="sub">only if you have one; it's in your invite link</span><input name="invite" maxlength="24" autocapitalize="characters" spellcheck="false" placeholder="GOLA-XXXX-XXXX"></label>`}
+      : ''}
     <label class="fld">Nickname (what the gang calls you) *<input name="nick" maxlength="20" value="${v('nick')}"></label>
-    <label class="fld">Alias (optional)<input name="alias" maxlength="20" placeholder="like Ravi alias Rocket" value="${v('alias')}"></label>
     <fieldset class="fld"><legend>Birthday * <span class="sub">day and month only</span></legend><div class="row">
       <select name="bm" aria-label="Birth month"><option value="">Month</option>${Array.from({length: 12}, (_, i) => `<option value="${pad(i + 1)}"${bm === pad(i + 1) ? ' selected' : ''}>${new Date(2027, i, 1).toLocaleDateString('en-US', {month: 'long'})}</option>`).join('')}</select>
       <select name="bd" aria-label="Birth day"><option value="">Day</option>${Array.from({length: 31}, (_, i) => `<option value="${pad(i + 1)}"${bd === pad(i + 1) ? ' selected' : ''}>${i + 1}</option>`).join('')}</select></div></fieldset>
     <fieldset class="fld"><legend>Where are you based?</legend><div class="chips">${C.based.map(x => chip('radio', 'based', x, x, me.based === x)).join('')}</div></fieldset>
     <fieldset class="fld"><legend>Your TFI hero *</legend><div class="chips">${C.heroes.map(x => chip('radio', 'hero', x, x, me.hero === x)).join('')}</div>
       <input name="heroOther" maxlength="30" placeholder="Or type another hero" aria-label="Another hero" value="${esc(me.hero && !C.heroes.includes(me.hero) ? me.hero : '')}"></fieldset>
+    <details class="more"${['alias', 'film', 'dialogue', 'comfort', 'peeve', 'move'].some(k => me[k]) || (me.vibes || []).length ? ' open' : ''}><summary>✨ Make it personal <span class="sub">optional · sharper roasts and birthday packs</span></summary>
+    <label class="fld">Alias (optional)<input name="alias" maxlength="20" placeholder="like Ravi alias Rocket" value="${v('alias')}"></label>
     <fieldset class="fld"><legend>Your movie vibe <span class="sub">up to 2</span></legend><div class="chips">${C.vibes.map(x => chip('checkbox', 'vibe', x, x, (me.vibes || []).includes(x))).join('')}</div></fieldset>
     <label class="fld">All-time favourite Telugu film<input name="film" maxlength="40" value="${v('film')}"></label>
     <label class="fld">A dialogue you quote way too often<input name="dialogue" maxlength="60" value="${v('dialogue')}"></label>
     <label class="fld">Comfort thing (food, chai spot, song…)<input name="comfort" maxlength="40" value="${v('comfort')}"></label>
     <label class="fld">Pet peeve (what instantly triggers you)<input name="peeve" maxlength="50" value="${v('peeve')}"></label>
     <label class="fld">Signature gang move<input name="move" maxlength="50" placeholder="always late, cancels last minute, 3 biryanis…" value="${v('move')}"></label>
+    </details>
     <fieldset class="fld"><legend>Roast level *</legend><div class="chips">${C.levels.map((l, i) => chip('radio', 'level', i + 1, `${i + 1} · ${l}`, me.level === i + 1)).join('')}</div></fieldset>
     <label class="fld">Anything off-limits? We'll never joke about it.<textarea name="off" maxlength="200" rows="2">${v('off')}</textarea></label>
+    ${vault ? '' : `<details class="more inv"><summary>🎟️ Got a gang invite code?</summary><label class="fld">Gang invite code <span class="sub">it's in your invite link</span><input name="invite" maxlength="24" autocapitalize="characters" spellcheck="false" placeholder="GOLA-XXXX-XXXX"></label></details>`}
     <div class="tools" style="margin-top:16px"><button class="btn dark">Lock my profile</button>${meGet() ? '' : '<button type="button" class="btn" data-castlater>Later</button>'}</div>
-    <p class="fine">Saved only on this phone. Nothing is uploaded; you choose what to send to the director.</p>
+    <p class="fine">Saved on this phone. If you're in a gang, the gang gets your card (never your off-limits list), encrypted with the gang code so the relay can't read it.</p>
   </form>`, '#111');
 }
 async function castSave(cf) {
@@ -2166,7 +2226,7 @@ const LN = () => NPlug('LocalNotifications');
 // ---- notifications in the phone app: one sound and one Android channel per kind ----
 const NKIND = {alarm: ['Alarms', 'Your GOLA alarms: vitamins, gym, bills', 4], card: ['Card of the day', 'The day’s meme card, every morning', 3], bday: ['Gang birthdays', 'The night before and the morning of', 4],
   radar: ['Long weekend radar', '3 weeks and 1 week before a PTO deal', 3], month: ['New month', 'The 1st: whose month it is', 3], game: ['Friday game night', 'Exploding Banisa, Fridays 8 PM', 3],
-  quiz: ['Gang question', 'The daily question, a streak nudge and the 9 PM verdict', 4], movies: ['This week in theatres', 'Thursday releases and your hero’s release day', 3]};
+  quiz: ['Gang question', 'One ping a day with the question and yesterday’s verdict; a nudge only when your streak is at risk', 4], movies: ['This week in theatres', 'Thursday releases and your hero’s release day', 3]};
 const isAndroid = () => NATIVE && typeof window.Capacitor.getPlatform === 'function' && window.Capacitor.getPlatform() === 'android';
 let nChan = null;
 const nChannels = () => nChan || (nChan = (async () => { const ln = LN(); if (!ln || !isAndroid() || !ln.createChannel) return;
@@ -2582,6 +2642,7 @@ document.addEventListener('click', e => {
   if (el.dataset.me != null) return D && castSheet();
   if (el.dataset.castlater != null) { store.set('castLater', true); closeSheet(); return toast('Anytime: tap "Join the cast" up top'); }
   if (el.dataset.alarms != null) return alarmsSheet();
+  if (el.dataset.react != null && el.dataset.iso) return reactSet(el.dataset.iso, el.dataset.react);
   if (el.dataset.notif != null) return notifSheet();
   if (el.dataset.ntest) return nTest(el.dataset.ntest);
   if (el.dataset.ntoggle) { const k = el.dataset.ntoggle, v = !nIsOn(k); if (k === 'card') store.set('daily', v); else if (k === 'radar') store.set('radar', v); else store.set('n:' + k, v);
@@ -2783,7 +2844,7 @@ try { if (!NATIVE && 'serviceWorker' in navigator && (location.protocol === 'htt
     const jm = /^#(?:join|gang)=([^&]+)/i.exec(location.hash), saved = store.get('invite', '');
     if (!jm && saved) { vault = await openVault(saved); if (!vault) store.set('invite', ''); }
     await gangMigrate();
-    GS.onChange.push(() => { if (!D) return; indexEvents(); countdown(); if (sheet.classList.contains('on') && shb.querySelector('.qq')) { const t = shb.querySelector('[data-quiz][aria-pressed=true]'); quizSheet(t ? t.dataset.quiz : undefined); } const pg = pager.children[cur], y = pg ? pg.scrollTop : 0; render(); if (pager.children[cur]) pager.children[cur].scrollTop = y; if (NATIVE && typeof extraSync === 'function') extraSync(); });
+    GS.onChange.push(() => { if (!D) return; indexEvents(); countdown(); reactRefresh(); if (sheet.classList.contains('on') && shb.querySelector('.qq')) { const t = shb.querySelector('[data-quiz][aria-pressed=true]'); quizSheet(t ? t.dataset.quiz : undefined); } const pg = pager.children[cur], y = pg ? pg.scrollTop : 0; render(); if (pager.children[cur]) pager.children[cur].scrollTop = y; if (NATIVE && typeof extraSync === 'function') { extraSync(); dailySync(); } });
     GS.start(); relLoad();
     applyVault();
     if (store.get('sfx', null) === null) sfxOn = D.sfx.default !== 'off';
@@ -2798,7 +2859,7 @@ try { if (!NATIVE && 'serviceWorker' in navigator && (location.protocol === 'htt
     if (h0 === '#excuse') excuseSheet(); else if (h0 === '#banisa') EB.open(); else if (/^#banisa-[a-z]{4}$/i.test(h0)) EB.join(h0.slice(8)); else if (h0 === '#creator') { store.set('creator', !store.get('creator', false)); toast(store.get('creator', false) ? 'Creator mode on' : 'Creator mode off'); render(); } else if (h0 === '#bingo') bingoSheet(); else if (h0 === '#pinni') pinniSheet(); else if (h0 === '#dle') dleSheet(); else if (h0 === '#awards') awSheet(); else if (h0 === '#awards-preview') { awPreview = true; awSheet(); } else deepDate();
     const bd = people().find(p => p.birthday === TODAY.slice(5) && !bdayMembers().some(m => pKey(m) === pKey(p)) && !(isMe(p) && gangsList().length));   // gang members get the takeover instead
     if (bd && !store.get('entry:' + TODAY, false)) { store.set('entry:' + TODAY, true); heroEntry(bd.nick); }
-    else if ((!h0 || SLUG.includes(h0.slice(1))) && !meGet() && !store.get('castLater', false)) castSheet();
+    else if ((!h0 || SLUG.includes(h0.slice(1))) && !meGet() && !store.get('castLater', false) && OPENS > 0) castSheet();   // first open: the calendar first, the form from the second open
     else if ((!h0 || SLUG.includes(h0.slice(1))) && joined()) { const eve = people().find(p => !isMe(p) && /^\d\d-\d\d$/.test(p.birthday || '') && daysTo(p.birthday) === 1); if (eve && !store.get('eve:' + TODAY, false)) { store.set('eve:' + TODAY, true); eveSheet(eve); } }
     if ((!h0 || SLUG.includes(h0.slice(1))) && !document.querySelector('.sheet.on') && alDue().length) alCheckin();
     { const ex = store.get('alExported', ''); if (ex && alList().some(a => a.on) && (parse(TODAY) - parse(ex)) / 864e5 >= 26 && !store.get('alNag:' + TODAY, false)) { store.set('alNag:' + TODAY, true); setTimeout(() => toast('⏰ Your 30-day alarm pack ends soon. Open ⏰ and tap 📅 again.'), 2500); } }
@@ -2894,6 +2955,7 @@ const UISND = [
   ['[data-x], [data-x] *', 'uPaper'],
   ['[data-hero], [data-hero] *', 'uSpot'],
   ['[data-float]', 'uTicket'],
+  ['[data-react]', 'uQuiz'],
   ['[data-date]', 'uStamp'],
   ['[data-eb]', 'uFuse'],
   ['[data-bingo], [data-bmark]', 'uDab'],
@@ -3101,7 +3163,7 @@ setCur = function (i, jump) { const prev = cur; _setCur(i, jump); if (cur !== pr
 document.addEventListener('click', e => {
   const t = e.target; if (!t.closest) return;
   const sp = t.closest('.mfigs, .mtag, .say2 p'); if (sp) { e.preventDefault(); e.stopPropagation(); return speak([...pager.children].indexOf(sp.closest('.page'))); }
-  const x = t.closest('[data-x]'); if (x) { e.stopPropagation(); return xtraSheet(x.dataset.x, +x.dataset.m || cur); }
+  const x = t.closest('[data-x]'); if (x) { e.stopPropagation(); if (x.dataset.x === 'alarms') return alarmsSheet(); return xtraSheet(x.dataset.x, +x.dataset.m || cur); }
   const rr = t.closest('[data-radarremind]'); if (rr) { e.stopPropagation(); return radarRemind(rr.dataset.radarremind); }
   const ri = t.closest('[data-radarics]'); if (ri) { e.stopPropagation(); return radarICS(ri.dataset.radarics === '*' ? null : ri.dataset.radarics); }
   const rt = t.closest('[data-radartoggle]'); if (rt) { e.stopPropagation(); const on = !store.get('radar', false); store.set('radar', on);
@@ -3342,7 +3404,8 @@ async function dailySync() {
     if (!store.get('daily', true)) return; await nChannels(); const [ch, cm] = nCardAt().split(':').map(Number);
     const out = []; for (let k = 0; k < 40 && out.length < 4; k++) { const d = new Date(parse(TODAY).getTime() + k * 864e5 + 36e5), iso = isoOf(d), card = cardFor(iso), at = parse(iso); at.setHours(ch, cm, 0, 0);
       if (!card || at.getTime() < Date.now() + 6e4) continue;
-      out.push({id: 310000 + out.length, title: `🎬 ${nice(iso)} · ${card.label.en}`, body: card.callout.caption.teLatn, largeBody: card.callout.caption.teLatn, schedule: {at, allowWhileIdle: true}, extra: {daily: 1, iso}, ...nOpts('card')}); }
+      const g = nIsOn('quiz') && gangsList()[0], body = card.callout.caption.teLatn + (g ? `\n🎯 ${g.name} question: ${quizFor(g.id, iso)}` : '');
+      out.push({id: 310000 + out.length, title: `🎬 ${nice(iso)} · ${card.label.en}`, body, largeBody: body, schedule: {at, allowWhileIdle: true}, extra: {daily: 1, iso, ...(g ? {gid: g.id} : {})}, ...nOpts('card')}); }
     if (out.length) await ln.schedule({notifications: out});
   } catch (e) {}
 }
@@ -3366,24 +3429,40 @@ function bdayNotifs(now) {
   });
   return out;
 }
-// Gang question: today 12:30 live, 8 PM streak nudge (only if you haven't voted), 9 PM verdict; tomorrow 12:30 and 9 PM
+// Gang question: one ping a day at 12:30 (on card days the morning card carries the question instead), with yesterday's
+// verdict in it ("the gang picked YOU" when you won); an 8 PM nudge only when a 3+ day streak is at risk. No 9 PM ping.
+const quizCardDay = iso => nIsOn('card') && !!cardFor(iso);
+function quizYesterday(gid, iso, now) {
+  const y = isoOf(new Date(parse(iso).getTime() - 864e5 + 36e5)), vs = quizVotes(gid, y); if (!vs.length) return '';
+  const fin = parse(y); fin.setHours(21, 0, 0, 0); const n = {}; vs.forEach(v => { n[v.pick] = (n[v.pick] || 0) + 1; }); const top = Math.max(...Object.values(n));
+  return now >= fin.getTime() && n[devId()] === top ? '😂 Yesterday the gang picked YOU.' : '🏆 Yesterday\u2019s verdict is in.';
+}
 function quizNotifs(now) {
   const g = gangsList()[0]; if (!g || !D) return []; const out = [], gname = g.name, at = (iso, h, m) => { const d = parse(iso); d.setHours(h, m, 0, 0); return d; }, tom = isoOf(new Date(parse(TODAY).getTime() + 864e5 + 36e5));
   const push = (id, t, title, body) => { if (t.getTime() > now + 6e4) out.push({id, title, body, largeBody: body, schedule: {at: t, allowWhileIdle: true}, extra: {quiz: 1, gid: g.id}, ...nOpts('quiz')}); };
+  const live = (id, iso) => { if (quizCardDay(iso)) return; const y = quizYesterday(g.id, iso, now), q = quizFor(g.id, iso); push(id, at(iso, 12, 30), `🎯 Today's ${gname} question is live`, y ? `${y} Today: ${q}` : q); };
   const st = quizStreak();
-  push(2000300, at(TODAY, 12, 30), `🎯 Today's ${gname} question is live`, quizFor(g.id, TODAY));
-  if (!quizMine(g.id)) push(2000301, at(TODAY, 20, 0), st ? `🔥 Your ${st}-day streak ends tonight` : `🗳️ ${gname} is voting without you`, 'One tap. Three seconds. Gang verdict at 9 PM.');
-  push(2000302, at(TODAY, 21, 0), `🏆 Verdict time: who did ${gname} pick?`, quizFor(g.id, TODAY));
-  push(2000303, at(tom, 12, 30), `🎯 Today's ${gname} question is live`, quizFor(g.id, tom));
-  push(2000304, at(tom, 21, 0), `🏆 Verdict time: who did ${gname} pick?`, quizFor(g.id, tom));
+  live(2000300, TODAY);
+  if (!quizMine(g.id) && st >= 3) push(2000301, at(TODAY, 20, 0), `🔥 Your ${st}-day streak ends tonight`, 'One tap. Three seconds. Verdict at 9 PM.');
+  live(2000303, tom);
   return out;
+}
+// About how many GOLA notifications a normal week brings with the current switches. Birthdays and your own alarms come on top.
+function nWeekly() {
+  if (!D) return 0; let n = 0; const g = gangsList()[0], end = Date.now() + 7 * 864e5;
+  for (let k = 0; k < 7; k++) { const iso = isoOf(new Date(parse(TODAY).getTime() + k * 864e5 + 36e5));
+    if (nIsOn('card') && cardFor(iso)) n++; else if (g && nIsOn('quiz')) n++;
+    if (nIsOn('month') && /^2027-\d\d-01$/.test(iso)) n++; }
+  if (nIsOn('movies')) n++; if (nIsOn('game')) n++;
+  if (nIsOn('radar')) n += radarReminders().filter(r => r.at.getTime() < end).length;
+  return n;
 }
 // Movies: the next 2 Thursdays 7:03 PM ("This Friday in theatres"), and 8:03 AM on your hero's release day (next 30 days, 1)
 function relNotifs(now) {
   if (!REL || !D) return []; const out = [], at = (d, h, m) => { const x = new Date(d.getTime()); x.setHours(h, m, 0, 0); return x; }, t0 = parse(TODAY);
   let thu = new Date(t0.getTime() + ((4 - t0.getDay() + 7) % 7) * 864e5 + 36e5); if (at(thu, 19, 3).getTime() <= now) thu = new Date(thu.getTime() + 7 * 864e5);
   for (let k = 0; k < 2; k++, thu = new Date(thu.getTime() + 7 * 864e5)) {
-    const fs = relRange(thu, new Date(thu.getTime() + 3 * 864e5)); if (!fs.length) continue;
+    const fs = relOrder(relRange(thu, new Date(thu.getTime() + 3 * 864e5))); if (!fs.length) continue;
     const body = fs.slice(0, 3).map(f => `${f.t} (${LANG[f.l] || f.l})`).join(', ') + (fs.length > 3 ? ` +${fs.length - 3} more` : '');
     out.push({id: 2000400 + k, title: '🎟️ This Friday in theatres', body, largeBody: body, schedule: {at: at(thu, 19, 3), allowWhileIdle: true}, extra: {movies: 1}, ...nOpts('movies')});
   }
@@ -3450,8 +3529,8 @@ async function nTest(k) {
   toast('Lock your phone. It rings in 5 seconds 🔔');
 }
 const NLIST = [['quiz', '🎯'], ['bday', '🎂'], ['movies', '🎟️'], ['card', '🎬'], ['month', '🗓️'], ['radar', '🏖'], ['game', '💣'], ['alarm', '⏰']];
-const nDesc = k => ({card: `Every morning at ${nice12(nCardAt())}: the day’s meme card.`, bday: 'A week before (9:03 AM), the night before (8:33 PM), midnight and the morning of (9:03 AM). Whistles and claps.', month: 'The 1st of every month at 9:03 AM: whose month it is.',
-  radar: '3 weeks and 1 week before a long-weekend deal, at 9:07 AM.', quiz: '12:30 PM: today’s gang question. 8 PM: a nudge if you haven’t voted. 9 PM: the verdict.', movies: 'Thursdays 7:03 PM: what releases this Friday. 8:03 AM on your hero’s release day.', game: 'Fridays at 8 PM: an Exploding Banisa room call. Off until you turn it on.', alarm: `${alList().filter(a => a.on).length} alarm${alList().filter(a => a.on).length === 1 ? '' : 's'} on. Each rings with a new roast.`})[k];
+const nDesc = k => ({card: `At ${nice12(nCardAt())} on days with a meme card (about 2 a week).`, bday: 'A week before (9:03 AM), the night before (8:33 PM), midnight and the morning of (9:03 AM). Whistles and claps.', month: 'The 1st of every month at 9:03 AM: whose month it is.',
+  radar: '3 weeks and 1 week before a long-weekend deal, at 9:07 AM.', quiz: '12:30 PM: today’s question plus yesterday’s verdict (on card days it rides along with the morning card). 8 PM only if a 3+ day streak is about to break.', movies: 'Thursdays 7:03 PM: what releases this Friday. 8:03 AM on your hero’s release day.', game: 'Fridays at 8 PM: an Exploding Banisa room call. Off until you turn it on.', alarm: `${alList().filter(a => a.on).length} alarm${alList().filter(a => a.on).length === 1 ? '' : 's'} on. Each rings with a new roast.`})[k];
 const nice12 = hm => { const [h, m] = hm.split(':').map(Number); return `${(h % 12) || 12}:${pad2(m)} ${h < 12 ? 'AM' : 'PM'}`; };
 async function notifSheet() {
   const ln = LN(); let perm = 'web', exact = true;
@@ -3459,6 +3538,7 @@ async function notifSheet() {
   const on = NLIST.filter(([k]) => k !== 'alarm' && nIsOn(k)).length, total = NLIST.length - 1;
   openSheet(`<div class="shd"><h2 id="sht">🔔 Notifications<span class="te">నోటిఫికేషన్స్</span></h2><button class="x" aria-label="Close">×</button></div>
    <p class="sub">${ln ? `Each kind has its own sound, so you know it’s GOLA (and which GOLA) before you look. ${on} of ${total} on.` : 'Real notifications come with the GOLA phone app, even when it’s closed. Here, tap Test to see and hear each one.'}</p>
+   <p class="nweek">📬 About ${nWeekly()} a week, never more than one a day for the daily stuff. Birthdays and your own alarms come on top.</p>
    ${ln && perm !== 'granted' ? '<button class="btn dark eb-wide" data-nperm>🔔 Turn on notifications</button>' : ''}
    ${ln && !exact ? '<div class="blk"><b>⏱ Alarms on the dot</b><p class="sub" style="margin:4px 0 8px">Android can run alarms a few minutes late. Allow exact alarms and they ring on time.</p><button class="btn" data-nexact>Allow exact alarms</button></div>' : ''}
    ${NLIST.map(([k, e]) => `<div class="blk nrow"><div class="nh"><span class="ne">${e}</span><b>${esc(NKIND[k][0])}</b>${k === 'alarm' ? '' : `<button class="nsw" data-ntoggle="${k}" aria-pressed="${nIsOn(k)}" aria-label="${esc(NKIND[k][0])}"><i></i></button>`}</div>
@@ -3468,7 +3548,7 @@ async function notifSheet() {
 }
 if (NATIVE) setTimeout(() => { radarSync(false); dailySync(); extraSync(); }, 3000);
 window.__gola = {uiSoundFor, notifSheet, closeSheet: () => closeSheet(), sfx: () => Object.keys(SFX),   // test hooks
-  gang: {devId, gangNewCode, gangIdOf, gangKeyOf, gSeal, gOpen, gAdminNew, gSign, gVerify, gangsList, gangsSave, gState, gStateSave, gMerge, cardOf, gangPeople, people: () => people(), bdayMembers: () => bdayMembers(), GS, startGang, joinGang, gangLeave, gangRemove, mqtt: mqttConn, gangsSheet: n => gangsSheet(n), cdLabel, countdown: () => countdown(), wishSheet: n => wishSheet(n), bdayNotifs, extraSync: () => extraSync(), quizFor, quizVotes: (g, d) => quizVotes(g, d), quizSheet: g => quizSheet(g), quizStreak: () => quizStreak(), releasesSheet: () => releasesSheet(), renderNow: () => render()}};
+  gang: {nWeekly: () => nWeekly(), reactSet, reactsFor, devId, gangNewCode, gangIdOf, gangKeyOf, gSeal, gOpen, gAdminNew, gSign, gVerify, gangsList, gangsSave, gState, gStateSave, gMerge, cardOf, gangPeople, people: () => people(), bdayMembers: () => bdayMembers(), GS, startGang, joinGang, gangLeave, gangRemove, mqtt: mqttConn, gangsSheet: n => gangsSheet(n), cdLabel, countdown: () => countdown(), wishSheet: n => wishSheet(n), bdayNotifs, extraSync: () => extraSync(), quizFor, quizVotes: (g, d) => quizVotes(g, d), quizSheet: g => quizSheet(g), quizStreak: () => quizStreak(), releasesSheet: () => releasesSheet(), renderNow: () => render()}};
 if (NATIVE) setTimeout(async () => { const ln = LN(); if (!ln || store.get('nAsked', false) || document.querySelector('.sheet.on') || document.getElementById('intro') || document.getElementById('bdto')) return;
   try { if ((await ln.checkPermissions()).display === 'granted') return store.set('nAsked', true); } catch (e) { return; } store.set('nAsked', true); notifSheet(); }, 9000);
 
@@ -3593,6 +3673,7 @@ const HAND = (() => {
       bday: icon(S(G.rectangle(6, 16, 20, 12, o(15))) + S(G.curve([[6, 21], [11, 23], [16, 20], [21, 23], [26, 21]], o(16))) + S(G.line(16, 8, 16, 16, o(17))) + S(G.ellipse(16, 5, 4, 6, o(18, solid)))),
       poster: icon(S(G.rectangle(8, 4, 16, 25, o(19))) + S(G.line(16, 23, 16, 10, o(20))) + S(G.linearPath([[11.5, 14], [16, 9], [20.5, 14]], o(21)))),
       alarm: icon(S(G.circle(16, 18, 19, o(22))) + S(G.line(16, 18, 16, 12, o(23))) + S(G.line(16, 18, 20, 20, o(24))) + S(G.arc(8, 8, 10, 10, Math.PI, 1.8 * Math.PI, false, o(25))) + S(G.arc(24, 8, 10, 10, 1.2 * Math.PI, 2 * Math.PI, false, o(26))) + S(G.line(10, 26, 8, 30, o(27))) + S(G.line(22, 26, 24, 30, o(28)))),
+      bell: icon(S(G.curve([[8, 23], [9, 12], [16, 7], [23, 12], [24, 23]], o(40))) + S(G.line(6, 23, 26, 23, o(41))) + S(G.circle(16, 27, 5, o(42, solid))) + S(G.line(16, 4, 16, 7, o(43)))),
       sound: icon(S(G.ellipse(11, 24, 10, 7, o(29, solid))) + S(G.line(15.5, 24, 15.5, 5, o(30))) + S(G.curve([[15.5, 5], [21, 8], [24, 14]], o(31)))),
       star: icon(S(G.linearPath([[16, 2], [18, 13], [30, 16], [18, 19], [16, 30], [14, 19], [2, 16], [14, 13], [16, 2]], o(32, {roughness: .8})))),
       cinema: icon(S(G.rectangle(5, 13, 22, 15, o(34))) + S(G.linearPath([[5, 13], [4, 6], [26, 3], [27, 10]], o(35))) + S(G.line(10, 5.5, 12, 12, o(36))) + S(G.line(16, 4.5, 18, 11, o(37))) + S(G.line(22, 3.8, 24, 10, o(38)))),
@@ -3611,14 +3692,14 @@ const HAND = (() => {
 function handDecorate() {
   if (!HAND) return;
   document.querySelectorAll('.xtra>button>i:not(.hd)').forEach(i => { const b = i.parentElement, k = b.dataset.x || (b.hasAttribute('data-bdsheet') ? 'bday' : b.hasAttribute('data-mposter') ? 'poster' : '');
-    if (k === 'panch') i.innerHTML = '<span class="doo-t te">ఓం</span>'; else if (HAND.icons[k]) i.innerHTML = HAND.icons[k]; i.classList.add('hd'); });
+    const ik = k === 'alarms' ? 'alarm' : k; if (k === 'panch') i.innerHTML = '<span class="doo-t te">ఓం</span>'; else if (HAND.icons[ik]) i.innerHTML = HAND.icons[ik]; i.classList.add('hd'); });
   document.querySelectorAll('.spot-art.ph:not(.hd)').forEach(f => { const k = {'🎬': 'cinema', '🍛': 'food', '🌼': 'flower'}[f.textContent.trim()]; if (k) f.innerHTML = HAND.icons[k]; f.classList.add('hd'); });
   document.querySelectorAll('.mh:not(.hd)').forEach(mh => { mh.classList.add('hd'); mh.insertAdjacentHTML('beforeend', HAND.doodles); });
 }
 if (HAND) {
   const rs = document.documentElement.style; for (const [k, v] of Object.entries(HAND.vars)) rs.setProperty(k, v);
   document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>${[1, 2, 3].map(k => `<filter id="hb${k}" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="${k * 5}"/><feDisplacementMap in="SourceGraphic" scale="3.2" xChannelSelector="R" yChannelSelector="G"/></filter>`).join('')}</defs></svg>`);
-  const al = $('#almb'), sx = $('#sfxb'); if (al) al.innerHTML = HAND.icons.alarm; if (sx) sx.innerHTML = HAND.icons.sound;
+  const al = $('#bellb'), sx = $('#sfxb'); if (al) al.innerHTML = HAND.icons.bell; if (sx) sx.innerHTML = HAND.icons.sound;
   let hdT; new MutationObserver(() => { clearTimeout(hdT); hdT = setTimeout(handDecorate, 30); }).observe(pager, {childList: true});
   handDecorate();
 }
