@@ -56,7 +56,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .install{display:none;border:2px solid var(--on);background:none;border-radius:999px;padding:6px 12px;font-weight:800;font-size:13px;min-height:40px}
 </style>
 <header class="top">
-  <div class="mark"><button class="logo" data-year aria-label="Year at a glance and search"><span class="te">గోల</span> <span class="comic">2027</span></button><button id="cd" class="mebtn" data-me></button></div>
+  <div class="mark"><button class="logo" data-year aria-label="Year at a glance and search"><img class="mbadge" alt="" decoding="async" hidden><span class="te">గోల</span> <span class="comic">2027</span></button><button id="cd" class="mebtn" data-me></button></div>
   <button class="install" id="install">Install</button>
   <button class="sfxb" id="bellb" aria-label="Notifications" data-notif>🔔</button>
   <button class="sfxb" id="sfxb" aria-label="Sound effects" aria-pressed="true">♪</button>
@@ -1145,6 +1145,8 @@ html.print .grid .tile,html.print .grid .tile .tart,html.print .mfigs,html.print
 #nov .mtag b{-webkit-text-fill-color:transparent;text-shadow:none;display:inline-block;height:.95em;aspect-ratio:2.084;max-width:min(64vw,320px);overflow:hidden;vertical-align:bottom;background:currentColor;-webkit-mask:url(art/ink/month-nov.webp) right center/contain no-repeat;mask:url(art/ink/month-nov.webp) right center/contain no-repeat}
 #dec .mtag b{-webkit-text-fill-color:transparent;text-shadow:none;display:inline-block;height:.95em;aspect-ratio:1.918;max-width:min(64vw,320px);overflow:hidden;vertical-align:bottom;background:currentColor;-webkit-mask:url(art/ink/month-dec.webp) right center/contain no-repeat;mask:url(art/ink/month-dec.webp) right center/contain no-repeat}
 .logo{white-space:nowrap}
+.logo .mbadge{height:34px;width:auto;max-width:130px;margin:-6px 3px -5px -2px;vertical-align:middle;filter:drop-shadow(0 1px 0 rgba(0,0,0,.35)) drop-shadow(0 0 1.5px rgba(255,255,255,.6))}
+.logo.badged .te{display:none}.logo.badged{animation:none}
 .logo .te{-webkit-text-fill-color:transparent;text-shadow:none;display:inline-block;height:1.05em;aspect-ratio:1.734;max-width:min(64vw,320px);overflow:hidden;vertical-align:bottom;background:currentColor;-webkit-mask:url(art/ink/logo-te.webp) left center/contain no-repeat;mask:url(art/ink/logo-te.webp) left center/contain no-repeat}
 .page.cover .te{-webkit-text-fill-color:transparent;text-shadow:none;display:inline-block;height:1em;aspect-ratio:1.734;max-width:min(64vw,320px);overflow:hidden;vertical-align:bottom;background:currentColor;-webkit-mask:url(art/ink/logo-te.webp) center/contain no-repeat;mask:url(art/ink/logo-te.webp) center/contain no-repeat}
 #bdto.nye h2{-webkit-text-fill-color:transparent;text-shadow:none;display:inline-block;height:.9em;aspect-ratio:2.716;max-width:min(64vw,320px);overflow:hidden;vertical-align:bottom;background:currentColor;-webkit-mask:url(art/ink/word-2027.webp) center/contain no-repeat;mask:url(art/ink/word-2027.webp) center/contain no-repeat}
@@ -1784,11 +1786,24 @@ function render() {
   setCur(cur, true);
 }
 
+// The month's own గోల badge in the header (art/badge-MM.webp, added by tools/add_badges.py). Shown only once it has
+// loaded; a month without one (or one that fails to load) keeps the hand-lettered గోల.
+function logoBadge(i) {
+  const b = document.querySelector('header.top .logo'), img = b && b.querySelector('.mbadge'); if (!img || !D) return;
+  const k = 'badge-' + pad2(i + 1);
+  if (PRINT || !artOK(k)) { b.classList.remove('badged'); img.hidden = true; img.removeAttribute('src'); return; }
+  const src = D.art.base + k + D.art.ext; if (img.getAttribute('src') === src && b.classList.contains('badged')) return;
+  b.classList.remove('badged'); img.hidden = true;
+  img.onload = () => { if (img.getAttribute('src') === src) { img.hidden = false; b.classList.add('badged'); } };
+  img.onerror = () => { if (img.getAttribute('src') === src) { img.hidden = true; b.classList.remove('badged'); } };
+  img.src = src;
+}
 function setCur(i, jump) {
   cur = Math.max(0, Math.min(11, i));
   const t = D.months[cur].theme, r = document.documentElement.style;
   r.setProperty('--bg', t.bg); r.setProperty('--bg2', t.bg2 || t.bg); r.setProperty('--on', t.onBg); document.documentElement.dataset.artink = t.artInk; r.setProperty('--hl', t.highlight); r.setProperty('--acc', t.accent);
   document.querySelector('meta[name=theme-color]').content = t.bg;
+  logoBadge(cur);
   document.querySelectorAll('#months button').forEach((b, k) => b.setAttribute('aria-current', k === cur));
   const mb = document.querySelector(`#months button[data-go="${cur}"]`); if (mb) mb.scrollIntoView({inline: 'center', block: 'nearest'});
   if (location.hash !== '#' + SLUG[cur] && !/^#d2027-/.test(location.hash)) history.replaceState(null, '', '#' + SLUG[cur]);
