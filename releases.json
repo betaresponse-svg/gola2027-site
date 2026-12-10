@@ -1,26 +1,536 @@
 {
-"updated": "2026-12-09",
-"source": "Hand-checked from IIFA, Filmibeat and 91mobiles release lists (Dec 2026); refreshed weekly from Wikipedia film lists",
+"updated": "2026-12-10",
+"source": "Wikipedia lists of Telugu, Tamil, Malayalam and Kannada films (CC BY-SA)",
 "films": [
+{
+"t": "ENE Repeat",
+"l": "te",
+"d": "2026-11-19",
+"s": [
+"Vishwak Sen",
+"Abhinav Gomatam",
+"Srinath Maganti",
+"Venkatesh"
+]
+},
+{
+"t": "Bachelor Party D'eux",
+"l": "ml",
+"d": "2026-11-19",
+"s": [
+"Naslen",
+"Kunchacko Boban",
+"Soubin Shahir",
+"Tovino Thomas"
+]
+},
+{
+"t": "Aakasamlo Oka Tara",
+"l": "te",
+"d": "2026-11-20",
+"s": [
+"Dulquer Salmaan",
+"Satvika Veeravalli",
+"Shruti Haasan"
+]
+},
+{
+"t": "Mana Doctor Babe",
+"l": "te",
+"d": "2026-11-20",
+"s": [
+"Sri Skanda",
+"Mohana Siddhi",
+"Rajeev Kanakala",
+"Ali"
+]
+},
+{
+"t": "O.M: Operation Mole",
+"l": "ta",
+"d": "2026-11-20",
+"s": [
+"Dhanush",
+"Mammootty",
+"Sai Pallavi",
+"Sreeleela"
+]
+},
+{
+"t": "Sathyavan Savithiri",
+"l": "ta",
+"d": "2026-11-20",
+"s": [
+"Keerthy Suresh",
+"Mysskin"
+]
+},
+{
+"t": "Appa Kutty",
+"l": "ta",
+"d": "2026-11-20",
+"s": [
+"Vijay Antony",
+"Preethi Asrani",
+"Lizzie Antony",
+"Bagavathi Perumal"
+]
+},
+{
+"t": "Orange Marangalude Veedu",
+"l": "ml",
+"d": "2026-11-20",
+"s": [
+"Nedumudi Venu",
+"P. Balachandran",
+"Prakash Bare",
+"Lali P M"
+]
+},
+{
+"t": "Brindavihari",
+"l": "kn",
+"d": "2026-11-20",
+"s": [
+"GaneshDevika BhatMalvika SharmaRamkumarLakshmiRangayana Raghu"
+]
+},
+{
+"t": "Maarige Daari",
+"l": "kn",
+"d": "2026-11-20",
+"s": [
+"Agastya NarasimhaCockroach SudhiAnkitha GowdaAnanth Kumar Gowda"
+]
+},
+{
+"t": "Shankarabharanna",
+"l": "kn",
+"d": "2026-11-20",
+"s": [
+"Shine ShettyTanvi RamSampath RajDeepak Rai PanajeMime Ramadas"
+]
+},
+{
+"t": "Vidooshaka",
+"l": "kn",
+"d": "2026-11-20",
+"s": [
+"Ravi SalianAmrutha UpparAravind RauYashwantha Bijoor"
+]
+},
+{
+"t": "Hail Mary",
+"l": "ml",
+"d": "2026-11-26",
+"s": [
+"Kunchacko Boban",
+"Suraj Venjaramoodu",
+"Anu Sithara",
+"Jagadish"
+]
+},
+{
+"t": "Bhogi",
+"l": "te",
+"d": "2026-11-27",
+"s": [
+"Sharwanand",
+"Anupama Parameshwaran",
+"Dimple Hayathi"
+]
+},
+{
+"t": "Dad's Little Friend",
+"l": "te",
+"d": "2026-11-27",
+"s": [
+"Rajath Raghav",
+"Kajal Choudhary",
+"Baby Parinitha"
+]
+},
+{
+"t": "High",
+"l": "te",
+"d": "2026-11-27",
+"s": [
+"Ananya Sharma",
+"S. Krishna",
+"Pallavi Dora",
+"Krishna Kamal"
+]
+},
+{
+"t": "Chitukurinji",
+"l": "ta",
+"d": "2026-11-27",
+"s": [
+"Rajith Menon",
+"Deepshika",
+"Naksha Saran",
+"VJ Pappu"
+]
+},
+{
+"t": "Delivery Boy",
+"l": "ta",
+"d": "2026-11-27",
+"s": [
+"Radikaa Sarathkumar",
+"Leo Sivakumar"
+]
+},
+{
+"t": "Jedusi",
+"l": "ta",
+"d": "2026-11-27",
+"s": [
+"Sridhar",
+"Suveta Shrimpton",
+"Aruvi Madhan",
+"A. Venkatesh"
+]
+},
+{
+"t": "Ko2Go",
+"l": "ta",
+"d": "2026-11-27",
+"s": [
+"Sadha Nadar",
+"Monica Selena",
+"Baby Shiv",
+"Jeyashiva"
+]
+},
+{
+"t": "Madura Mosadi",
+"l": "ta",
+"d": "2026-11-27",
+"s": [
+"Vandaiyar Ajay",
+"Archana",
+"Devadarshini",
+"Kadhal Sukumar"
+]
+},
+{
+"t": "Minnum Oar Iravu",
+"l": "ta",
+"d": "2026-11-27",
+"s": [
+"Inigo Prabhakar",
+"Anju Krishna Ashok",
+"Madhan Dhakshinamoorthy",
+"Sathya SK"
+]
+},
+{
+"t": "Mouna Mozhigal",
+"l": "ta",
+"d": "2026-11-27",
+"s": [
+"Shakir Mano",
+"Sriman Balachandran",
+"Archana Singh",
+"Arjunan"
+]
+},
+{
+"t": "Nellai Boys",
+"l": "ta",
+"d": "2026-11-27",
+"s": [
+"Arivazhagan",
+"Hema Rajkumar",
+"Vela Ramamoorthy",
+"Madurai Siva"
+]
+},
+{
+"t": "Niram",
+"l": "ta",
+"d": "2026-11-27",
+"s": [
+"Mugen Rao",
+"Preethi Asrani",
+"Tanya Hope",
+"Nithin Sathya"
+]
+},
+{
+"t": "Pei Pidichirukku",
+"l": "ta",
+"d": "2026-11-27",
+"s": [
+"Annadurai Chinnamuthu",
+"Muthra Annadurai",
+"Saranvash Murugan",
+"Helen Kumaran"
+]
+},
+{
+"t": "Signal at 11:30",
+"l": "ta",
+"d": "2026-11-27",
+"s": [
+"Santhosh Prathap",
+"Bhavya Trikha",
+"Pujita Ponnada",
+"Jayaprakash"
+]
+},
+{
+"t": "Cosmic Samson",
+"l": "ml",
+"d": "2026-11-27",
+"s": [
+"Sandeep Pradeep",
+"Mukesh",
+"Miya George",
+"Althaf Salim"
+]
+},
+{
+"t": "Pantham",
+"l": "ml",
+"d": "2026-11-27",
+"s": [
+"Meccartin",
+"Vishnu Mukundan",
+"Neethu Maya",
+"Sreela Nalledam"
+]
+},
+{
+"t": "Prempaatta",
+"l": "ml",
+"d": "2026-11-27",
+"s": [
+"Joemon Jyothir",
+"Saiju Kurup",
+"Anusree",
+"Rajesh Madhavan"
+]
+},
+{
+"t": "Anantha Payana",
+"l": "kn",
+"d": "2026-11-27",
+"s": [
+"Shree KakaNivishka PatelBala RajwadiPrashanth SiddhiSangeetha Bhat"
+]
+},
+{
+"t": "Bell Button",
+"l": "kn",
+"d": "2026-11-27",
+"s": [
+"Sachin JaiNisarga AppannaChaitra YashwanthLakshmi Narasimha"
+]
+},
+{
+"t": "Guruthwakarshane",
+"l": "kn",
+"d": "2026-11-27",
+"s": [
+"Jayanth DoreSukruthi PrabhakarVijay IndwadiDivyakumar Sathegala"
+]
+},
+{
+"t": "Kakhandaki Sri Mahipati Dasaru",
+"l": "kn",
+"d": "2026-11-27",
+"s": [
+"Vijayanand NayakChandini GartikeriNaveen Yeri"
+]
+},
+{
+"t": "Lakshmiputhra",
+"l": "kn",
+"d": "2026-11-27",
+"s": [
+"ChikkannaVanditha GowdaTaraMithraKuri PrathapShivaraj K. R. Pete"
+]
+},
+{
+"t": "Relax Aagi",
+"l": "kn",
+"d": "2026-11-27",
+"s": [
+"Komal KumarVinod PrabhakarSonal MonteiroAchyuth KumarNaveen D. PadilAruna Balraj"
+]
+},
+{
+"t": "The 1979",
+"l": "kn",
+"d": "2026-11-27",
+"s": [
+"Ajju NoyanPraanvi GowdaDurga BuddideepaTaksha Ram"
+]
+},
+{
+"t": "Mayan: Chapter-1",
+"l": "ml",
+"d": "2026-12-03",
+"s": [
+"Jayasurya",
+"Gibin Gopinath",
+"Aiswarya Raj",
+"Nyla Usha"
+]
+},
+{
+"t": "Alias Rukmini",
+"l": "te",
+"d": "2026-12-04",
+"s": [
+"Nithiin",
+"Aafiya Sayed"
+]
+},
+{
+"t": "Srimathi",
+"l": "te",
+"d": "2026-12-04",
+"s": [
+"Nivetha Thomas",
+"Thiruveer",
+"Goparaju Ramana"
+]
+},
+{
+"t": "Vrushakarma",
+"l": "te",
+"d": "2026-12-04",
+"s": [
+"Naga Chaitanya",
+"Meenakshi Chaudhary",
+"Jayaram",
+"Sparsh Shrivastava"
+]
+},
+{
+"t": "Train",
+"l": "ta",
+"d": "2026-12-04",
+"s": [
+"Vijay Sethupathi",
+"Nassar",
+"Shruti Haasan",
+"Yugi Sethu"
+]
+},
+{
+"t": "Makkal Kaavalan",
+"l": "ta",
+"d": "2026-12-04",
+"s": [
+"K. Manikandan",
+"Divya Sripada",
+"Vagai Chandrasekar",
+"A. Venkatesh"
+]
+},
+{
+"t": "Hello Kadhal",
+"l": "ta",
+"d": "2026-12-04",
+"s": [
+"Arya",
+"Nikhila Vimal",
+"Vaishnavi Chaitanya",
+"Murali Sharma"
+]
+},
+{
+"t": "Pizza Boys",
+"l": "ta",
+"d": "2026-12-04",
+"s": [
+"Shivam Shankar",
+"Alfia Shikandar",
+"Sharath Lohitashwa",
+"Shobaraj"
+]
+},
+{
+"t": "Many Many Happy Returns",
+"l": "ml",
+"d": "2026-12-04",
+"s": [
+"Kalidas Jayaram",
+"Lakshmi Jyothish",
+"Lal",
+"Boban Alummoodan"
+]
+},
+{
+"t": "Sidhu",
+"l": "ml",
+"d": "2026-12-04",
+"s": [
+"Aadhi Keshava",
+"Jaffer Idukki",
+"Joy Mathew",
+"Aristo Suresh"
+]
+},
+{
+"t": "Devi Mahathme",
+"l": "kn",
+"d": "2026-12-04",
+"s": [
+"Rangayana RaghuArvind KuplikarShailashree MulkiSundar Veena"
+]
+},
+{
+"t": "Marriage Party",
+"l": "kn",
+"d": "2026-12-04",
+"s": [
+"Vineeth KumarNaveen D PadilPrakash ThuminadNamitha Kiran Kudla"
+]
+},
+{
+"t": "Mr Jack",
+"l": "kn",
+"d": "2026-12-04",
+"s": [
+"GurunandanThapaswini PoonachaGopalkrishna DeshpandeGirish ShivannaDharmanna Kadur"
+]
+},
+{
+"t": "Pinnale",
+"l": "ml",
+"d": "2026-12-10",
+"s": [
+"Shine Tom Chacko",
+"Rahul Madhav",
+"Devika Krishnan",
+"Ramya Suresh"
+]
+},
+{
+"t": "Idupu Kayitham",
+"l": "te",
+"d": "2026-12-11",
+"s": [
+"Priyadarshi Pulikonda",
+"Naga Durga Gutha"
+]
+},
 {
 "t": "Rayavalasa",
 "l": "te",
 "d": "2026-12-11",
 "s": [
-"Sreesha Nulu",
-"Karthik Jayanthi"
-],
-"m": 1
+"Karthik Jayanthi",
+"Sreesha Nulu"
+]
 },
 {
 "t": "Paradox Harikatha",
-"l": "te",
-"d": "2026-12-11",
-"s": [],
-"m": 1
-},
-{
-"t": "Idupu Kayitham",
 "l": "te",
 "d": "2026-12-11",
 "s": [],
@@ -34,24 +544,128 @@
 "m": 1
 },
 {
+"t": "606",
+"l": "ta",
+"d": "2026-12-11",
+"s": [
+"Sridevaa Krishnan",
+"Vinupriya Senthilkumar",
+"Shareen Fathima",
+"Nagasiva Balamurugan"
+]
+},
+{
+"t": "Mr. Bhaarath",
+"l": "ta",
+"d": "2026-12-11",
+"s": [
+"Bhaarath",
+"Samyuktha Viswanathan",
+"Bala Saravanan",
+"Nidhi Pradeep"
+]
+},
+{
 "t": "Arivu",
 "l": "ta",
 "d": "2026-12-11",
 "s": [
 "Vijay Kumar",
-"Anandhi"
-],
-"m": 1
+"Anandhi",
+"I. M. Vijayan",
+"Singampuli"
+]
+},
+{
+"t": "Family Boy",
+"l": "ta",
+"d": "2026-12-11",
+"s": [
+"Mithun Manickam",
+"M. Sukumar",
+"Saran Suthakaran",
+"Anugraha S. Nambiar"
+]
+},
+{
+"t": "Cheranaattu Yaanai Thantham",
+"l": "ta",
+"d": "2026-12-11",
+"s": [
+"Mumbai Muthu",
+"Sini",
+"Rajasimman",
+"Paandi Akka"
+]
+},
+{
+"t": "Nova – Phase 1: The Arrival",
+"l": "ta",
+"d": "2026-12-11",
+"s": [
+"Raiza Wilson",
+"Dhruva",
+"Sendrayan",
+"Adhvithi Shetty"
+]
+},
+{
+"t": "Vada Manju Virattu",
+"l": "ta",
+"d": "2026-12-11",
+"s": [
+"Ashok Kumar",
+"Yazhini Murugan",
+"Namo Narayana",
+"Pasanga Pandi"
+]
+},
+{
+"t": "Arikomban",
+"l": "ta",
+"d": "2026-12-11",
+"s": [
+"Mithun Maheshwaran",
+"Devika Krishnan",
+"Appukutty",
+"Aadukalam Murugadoss"
+]
+},
+{
+"t": "Vetri Velappa",
+"l": "ta",
+"d": "2026-12-11",
+"s": [
+"Kadhal Sukumar",
+"Yuvarani",
+"K. S. G. Venkatesh",
+"Perarasu"
+]
+},
+{
+"t": "Guru The Mentor",
+"l": "ta",
+"d": "2026-12-11",
+"s": [
+"Suresh Chandra Menon",
+"Nassar",
+"Ashaank Raam",
+"Aaju"
+]
+},
+{
+"t": "America Aavi",
+"l": "ta",
+"d": "2026-12-11",
+"s": [
+"Napoleon Duraisamy",
+"Dr. Urvashi Lal",
+"Sam Anto",
+"Babloo Chacko"
+]
 },
 {
 "t": "Nova",
-"l": "ta",
-"d": "2026-12-11",
-"s": [],
-"m": 1
-},
-{
-"t": "Mr. Bhaarath",
 "l": "ta",
 "d": "2026-12-11",
 "s": [],
@@ -67,13 +681,35 @@
 "m": 1
 },
 {
+"t": "Paathira Kurukkan",
+"l": "ml",
+"d": "2026-12-11",
+"s": [
+"Jagadish",
+"Mukesh",
+"Siddique",
+"Ashokan"
+]
+},
+{
+"t": "Band of Bandits",
+"l": "ml",
+"d": "2026-12-11",
+"s": [
+"Roshan Basheer",
+"Rahul Rajagopal",
+"Bibin Joseph"
+]
+},
+{
 "t": "Thevar",
 "l": "ml",
 "d": "2026-12-11",
 "s": [
-"Dhyan Sreenivasan"
-],
-"m": 1
+"Dhyan Sreenivasan",
+"Shaheen Siddique",
+"Roshan Raj"
+]
 },
 {
 "t": "Sangeetha Bar and Restaurant",
@@ -112,6 +748,16 @@
 "m": 1
 },
 {
+"t": "Alcohol",
+"l": "te",
+"d": "2026-12-18",
+"s": [
+"Allari Naresh",
+"Ruhani Sharma",
+"Niharika NM"
+]
+},
+{
 "t": "Mysaa",
 "l": "te",
 "d": "2026-12-18",
@@ -120,13 +766,6 @@
 },
 {
 "t": "The Proof",
-"l": "ta",
-"d": "2026-12-18",
-"s": [],
-"m": 1
-},
-{
-"t": "Irandu Vaanam",
 "l": "ta",
 "d": "2026-12-18",
 "s": [],
@@ -152,20 +791,53 @@
 "d": "2026-12-24",
 "s": [
 "Nandamuri Balakrishna",
-"Kajal Aggarwal"
-],
-"m": 1
+"Kajal Aggarwal",
+"Manchu Manoj"
+]
 },
 {
 "t": "King 100",
 "l": "te",
 "d": "2026-12-24",
 "s": [
-"Nagarjuna Akkineni",
-"Tabu",
-"Aishwarya Rajesh"
-],
-"m": 1
+"Nagarjuna",
+"Ashok Selvan",
+"Aishwarya Rajesh",
+"Tabu"
+]
+},
+{
+"t": "Raawadi",
+"l": "ta",
+"d": "2026-12-24",
+"s": [
+"Basil Joseph",
+"LK Akshay Kumar",
+"Jaffer Sadiq",
+"Noble K. James"
+]
+},
+{
+"t": "Moonwalk",
+"l": "ta",
+"d": "2026-12-24",
+"s": [
+"Prabhu Deva",
+"A. R. Rahman",
+"Arjun Ashokan",
+"Yogi Babu"
+]
+},
+{
+"t": "Thagappan",
+"l": "ta",
+"d": "2026-12-24",
+"s": [
+"Jiiva",
+"Rajisha Vijayan",
+"Lakshmy Ramakrishnan",
+"Kesav"
+]
 },
 {
 "t": "Genie",
@@ -198,6 +870,16 @@
 "m": 1
 },
 {
+"t": "Reality",
+"l": "te",
+"d": "2026-12-25",
+"s": [
+"Kiran Abbavaram",
+"Devika Bhat",
+"P. Sai Kumar"
+]
+},
+{
 "t": "Neelaveni",
 "l": "te",
 "d": "2026-12-25",
@@ -205,11 +887,94 @@
 "m": 1
 },
 {
+"t": "Irandu Vaanam",
+"l": "ta",
+"d": "2026-12-25",
+"s": [
+"Vishnu Vishal",
+"Mamitha Baiju"
+]
+},
+{
 "t": "Cherukkanum Pennum",
 "l": "ml",
 "d": "2026-12-25",
 "s": [],
 "m": 1
+},
+{
+"t": "Navoria",
+"l": "ta",
+"d": "2027-01-01",
+"s": [
+"Vimal",
+"Ann Sheetal",
+"Aari Arujunan",
+"Thambi Ramaiah"
+]
+},
+{
+"t": "Pocket Rockkets",
+"l": "te",
+"d": "2027-01-08",
+"s": [
+"Trinadh Varma",
+"Nirmal",
+"Shriya Kontham",
+"J. D. Chakravarthy"
+]
+},
+{
+"t": "Mahakāli",
+"l": "te",
+"d": "2027-01-08",
+"s": [
+"Akshaye Khanna",
+"Sriya Reddy",
+"Bhoomi Shetty",
+"Rohit Saraf"
+]
+},
+{
+"t": "January 12 Vidudala",
+"l": "te",
+"d": "2027-01-12",
+"s": [
+"Venkatesh",
+"Kalyan Ram Keerthy Suresh",
+"Krithi Shetty"
+]
+},
+{
+"t": "Kaaka",
+"l": "te",
+"d": "2027-01-13",
+"s": [
+"Chiranjeevi",
+"Anaswara Rajan",
+"Nivetha Pethuraj",
+"Priyamani"
+]
+},
+{
+"t": "Family Pack",
+"l": "te",
+"d": "2027-01-14",
+"s": [
+"Sree Vishnu",
+"Sakshi Mhadolkar"
+]
+},
+{
+"t": "Pocket Novel",
+"l": "ta",
+"d": "2027-01-14",
+"s": [
+"Vijay Sethupathi",
+"Raj B. Shetty",
+"Malavika Mohanan",
+"Kishore"
+]
 }
 ]
 }
