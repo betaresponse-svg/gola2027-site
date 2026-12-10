@@ -738,6 +738,52 @@ html.print .grid .tile,html.print .grid .tile .tart,html.print .mfigs,html.print
 #eb.on{opacity:1;transform:none}
 #eb::before{content:"";position:absolute;inset:-20%;background:var(--ink-rays,none) center/cover no-repeat;opacity:.12;pointer-events:none}
 #eb>*{position:relative}
+/* theatres: a new one every game (host picks, everyone sees it), 🎨 to change */
+#eb[data-bg=hall]{background:var(--grain) 0 0/220px 220px,radial-gradient(70% 20% at 50% 0,#FFD9705c,transparent 70%),radial-gradient(circle at 20px -8px,#9E1F2B 0 22px,#C8962E 23px 25px,transparent 26px) 0 0/40px 32px repeat-x,repeating-linear-gradient(90deg,#4A0A12 0 8px,#8E1B25 8px 20px,#6B111B 20px 28px) 0 0/12% 100% no-repeat,repeating-linear-gradient(90deg,#6B111B 0 8px,#8E1B25 8px 20px,#4A0A12 20px 28px) 100% 0/12% 100% no-repeat,radial-gradient(90% 70% at 50% 45%,#3B0C16,#12050A 85%)}
+#eb[data-bg=night]{background:var(--grain) 0 0/220px 220px,radial-gradient(circle at 91% 40%,#FFF6D5 0 18px,#FFF6D533 20px,transparent 52px),linear-gradient(#070B2A,#16124A 55%,#2A0F3D)}
+#eb[data-bg=night]::before{background:radial-gradient(1.6px 1.6px at 13px 17px,#fff,transparent) 0 0/89px 71px,radial-gradient(1.2px 1.2px at 51px 43px,#ffffffc0,transparent) 0 0/67px 59px,radial-gradient(1px 1px at 30px 8px,#ffffffa0,transparent) 0 0/43px 53px;opacity:.9;animation:ebtw 3s ease-in-out infinite alternate}
+@keyframes ebtw{to{opacity:.35}}
+#eb[data-bg=tent]{background:var(--grain) 0 0/220px 220px,repeating-linear-gradient(90deg,#ffffff08 0 30px,transparent 30px 60px),linear-gradient(#E8664A 0,#9C2C63 30%,#3A1550 62%,#170B27)}
+#eb[data-bg=tent]::before{inset:0;background:radial-gradient(circle,#FFF3B0 0 3px,#FFD23F99 4px,transparent 10px) 0 22px/46px 26px repeat-x,radial-gradient(160% 12px at 50% 0,transparent 66%,#0007 68% 74%,transparent 76%) 0 12px/46px 14px repeat-x;opacity:1;animation:ebtw 1.6s steps(2) infinite alternate}
+#eb[data-bg=plex]{background:var(--grain) 0 0/220px 220px,linear-gradient(90deg,#22D3EE12 1px,transparent 1px) 0 0/36px 36px,linear-gradient(#22D3EE12 1px,transparent 1px) 0 0/36px 36px,radial-gradient(80% 45% at 50% 0,#13A8B870,transparent 70%),radial-gradient(70% 40% at 50% 105%,#E0368C55,transparent 70%),#06161E}
+#eb[data-bg=fest]{background:var(--grain) 0 0/220px 220px,radial-gradient(circle at 9px 6px,#FFB703 0 4px,#F48C06 4.5px 6px,transparent 6.5px) 0 0/18px 13px repeat-x,radial-gradient(3.5px 6px at 9px 4px,#22A045 0 96%,transparent) 0 11px/18px 11px repeat-x,radial-gradient(90% 60% at 50% 35%,#7A1D4F,#2A0A22 85%)}
+#eb[data-bg=rain]{background:var(--grain) 0 0/220px 220px,radial-gradient(70% 40% at 50% 0,#5B7FA866,transparent 70%),linear-gradient(#1A2738,#0E1520 70%)}
+#eb[data-bg=rain]::before{inset:-30%;rotate:10deg;background:radial-gradient(1px 10px at 10px 20px,#cfe0ff70,transparent) 0 0/47px 80px,radial-gradient(1px 8px at 30px 60px,#cfe0ff50,transparent) 0 0/61px 80px,radial-gradient(.8px 7px at 20px 45px,#cfe0ff40,transparent) 0 0/37px 80px;opacity:1;animation:ebrain .45s linear infinite}
+@keyframes ebrain{to{translate:-13.9px 78.8px}}
+#eb .eb-logo,#eb .eb-code{text-shadow:0 2px 0 #000,0 0 10px #000c}
+.eb-tb{margin-left:auto;display:flex;gap:6px;flex:none}.eb-code+.eb-tb{margin-left:6px}
+.eb-tb .eb-q{margin:0}
+@media (max-width:400px){#eb .eb-top{gap:6px;padding:8px 8px}#eb .eb-q,#eb .eb-x{width:34px;height:34px;font-size:16px}#eb .eb-logo{font-size:18px}#eb .eb-code b{font-size:17px}#eb .eb-tb{gap:4px}}
+/* your banisa: an avatar built from parts (no photos), ring in your fan-club colour */
+.ebav{display:inline-grid;place-items:center;border-radius:50%;overflow:hidden;background:var(--fc,#FFD23F);box-shadow:0 0 0 2px var(--fc,#FFD23F),0 0 0 3.5px #0009;position:relative;flex:none;width:34px;height:34px}
+.ebav svg{width:100%;height:100%;display:block}
+.ebav.out svg{filter:grayscale(1) brightness(.65)}.ebav>i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:20px}
+.eb-you{gap:10px}.eb-yrow{display:flex;gap:14px;align-items:center}
+.eb-avbig{width:96px;height:96px;box-shadow:0 0 0 3px var(--fc),0 0 0 6px #0008,0 6px 18px #0008}
+.eb-youc{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.eb-parts{display:flex;flex-wrap:wrap;gap:6px}
+.eb-chip{font:700 12.5px GolaSans,sans-serif;padding:6px 10px;border-radius:999px;border:2px solid #fff6;background:#ffffff14;color:#fff;flex:none;white-space:nowrap}
+.eb-chip.on{background:var(--fc);border-color:#fff;color:#1b1b1b}.eb-chip .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--fc);margin-right:5px;vertical-align:0}
+.eb-chip.on .dot{background:#1b1b1b}
+.eb-fanlab{font-size:12px;opacity:.85;margin:0}
+.eb-fans{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none}.eb-fans::-webkit-scrollbar{display:none}
+.eb-seats li{display:flex;align-items:center;gap:10px;list-style:none;margin:4px 0}.eb-seats{padding-left:0}.eb-seats .ebav{width:38px;height:38px}.eb-seats small{opacity:.75;font-size:12px}
+.eb-me{display:flex;align-items:center;gap:8px}.eb-me .ebav{width:28px;height:28px}
+/* opening title: tonight's cast */
+.eb-fx.ebent{background:radial-gradient(circle at 50% 42%,#4a3410,#0b0816 68%);background-color:#0b0816}
+.eb-fx .ebe-t{font:700 13px GolaSans,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#FFD23F;animation:ebup .4s both}
+.eb-fx .ebe-h{margin:4px 0 0;font:400 46px/1 GolaMark,sans-serif;color:#fff;-webkit-text-stroke:2px #1b1b1b;rotate:-3deg;animation:ebstamp .45s .1s both}
+.eb-fx .ebe-ps{display:flex;gap:14px 16px;flex-wrap:wrap;justify-content:center;margin-top:18px;max-width:380px}
+.eb-fx .ebe-p{display:flex;flex-direction:column;align-items:center;gap:5px;width:76px;animation:ebpop .45s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(.4s + var(--i) * .2s)}
+.eb-fx .ebe-p .ebav{width:62px;height:62px;box-shadow:0 0 0 3px var(--fc),0 0 0 5px #000a,0 0 22px 4px var(--fc)}
+.eb-fx .ebe-p b{font-size:14px;line-height:1.1;max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eb-fx .ebe-p small{font-size:11px;opacity:.85;margin-top:-3px}
+.eb-fx .ebe-at{margin-top:16px;font-size:13px;opacity:.85;animation:ebup .4s 1.2s both}
+.eb-fx.ivl{background:radial-gradient(circle at 50% 45%,#5a3d06f0,#0b0816f5 70%)}.eb-fx.ivl .stamp{color:#1b1b1b;border-color:#1b1b1b;background:#FFC21A;font-size:36px;margin:0 0 22px}.eb-fx.ivl p{max-width:300px}
+/* winner: their banisa in a marigold garland */
+.eb-trophy{position:relative;display:grid;place-items:center;margin:10px 0 4px}
+.eb-trophy .ebav{width:108px;height:108px;box-shadow:0 0 0 4px var(--fc),0 0 0 8px #F48C06,0 0 0 11px #FFB703,0 0 36px 12px #FFD23F66;animation:ebpop .6s cubic-bezier(.2,1.6,.4,1)}
+.eb-trophy .cr{position:absolute;top:-34px;font-size:42px;font-style:normal;rotate:-14deg;animation:ebdrop .5s .3s both}
+.eb-part .ppr{display:block;width:55%;height:100%;background:var(--c);border-radius:2px}
 .eb-top{display:flex;align-items:center;gap:8px;padding:8px 12px}
 .eb-logo{font:400 21px/1 GolaMark,sans-serif;letter-spacing:.01em;rotate:-2deg}.eb-logo span{color:#FFD23F}
 .eb-code{margin-left:auto;font-size:13px;opacity:.85}.eb-code b{font:400 18px GolaMark,sans-serif;color:#FFD23F;letter-spacing:.08em}
@@ -841,7 +887,7 @@ html.print .grid .tile,html.print .grid .tile .tart,html.print .mfigs,html.print
 .eb-game{flex:1;display:flex;flex-direction:column;min-height:0;max-width:560px;width:100%;margin:0 auto;position:relative}
 .eb-opps{display:flex;gap:8px;overflow-x:auto;padding:4px 12px 6px;scrollbar-width:none;flex:none}
 .eb-opp{flex:none;display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:7px;align-items:center;padding:6px 10px 6px 6px;border-radius:8px 14px 6px 16px/14px 6px 16px 8px;border:2px solid #ffffff30;background:#ffffff10;color:#fff;text-align:left;position:relative;overflow:hidden}
-.eb-opp .av{grid-row:1/3;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#FFD23F;color:#1b1b1b;font:400 17px GolaMark,sans-serif}
+.eb-opp .av{grid-row:1/3;width:34px;height:34px;align-self:center}
 .eb-opp b{font-size:13px;max-width:116px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eb-opp small{font-size:11px;opacity:.8}
 .eb-opp em{position:absolute;top:2px;left:30px;background:#E0301E;color:#fff;font:400 13px GolaMark;padding:1px 6px;border-radius:9px;font-style:normal}
 .eb-opp.turn{border-color:#FFD23F;box-shadow:0 0 0 3px #FFD23F44}
@@ -2962,6 +3008,54 @@ const EB = (() => {
   const VAL = {D: 10, N: 7, A: 6, S: 6, T: 5, R: 4, F: 4, 1: 2, 2: 2, 3: 2, 4: 2, 5: 2};
   const ORDER = 'DNASFRT12345B', WIN = 4000, TURN_MS = 45000, PICK_MS = 15000, MAXP = 5;
   const BOTS = [['Darling', 'Prabhas'], ['Icon Star', 'Allu Arjun'], ['Superstar', 'Mahesh Babu'], ['Power Star', 'Pawan Kalyan'], ['Young Tiger', 'Jr NTR'], ['Megastar', 'Chiranjeevi'], ['Balayya', 'Balakrishna'], ['Mass Maharaja', 'Ravi Teja']];
+  // ---- your banisa: an original caricature built from parts. Only this short code travels, never a photo. ----
+  const SKIN = ['#F2C9A0', '#D9A06F', '#B97A4B', '#8A5532'], SHIRT = ['#FFD23F', '#E5322D', '#13A8B8', '#7C3AED', '#16A34A', '#FF7A1A', '#2563EB', '#F4F1EA'];
+  // fan clubs: name shown as the club title only (no star photos), one colour each
+  const FANS = [['Prabhas', 'Darling', '#E0368C'], ['Allu Arjun', 'Icon Star', '#E5322D'], ['Mahesh Babu', 'Superstar', '#2563EB'], ['Pawan Kalyan', 'Power Star', '#FFC21A'], ['Jr NTR', 'Young Tiger', '#16A34A'], ['Chiranjeevi', 'Megastar', '#FF7A1A'],
+    ['Balakrishna', 'Balayya', '#B91C1C'], ['Ravi Teja', 'Mass Maharaja', '#7C3AED'], ['Ram Charan', 'Mega Power Star', '#13A8B8'], ['Nani', 'Natural Star', '#84CC16'], ['Vijay Deverakonda', 'Rowdy', '#F4F1EA']];
+  const AVP = [['Skin', 4], ['Hair', 6], ['Mustache', 4], ['Beard', 3], ['Glasses', 3], ['Shirt', 8]];
+  const avParse = a => { const d = String(a || '').split('').map(Number); return AVP.map(([, n], i) => Number.isFinite(d[i]) ? d[i] % n : 0); };
+  const avRand = seed => { let x = 2166136261; for (const ch of String(seed)) x = Math.imul(x ^ ch.charCodeAt(0), 16777619) >>> 0; return AVP.map(([, n]) => { x = (Math.imul(x, 1103515245) + 12345) >>> 0; return (x >>> 16) % n; }).join(''); };
+  const fanOf = h => { h = h === 'NTR' ? 'Jr NTR' : h; return h ? FANS.find(([n, t]) => h === n || h === t) || null : null; };
+  const fanCol = h => { const f = fanOf(h); return f ? f[2] : '#FFD23F'; };
+  const fanTitle = h => { const f = fanOf(h); return f ? f[1] + ' fan' : ''; };
+  const myAv = () => { const v = String(store.get('eb:av', '') || ''); return /^\d{6}$/.test(v) ? v : avRand(myPid); };
+  const myHero = () => { const v = store.get('eb:hero', null); if (v !== null) return fanOf(v) ? fanOf(v)[0] : ''; try { const me = meGet(), f = me && fanOf(me.hero); if (f) return f[0]; } catch (e) {} return ''; };
+  const avOK = a => /^\d{6}$/.test(String(a || '')) ? String(a) : '';
+  const AVC = {};
+  const avHTML = (p, cls = '') => { const code = avOK(p && p.av) || avRand((p && (p.pid + p.name)) || 'x'); return `<span class="ebav ${cls}${p && p.out ? ' out' : ''}" style="--fc:${fanCol(p && p.hero)}">${AVC[code] || (AVC[code] = avatarSVG(code))}${p && p.out ? '<i>💥</i>' : ''}</span>`; };
+  function avatarSVG(code) {   // an original cartoon face; hair 0 is the Banisa mascot's curls
+    const [sk, hr, mu, be, gl, sh] = avParse(code), skin = SKIN[sk], shirt = SHIRT[sh], ink = '#1b1410';
+    const curls = (cx, cy, rx, ry, n, r) => Array.from({length: n}, (_, i) => { const a = Math.PI * (1.08 + .84 * i / (n - 1)); return `<circle cx="${(cx + rx * Math.cos(a)).toFixed(1)}" cy="${(cy + ry * Math.sin(a)).toFixed(1)}" r="${r}" fill="${ink}"/>`; }).join('');
+    const hair = [
+      `${curls(50, 40, 21, 21, 9, 8)}<ellipse cx="50" cy="27" rx="17" ry="9" fill="${ink}"/>`,                                         // curly (the mascot)
+      `<path d="M30 40 L32 22 L38 30 L42 16 L48 27 L53 13 L57 26 L63 16 L66 30 L70 22 L70 40 Q50 26 30 40z" fill="${ink}"/>`,            // spiky
+      `<path d="M30 42 Q28 22 48 20 Q68 19 70 38 Q60 28 44 30 Q36 31 30 42z" fill="${ink}"/>`,                                          // side part
+      `<path d="M29 58 Q24 24 50 20 Q76 24 71 58 L66 58 Q68 34 50 32 Q32 34 34 58z" fill="${ink}"/>`,                                    // long
+      `<path d="M30 36 Q31 18 50 17 Q69 18 70 36z" fill="${shirt}"/><path d="M30 36 Q50 31 80 37 Q70 41 50 38 Q38 38 30 40z" fill="${shirt}" style="filter:brightness(.8)"/><circle cx="50" cy="18" r="2.5" fill="${shirt}"/>`, // cap
+      `${curls(50, 40, 21, 21, 9, 8)}<ellipse cx="50" cy="27" rx="17" ry="9" fill="${ink}"/><path d="M29 33 Q50 24 71 33 L71 38 Q50 29 29 38z" fill="#fff"/><path d="M70 34 l8 -3 l-2 7z" fill="#fff"/>` // curly + headband
+    ][hr];
+    const must = ['', `<path d="M42 55 Q50 52 58 55" stroke="${ink}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+      `<path d="M39 56 Q50 49 61 56 Q55 55 50 56.5 Q45 55 39 56z" fill="${ink}"/>`,
+      `<path d="M36 58 Q38 51 50 52 Q62 51 64 58 Q60 54 50 56 Q40 54 36 58z" fill="${ink}"/>`][mu];
+    const beard = ['', `<path d="M33 52 Q34 66 50 68 Q66 66 67 52 Q60 64 50 64 Q40 64 33 52z" fill="${ink}" opacity=".35"/>`,
+      `<path d="M32 48 Q32 70 50 72 Q68 70 68 48 Q64 62 58 60 Q50 63 42 60 Q36 62 32 48z" fill="${ink}"/>`][be];
+    const glass = ['', `<g fill="none" stroke="${ink}" stroke-width="2"><circle cx="42" cy="44" r="6"/><circle cx="58" cy="44" r="6"/><path d="M48 44h4M36 43l-5-2M64 43l5-2"/></g>`,
+      `<g fill="${ink}"><rect x="34.5" y="39.5" width="13" height="9" rx="3"/><rect x="52.5" y="39.5" width="13" height="9" rx="3"/><path d="M47 42h6v2h-6z"/></g><path d="M37 42l4-1" stroke="#fff" stroke-width="1.2" opacity=".7"/>`][gl];
+    return `<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+      <path d="M12 100 C14 80 30 71 50 71 C70 71 86 80 88 100z" fill="${shirt}"/><path d="M50 79 l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="${sh === 7 ? ink : 'rgba(0,0,0,.28)'}"/>
+      <path d="M43 60h14v14q-7 4-14 0z" fill="${skin}" style="filter:brightness(.9)"/>
+      <circle cx="30.5" cy="46" r="4.5" fill="${skin}"/><circle cx="69.5" cy="46" r="4.5" fill="${skin}"/>
+      <ellipse cx="50" cy="45" rx="19.5" ry="22" fill="${skin}"/>
+      ${beard}
+      <path d="M37 37.5q5-3 9 0M54 37.5q5-3 9 0" stroke="${ink}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <ellipse cx="42" cy="44" rx="3.6" ry="4" fill="#fff"/><ellipse cx="58" cy="44" rx="3.6" ry="4" fill="#fff"/><circle cx="42.8" cy="44.6" r="2" fill="${ink}"/><circle cx="58.8" cy="44.6" r="2" fill="${ink}"/>
+      <path d="M48 49q2 3 4 0" stroke="${ink}" stroke-width="1.6" fill="none" opacity=".5" stroke-linecap="round"/>
+      <path d="M43 59q7 6 14 0" stroke="${ink}" stroke-width="2.2" fill="#fff" stroke-linecap="round"/>
+      ${must}${glass}${hair}</svg>`;
+  }
+  // theatres: one per game, picked from the game seed so every phone shows the same one
+  const BGS = [['classic', '💜 Classic night show'], ['hall', '🎭 Single screen'], ['night', '🌙 1 AM benefit show'], ['tent', '🎪 Touring tent'], ['plex', '🍿 Multiplex'], ['fest', '🌼 Festival release'], ['rain', '🌧️ Rainy matinee']];
   const SAY = {
     war: ['FAN WAR! Mee hero poster kanna maa cut-out double size!', 'Trending lo maa hashtag eh number one, mama.', 'Rendu turns aadu ra. Fan war ante ide.'],
     nope: ['CENSOR CUT! Ee scene release avvadhu.', 'Board ki kuda maa hero ante bhayam.', 'Cut! Re-shoot cheyyi.'],
@@ -2987,12 +3081,12 @@ const EB = (() => {
   const knInsert = (s, pos, by) => { for (const k in s.kn) { const a = s.kn[k]; s.kn[k] = a.length >= pos ? a.slice(0, pos) + (k === by ? 'B' : '?') + a.slice(pos) : (k === by ? a.padEnd(pos, '?') + 'B' : a); } };
 
   function newGame(ps, seed, online) {
-    const s = {v: 1, ver: 0, r: (seed >>> 0) || 7, ph: 'play', on: online ? 1 : 0, P: ps.slice(0, MAXP).map(p => ({pid: String(p.pid), name: String(p.name || 'Banisa').slice(0, 22), bot: p.bot ? 1 : 0, hero: String(p.hero || '').slice(0, 16), h: '', out: 0})),
-      deck: '', disc: '', cur: 0, turns: 1, ak: 0, pend: null, dfz: null, pick: null, peek: null, fx: {n: 0}, log: [], win: null, kn: {}, tt: Date.now(), pn: 0};
+    const s = {v: 1, ver: 0, r: (seed >>> 0) || 7, ph: 'play', on: online ? 1 : 0, P: ps.slice(0, MAXP).map(p => ({pid: String(p.pid), name: String(p.name || 'Banisa').slice(0, 22), bot: p.bot ? 1 : 0, hero: String(p.hero || '').slice(0, 24), av: avOK(p.av), h: '', out: 0})),
+      deck: '', disc: '', cur: 0, turns: 1, ak: 0, pend: null, dfz: null, pick: null, peek: null, fx: {n: 0}, log: [], win: null, kn: {}, tt: Date.now(), pn: 0, g0: (seed >>> 0) || 7, bg: ((seed >>> 0) || 7) % BGS.length, ivl: 0};
     const n = s.P.length;
     let pile = shuf(s, 'NNNNNAAAASSSSFFFFRRRRTTTTT' + '11112222333344445555');
     for (const p of s.P) { p.h = 'D' + pile.slice(0, 7); pile = pile.slice(7); if (p.bot) s.kn[p.pid] = ''; }
-    s.deck = shuf(s, pile + 'D'.repeat(n <= 4 ? 2 : 1) + 'B'.repeat(n - 1));
+    s.deck = shuf(s, pile + 'D'.repeat(n <= 4 ? 2 : 1) + 'B'.repeat(n - 1)); s.d0 = s.deck.length;
     s.cur = Math.floor(rnd(s) * n);
     log(s, `${s.P[s.cur].name} ${vb(s.P[s.cur].name, 'goes', 'go')} first. ${n - 1} Disaster Talk${n > 2 ? 's hide' : ' hides'} in the deck.`);
     return s;
@@ -3159,15 +3253,34 @@ const EB = (() => {
     const env = (g, T, a1, v, d) => { g.gain.setValueAtTime(.0001, T); g.gain.exponentialRampToValueAtTime(v, T + a1); g.gain.exponentialRampToValueAtTime(.0001, T + d); };
     const tone = (a, {f = 440, f2, type = 'sine', t = 0, d = .2, v = .2, a1 = .01}) => { const o = a.createOscillator(), g = a.createGain(), T = a.currentTime + t; o.type = type; o.frequency.setValueAtTime(f, T); if (f2) o.frequency.exponentialRampToValueAtTime(f2, T + d); env(g, T, a1, v, d); o.connect(g).connect(a.destination); o.start(T); o.stop(T + d + .05); };
     const hiss = (a, {t = 0, d = .2, v = .2, type = 'bandpass', f = 1200, f2, q = 1}) => { const n = noise(a, d), fl = a.createBiquadFilter(), g = a.createGain(), T = a.currentTime + t; fl.type = type; fl.frequency.setValueAtTime(f, T); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, T + d); fl.Q.value = q; env(g, T, .005, v, d); n.connect(fl).connect(g).connect(a.destination); n.start(T); n.stop(T + d + .02); };
+    // the crowd: two-finger whistles, claps, the roar, the "ooooh", dhol
+    const wh = (a, t, f, d = .55, v = .07) => { const o = a.createOscillator(), g = a.createGain(), l = a.createOscillator(), lg = a.createGain(), T = a.currentTime + t;
+      o.frequency.setValueAtTime(f * .62, T); o.frequency.exponentialRampToValueAtTime(f * 1.12, T + .12); o.frequency.exponentialRampToValueAtTime(f, T + d * .8);
+      l.frequency.value = 20 + Math.random() * 14; lg.gain.value = f * .028; l.connect(lg).connect(o.frequency); env(g, T, .03, v, d); o.connect(g).connect(a.destination); o.start(T); l.start(T); o.stop(T + d + .02); l.stop(T + d + .02); };
+    const claps = (a, t0, d, v = .15) => { const k = Math.round(d * 26); for (let i = 0; i < k; i++) { const t = t0 + Math.random() * d, x = (t - t0) / d, amp = x < .15 ? x / .15 : 1 - .75 * Math.max(0, x - .5) / .5;
+      hiss(a, {t, d: .025 + Math.random() * .03, v: Math.max(.002, v * amp * (.5 + Math.random() * .7)), f: 800 + Math.random() * 2400, q: .6 + Math.random() * .8}); } };
+    const roar = (a, t, d, v) => { const n = noise(a, d), fl = a.createBiquadFilter(), g = a.createGain(), T = a.currentTime + t; fl.type = 'bandpass'; fl.frequency.setValueAtTime(550, T); fl.frequency.linearRampToValueAtTime(1100, T + d * .4); fl.Q.value = .5;
+      g.gain.setValueAtTime(.0001, T); g.gain.linearRampToValueAtTime(v, T + d * .25); g.gain.linearRampToValueAtTime(v * .7, T + d * .6); g.gain.linearRampToValueAtTime(.0001, T + d); n.connect(fl).connect(g).connect(a.destination); n.start(T); };
+    const ooh = (a, t = 0, d = 1.1, v = .05) => { const T = a.currentTime + t, fl = a.createBiquadFilter(), g = a.createGain(); fl.type = 'lowpass'; fl.frequency.value = 650; fl.Q.value = 2;
+      g.gain.setValueAtTime(.0001, T); g.gain.linearRampToValueAtTime(v, T + .18); g.gain.setValueAtTime(v, T + d * .5); g.gain.linearRampToValueAtTime(.0001, T + d); fl.connect(g).connect(a.destination);
+      for (let i = 0; i < 6; i++) { const o = a.createOscillator(), f = 170 + Math.random() * 120; o.type = 'sawtooth'; o.frequency.setValueAtTime(f * 1.12, T); o.frequency.linearRampToValueAtTime(f * .84, T + d); o.connect(fl); o.start(T); o.stop(T + d + .05); } };
+    const drum = (a, t, f, v) => { tone(a, {f, f2: f * .55, t, d: .3, v}); hiss(a, {t, d: .04, v: v * .4, f: 1200, q: .8}); };
     const S = {
       tick: a => tone(a, {f: 1900, d: .04, v: .05, type: 'triangle'}),
+      // taking a card off the deck: the slide, the tap
+      draw: a => { hiss(a, {d: .14, v: .15, f: 3200, f2: 1100, q: .9}); tone(a, {f: 220, f2: 120, t: .1, d: .09, v: .16}); tone(a, {f: 1320, t: .12, d: .14, v: .03, type: 'triangle'}); },
+      cheer: a => { roar(a, 0, 1.7, .09); claps(a, .1, 1.7, .14); wh(a, .05, 2700); wh(a, .5, 2300, .5, .05); },
+      whistles: a => { wh(a, 0, 2600, .5); wh(a, .22, 3000, .45, .05); wh(a, .5, 2400, .6); },
+      ooh: a => ooh(a),
+      interval: a => { [0, .4].forEach(t => [988, 1319].forEach((f, i) => tone(a, {f, t: t + i * .12, d: .5, v: .07, type: 'triangle'}))); claps(a, .6, 1.3, .1); wh(a, .7, 2500, .5, .05); },
+      entry: a => { [0, .2, .3, .5, .6, .8, .9, 1.05].forEach((t, i) => drum(a, t, i % 3 ? 150 : 90, i % 3 ? .3 : .5)); roar(a, .8, 2.2, .08); claps(a, 1, 2, .13); [1, 1.35, 1.9].forEach((t, i) => wh(a, t, [2600, 3000, 2300][i], .55, .06)); },
       grab: a => tone(a, {f: 520, f2: 900, d: .07, v: .06, type: 'triangle'}),
       flip: a => hiss(a, {d: .16, v: .16, f: 2600, f2: 900, q: .8}),
       slam: a => { tone(a, {f: 150, f2: 60, d: .18, v: .3}); hiss(a, {d: .07, v: .2, f: 900, q: .6}); },
       pop: a => tone(a, {f: 600, f2: 1300, d: .07, v: .07}),
       steal: a => { tone(a, {f: 300, f2: 1500, d: .18, v: .1, type: 'triangle'}); hiss(a, {t: .05, d: .12, v: .08, f: 3000, q: 2}); },
       turn: a => { tone(a, {f: 784, d: .16, v: .09, type: 'triangle'}); tone(a, {f: 1175, t: .12, d: .3, v: .09, type: 'triangle'}); },
-      win: a => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(a, {f, t: i * .11, d: .55, v: .1, type: 'triangle'})); SFX.whistle(a); },
+      win: a => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(a, {f, t: i * .11, d: .55, v: .1, type: 'triangle'})); [0, .25, .38, .62, .75, 1, 1.12, 1.25].forEach((t, i) => drum(a, t, i % 2 ? 150 : 90, .42)); roar(a, .3, 3.2, .1); claps(a, .4, 3.2, .16); [.5, .9, 1.4, 1.9, 2.5, 2.9].forEach((t, i) => wh(a, t, 2200 + (i * 337) % 900, .55, .07)); },
       clap: a => { for (let i = 0; i < 8; i++) hiss(a, {t: i * .09 + Math.random() * .03, d: .05, v: .2, f: 1500, q: .8}); },
       // Disaster Talk: the blast
       B: a => { hiss(a, {d: 1.3, v: .55, type: 'lowpass', f: 2500, f2: 90, q: .4}); tone(a, {f: 120, f2: 30, d: 1.1, v: .5}); tone(a, {f: 80, f2: 28, t: .05, d: 1.2, v: .3, type: 'triangle'}); },
@@ -3326,11 +3439,12 @@ const EB = (() => {
 
   // ---------- controller ----------
   let G = null, el = null, tm = null;
-  const myName = () => { const v = store.get('eb:name', ''); if (v) return v; try { const m = joined() && (D.gangPack.members || []).find(x => x.id === meGet()); if (m && m.nick) return m.nick; } catch (e) {} return 'You'; };
+  const myName = () => { const v = store.get('eb:name', ''); if (v) return v; try { const m = meGet(); if (m && m.nick) return String(m.nick).slice(0, 16); } catch (e) {} return 'You'; };
+  const meSeat = () => ({pid: myPid, name: myName(), av: myAv(), hero: myHero()});
   const viewer = () => { if (!G || !G.s) return myPid; const s = G.s; if (G.mode !== 'pass') return G.me; if (s.dfz) return s.dfz.pid; if (s.pick) return s.pick.by; return s.P[s.cur].pid; };
   const say = (k, n) => { const a = SAY[k] || ['']; return a[n % a.length]; };
   function startLocal(mode, people) {
-    G = {mode, host: true, me: myPid, s: newGame(people, (Math.random() * 4294967296) >>> 0, false), sel: [], seenFx: 0, shown: null, peekSeen: 0, botAt: Date.now() + 1200};
+    G = {mode, host: true, me: myPid, s: newGame(people, (Math.random() * 4294967296) >>> 0, false), sel: [], seenFx: 0, shown: null, peekSeen: 0, botAt: Date.now() + 2800};
     loop(); paint();
   }
   function loop() { clearInterval(tm); tm = setInterval(step, 200); }
@@ -3345,6 +3459,7 @@ const EB = (() => {
     G.s.ver++;
     const fk = G.s.fx && G.s.fx.n !== G.pauseFx ? G.s.fx.k : '';   // give people time to see what just happened
     if (fk) { G.pauseFx = G.s.fx.n; const wait = {boom: 2300, defuse: 2300, war: 1800, steal: 1600, give: 1600, draw: 1300, skip: 1500}[fk]; if (wait) G.botAt = Math.max(G.botAt || 0, Date.now() + wait); }
+    ivlCheck();
     if (G.mode !== 'online') store.set('eb:last', {mode: G.mode, s: G.s, at: Date.now()});
     if (G.net && G.host) publish();
     paint();
@@ -3358,7 +3473,7 @@ const EB = (() => {
   // online: what this device shares
   function publish(a) {
     if (!G || !G.net) return;
-    const o = {eb: 1, pid: myPid, name: G.myName, host: G.host ? 1 : 0, code: G.code};
+    const o = {eb: 1, pid: myPid, name: G.myName, av: G.myAv, hero: G.myHero, host: G.host ? 1 : 0, code: G.code};
     if (G.host) { o.seats = G.seats; if (G.s) o.st = G.s; }
     if (a) G.lastAct = a; if (G.lastAct) o.act = G.lastAct;
     if (G.rx) o.rx = G.rx;
@@ -3376,8 +3491,8 @@ const EB = (() => {
       let ch = false;
       for (const v of list) {
         const d = v.d || {}; if (v.me || d.eb !== 1 || typeof d.pid !== 'string' || d.host) continue;
-        if (!G.s && !G.seats.some(x => x.pid === d.pid) && G.seats.length < MAXP) { G.seats.push({pid: d.pid, name: String(d.name || 'Banisa').slice(0, 16)}); ch = true; }
-        const a = d.act; if (G.s && a && typeof a.n === 'number') { if (G.seen[d.pid] === undefined) G.seen[d.pid] = a.n; else if (a.n > G.seen[d.pid]) { G.seen[d.pid] = a.n; if (apply(G.s, d.pid, a)) { G.s.ver++; ch = true; } } }
+        if (!G.s && !G.seats.some(x => x.pid === d.pid) && G.seats.length < MAXP) { G.seats.push({pid: d.pid, name: String(d.name || 'Banisa').slice(0, 16), av: avOK(d.av), hero: fanOf(d.hero) ? fanOf(d.hero)[0] : ''}); ch = true; }
+        const a = d.act; if (G.s && a && typeof a.n === 'number') { if (G.seen[d.pid] === undefined) G.seen[d.pid] = a.n; else if (a.n > G.seen[d.pid]) { G.seen[d.pid] = a.n; if (apply(G.s, d.pid, a)) { G.s.ver++; ivlCheck(); ch = true; } } }
       }
       if (!G.s) { const here = new Set(list.map(v => v.d && v.d.pid)); const before = G.seats.length; G.seats = G.seats.filter(x => x.pid === myPid || x.bot || here.has(x.pid)); if (G.seats.length !== before) ch = true; }
       if (ch) { publish(); if (G.s) store.set('eb:host', {code: G.code, s: G.s, seats: G.seats, at: Date.now()}); }
@@ -3392,7 +3507,7 @@ const EB = (() => {
   async function online(code, host) {
     code = String(code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
     if (code.length !== 4) return toast('Room codes are 4 letters');
-    G = {mode: 'online', host, me: myPid, myName: myName(), code, seats: host ? [{pid: myPid, name: myName()}] : [], seen: {}, s: null, sel: [], seenFx: host ? 0 : null, peekSeen: 0, botAt: 0, peers: [], status: 'Connecting…'};
+    G = {mode: 'online', host, me: myPid, myName: myName(), myAv: myAv(), myHero: myHero(), code, seats: host ? [meSeat()] : [], seen: {}, s: null, sel: [], seenFx: host ? 0 : null, peekSeen: 0, botAt: 0, peers: [], status: 'Connecting…'};
     paint();
     try { G.net = await netOpen(code, onPeers, host); G.status = ''; publish(); loop(); paint(); }
     catch (e) { const m = String(e && e.message); G.status = m === 'claude-room' ? 'Rooms on this Claude page only work for people signed in to Claude and invited to it. Use the GOLA web link instead: it works for everyone.' : m === 'code-taken' ? 'That room code is taken. Try again for a new one.' : m === 'no-room' ? `No room ${code} right now. Check the code, or ask the host to keep GOLA open.` : 'Couldn’t reach the internet for online rooms here. Try the GOLA phone app, or play vs bots / pass the phone.'; G.netFail = 1; paint(); }
@@ -3431,13 +3546,16 @@ const EB = (() => {
       el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-ebi]')) { e.preventDefault(); e.target.click(); } });
       el.addEventListener('input', e => { if (e.target.id === 'ebname') store.set('eb:name', e.target.value.slice(0, 16)); }); }
     if (!G && !store.get('eb:intro', 0)) G0.intro = 0;
+    if (!G) G0.bg = (G0.bg + 1 + Math.floor(Math.random() * (BGS.length - 1))) % BGS.length;
     requestAnimationFrame(() => el.classList.add('on')); paint();
   }
-  const G0 = {intro: null, help: 0};   // screens outside a game: intro slide index, rules sheet
+  const G0 = {intro: null, help: 0, bg: Math.floor(Math.random() * 7)};
+  const bgNow = () => { const v = G && G.bgLocal != null ? G.bgLocal : G && G.s && G.s.bg != null ? G.s.bg : G0.bg; return ((v | 0) % BGS.length + BGS.length) % BGS.length; };   // screens outside a game: intro slide index, rules sheet
   function paint() {
     if (!el) return;
     if (G && G.drag && G.drag.moved) { G.dirty = 1; return; }
     const s = G && G.s;
+    el.dataset.bg = BGS[bgNow()][0];
     if (G0.help) return (root.innerHTML = top() + helpSheet());
     if (!G && G0.intro != null) return (root.innerHTML = top() + intro());
     if (!G) return (root.innerHTML = top() + menu());
@@ -3446,7 +3564,7 @@ const EB = (() => {
     root.innerHTML = top() + game();
     animateFx();
   }
-  const top = () => `<header class="eb-top"><b class="eb-logo">Exploding <span>Banisa</span></b>${G && G.code ? `<span class="eb-code">Room <b>${esc(G.code)}</b></span>` : ''}<button class="eb-q" data-ebhelp aria-label="How to play">?</button><button class="eb-x" data-ebx aria-label="Close">✕</button></header>`;
+  const top = () => `<header class="eb-top"><b class="eb-logo">Exploding <span>Banisa</span></b>${G && G.code ? `<span class="eb-code">Room <b>${esc(G.code)}</b></span>` : ''}<span class="eb-tb"><button class="eb-q" data-ebbg aria-label="Change the theatre">🎨</button><button class="eb-q" data-ebsnd aria-pressed="${sfxOn}" aria-label="${sfxOn ? 'Mute sounds' : 'Turn sounds on'}">${sfxOn ? '🔊' : '🔇'}</button><button class="eb-q" data-ebhelp aria-label="How to play">?</button><button class="eb-x" data-ebx aria-label="Close">✕</button></span></header>`;
   // ---- first-time intro: 5 swipeable slides ----
   const SLIDES = [
     {h: 'Fan wars. One deck. Hidden disasters.', p: 'On your turn, play any cards you like, then <b>draw one card</b>. Drawing ends your turn.', cards: 'AB'},
@@ -3474,7 +3592,7 @@ const EB = (() => {
     const resume = last && last.s && last.s.ph === 'play' && Date.now() - last.at < 864e5 ? `<button class="btn eb-wide" data-ebresume>Continue your last game</button>` : '';
     const rehost = hostSave && hostSave.s && hostSave.s.ph === 'play' && Date.now() - hostSave.at < 72e5 ? `<button class="btn eb-wide" data-ebrehost>Reopen room ${esc(hostSave.code)}</button>` : '';
     return `<main class="eb-menu"><div class="eb-hero">${back()}<p>Draw cards. Dodge the <b>Disaster Talk</b>. Last banisa standing wins.</p></div>
-      <label class="eb-lab">Your name<input id="ebname" maxlength="16" value="${esc(myName())}" autocomplete="nickname"></label>
+      ${youBox()}
       ${resume}
       <section class="eb-box"><h3>Vs bots</h3><p>Fan-club bots with opinions.</p><div class="eb-row"><button class="eb-step" data-ebbots="-1" aria-label="Fewer bots">−</button><b class="eb-n">${bots} bot${bots > 1 ? 's' : ''}</b><button class="eb-step" data-ebbots="1" aria-label="More bots">+</button><button class="btn dark" data-ebplay>Play</button></div><button class="btn eb-wide" data-ebpractice>New? Practice with a coach</button></section>
       <section class="eb-box"><h3>Online room</h3>${inClaude() ? `<p>Online rooms run on the <b>GOLA web link</b>, so friends can join from any phone, no Claude account needed.</p>
@@ -3483,6 +3601,13 @@ const EB = (() => {
         <div class="eb-row"><button class="btn dark" data-ebcreate>Create room</button><input id="ebcode" maxlength="4" placeholder="CODE" autocapitalize="characters" aria-label="Room code"><button class="btn" data-ebjoin>Join</button></div>`}${rehost}</section>
       <section class="eb-box"><h3>Pass the phone</h3><p>2 to 5 friends, one phone. Hands stay hidden between turns.</p><button class="btn dark" data-ebpass>Set up players</button></section>
       <button class="btn eb-wide" data-ebhelp>How to play &amp; all cards</button></main>`;
+  }
+  function youBox() {   // your banisa: a cartoon you build from parts, plus your fan club. Only this short code goes online, never a photo.
+    const av = myAv(), h = myHero(), me = {pid: myPid, name: myName(), av, hero: h};
+    return `<section class="eb-box eb-you"><div class="eb-yrow">${avHTML(me, 'eb-avbig')}<div class="eb-youc">
+      <label class="eb-lab">Your name<input id="ebname" maxlength="16" value="${esc(myName())}" autocomplete="nickname"></label>
+      <div class="eb-parts">${AVP.map(([n], i) => `<button class="eb-chip" data-ebpart="${i}">${n} ›</button>`).join('')}<button class="eb-chip" data-ebpart="r" aria-label="Random look">🎲</button></div></div></div>
+      <p class="eb-fanlab">Fan of</p><div class="eb-fans">${FANS.map(([n, t, c]) => `<button class="eb-chip${h === n ? ' on' : ''}" style="--fc:${c}" data-ebfan="${esc(n)}" aria-pressed="${h === n}"><span class="dot"></span>${esc(t)}</button>`).join('')}</div></section>`;
   }
   function passSetup() {
     const ns = G.names;
@@ -3497,7 +3622,7 @@ const EB = (() => {
     return `<main class="eb-menu"><section class="eb-box eb-lobby"><h3>${G.host ? 'Your room' : 'Joining room'}</h3>
       <div class="eb-bigcode">${esc(G.code)}</div>
       ${G.status ? `<p class="eb-warn">${esc(G.status)}</p>` : ''}${G.netFail && inClaude() ? `<a class="btn dark eb-wide" href="${WEB}#banisa-${esc(String(G.code || '').toLowerCase())}" target="_blank" rel="noopener">Open this room on the GOLA web link ↗</a>` : ''}
-      ${G.netFail ? '' : `<ol class="eb-seats">${seats.map(x => `<li>${esc(x.name)}${x.bot ? ' 🤖' : ''}${x.pid === myPid ? ' <em>you</em>' : ''}</li>`).join('') || '<li class="dim">Waiting for the host…</li>'}</ol>`}
+      ${G.netFail ? '' : `<ol class="eb-seats">${seats.map(x => `<li>${avHTML(x)}<span>${esc(x.name)}${x.bot ? ' 🤖' : ''}${x.pid === myPid && x.name !== 'You' ? ' <em>you</em>' : ''}${fanTitle(x.hero) ? `<br><small>${esc(fanTitle(x.hero))}</small>` : ''}</span></li>`).join('') || '<li class="dim">Waiting for the host…</li>'}</ol>`}
       ${G.host && !G.netFail ? `<div class="eb-row"><a class="btn" href="${esc(wa(share))}" target="_blank" rel="noopener">Invite on WhatsApp</a>${link ? '<button class="btn" data-ebcopy>Copy link</button>' : ''}${seats.length < MAXP ? '<button class="btn" data-ebaddbot>+ Bot</button>' : ''}</div><button class="btn dark eb-wide" data-ebstart ${seats.length < 2 ? 'disabled' : ''}>${seats.length < 2 ? 'Waiting for friends…' : `Start with ${seats.length} players`}</button>` : ''}
       ${!G.host && !G.netFail ? `<p class="dim">${G.hostHere ? 'You’re in! The host starts the game.' : 'Looking for the host…'}</p>` : ''}
       <p class="dim small">Friendly game: hands travel through the host’s phone, so no peeking at the code 😉</p>
@@ -3529,7 +3654,7 @@ const EB = (() => {
     const armed = G.combo, targeting = !!armed || !!(info && info.ok && (info.kind === 'target' || info.kind === 'pair'));
     const opps = s.P.filter(p => p.pid !== vp).map(p => { const pick = targeting && !p.out && p.h.length;
       return `<button class="eb-opp${p.out ? ' out' : ''}${p.pid === curP.pid ? ' turn' : ''}${pick ? ' pick' : ''}" data-ebto="${esc(p.pid)}" data-drop="${esc(p.pid)}" ${pick ? '' : 'tabindex="-1"'}>
-      <span class="av">${p.out ? '💥' : esc((p.name || '?').slice(0, 1).toUpperCase())}</span><b>${esc(p.name)}</b><small>${p.out ? 'out' : p.pid === curP.pid ? 'their turn' : p.bot ? '🤖 bot' : 'waiting'}</small>${p.out ? '' : `<span class="nc" aria-label="${p.h.length} cards">${p.h.length}</span>`}${p.pid === curP.pid && s.turns > 1 ? `<em>×${s.turns}</em>` : ''}${rxSpan(p.pid)}</button>`; }).join('');
+      ${avHTML(p, 'av')}<b>${esc(p.name)}</b><small>${p.out ? 'out' : p.pid === curP.pid ? 'their turn' : p.bot ? '🤖 bot' : 'waiting'}</small>${p.out ? '' : `<span class="nc" aria-label="${p.h.length} cards">${p.h.length}</span>`}${p.pid === curP.pid && s.turns > 1 ? `<em>×${s.turns}</em>` : ''}${rxSpan(p.pid)}</button>`; }).join('');
     const tc = s.disc.slice(-1), L = s.deck.length, bombs = alive(s).length - 1, odds = bombs > 0 && L ? Math.max(1, Math.round(L / bombs)) : 0;
     const risk = odds ? (odds <= 3 ? 'hot' : odds <= 7 ? 'warm' : 'cool') : 'cool';
     const pend = s.pend ? (() => {
@@ -3570,7 +3695,7 @@ const EB = (() => {
     const dfz = s.dfz && s.dfz.pid === vp && !(G.dfzWait > Date.now()) ? `<div class="eb-over"><div class="eb-card"><h3>🤫 Hide the Disaster Talk</h3><p>Slip it back into the deck. Nobody sees where.</p>
       <input type="range" id="ebpos" min="0" max="${L}" value="${Math.min(G.pos ?? 0, L)}" aria-label="Position from the top"><p class="eb-posl" id="ebposl">${posLabel(Math.min(G.pos ?? 0, L), L)}</p>
       <div class="eb-row"><button class="btn" data-ebplace="0">Top 😈</button><button class="btn" data-ebplace="-1">Random</button><button class="btn" data-ebplace="${L}">Bottom</button></div><button class="btn dark eb-wide" data-ebplace="slider">Hide it here</button></div></div>` : '';
-    const over = s.ph === 'over' ? (() => { const w = P(s, s.win); return `<div class="eb-over win"><div class="eb-card"><div class="eb-trophy">🏆</div><h3>${esc(w.name)}: last banisa standing!</h3><p class="eb-say">“${esc(say('win', s.fx.n))}”</p>
+    const over = s.ph === 'over' ? (() => { const w = P(s, s.win); return `<div class="eb-over win"><div class="eb-card"><div class="eb-trophy">${avHTML(w)}<i class="cr">👑</i></div><h3>🏆 ${esc(w.name)}: last banisa standing!</h3><p class="eb-say">“${esc(say('win', s.fx.n))}”</p>
       <div class="eb-row"><a class="btn" href="${esc(wa(`🏆 ${w.name} won Exploding Banisa on GOLA 2027! ${s.P.filter(p => p.out).map(p => p.name).join(', ')} exploded 💥${inClaude() ? '' : ' Play: ' + location.origin + location.pathname + '#banisa'}`))}" target="_blank" rel="noopener">Share</a>${G.host ? '<button class="btn dark" data-ebagain>Play again</button>' : ''}<button class="btn" data-ebmenu>Menu</button></div></div></div>`; })() : '';
     const timer = G.mode === 'online' && s.ph === 'play' && !s.pend && !s.dfz && !s.pick ? `<span class="eb-timer" id="ebtimer"></span>` : '';
     return `<main class="eb-game${myTurn ? ' myturn' : ''}${G.drag ? ' dragging' : ''}"><section class="eb-opps">${opps}</section>
@@ -3578,7 +3703,7 @@ const EB = (() => {
         <div class="eb-disc">${tc ? cardHTML(tc, {cls: 'sm'}) : '<div class="ebk empty">discard</div>'}</div></section>
       ${gone}<p class="eb-log" aria-live="polite">${esc(s.log[s.log.length - 1] || '')}${timer}</p>
       <div class="eb-rx">${RX.map((r, k) => `<button data-ebrx="${k}" aria-label="React ${esc(r)}">${esc(r)}</button>`).join('')}</div>
-      <div class="eb-me"><b>${esc(me ? me.name : '')}</b>${me && !me.out ? `<small>${me.h.length} cards · tap to look, drag to play</small>` : ''}${rxSpan(vp)}</div>
+      <div class="eb-me">${me ? avHTML(me) : ''}<b>${esc(me ? me.name : '')}</b>${me && !me.out ? `<small>${me.h.length} cards · tap to look, drag to play</small>` : ''}${rxSpan(vp)}</div>
       <section class="eb-fan" data-n="${me ? me.h.length : 0}">${fan}</section><div class="eb-bar">${bar}</div>${peek}${dfz}${pickUI}${askUI}${over}</main>`;
   }
   // root is repainted; the two layers after it never are, so a bot move can't cut an animation short
@@ -3643,7 +3768,7 @@ const EB = (() => {
     ['inset(0 50% 0 0)', 'inset(0 0 0 50%)'].forEach((clip, i) => { const q = document.createElement('div'); q.className = 'eb-half'; q.innerHTML = cardHTML(cut, {cls: 'sm'}); q.style.width = r.width + 'px'; q.style.height = r.height + 'px'; q.style.clipPath = clip; animNode.appendChild(q);
       const s = i ? 1 : -1; q.animate([{transform: `translate(${r.left}px,${r.top}px) rotate(0)`, opacity: 1}, {transform: `translate(${r.left + s * 18}px,${r.top + 10}px) rotate(${s * 8}deg)`, opacity: 1, offset: .35}, {transform: `translate(${r.left + s * 60}px,${r.top + 160}px) rotate(${s * 35}deg)`, opacity: 0}], {duration: 900, delay: 280, easing: 'ease-in', fill: 'both'}).onfinish = () => q.remove(); });
   }
-  const ico = c => FLAT[c], Z = () => '<b class="z">Z</b>', coin = () => '<b class="coin">₹</b>', spk = () => '<b class="spk"></b>', puff = () => '<b class="puff"></b>';
+  const ppr = () => '<b class="ppr"></b>', ico = c => FLAT[c], Z = () => '<b class="z">Z</b>', coin = () => '<b class="coin">₹</b>', spk = () => '<b class="spk"></b>', puff = () => '<b class="puff"></b>';
   function plus(at, txt) { const r = rectOf(live(at)); if (RM() || !r || !r.width || !animNode) return; const q = document.createElement('b'); q.className = 'eb-plus'; q.textContent = txt; animNode.appendChild(q);
     q.animate([{transform: `translate(${r.right - 30}px,${r.top + 4}px) scale(.6)`, opacity: 0}, {transform: `translate(${r.right - 30}px,${r.top - 8}px) scale(1.15)`, opacity: 1, offset: .3}, {transform: `translate(${r.right - 30}px,${r.top - 30}px) scale(1)`, opacity: 0}], {duration: 1100, easing: 'ease-out', fill: 'both'}).onfinish = () => q.remove(); }
   const POWER = {   // runs the moment a card lands on the table
@@ -3658,29 +3783,39 @@ const EB = (() => {
     4: d => { parts(d, 22, spk, {c: '#FFD23F', d: 160, size: 16, ms: 700}); parts(d, 10, spk, {c: '#FF7A1A', d: 110, size: 12, ms: 600, stagger: 30}); ring(d, '#FFD23F'); shake(); },
     5: d => { parts(d, 7, () => ico(5), {c: C[5].c, ang: -1.57, spread: 2.4, d: 150, fall: 90, size: 30, ms: 1100}); ring(d, C[5].c); }
   };
+  function fxShow(cls, html, ms) { const box = fxNode; if (!box) return; box.className = 'eb-fx on ' + cls; box.innerHTML = html; clearTimeout(animateFx.t); animateFx.t = setTimeout(() => { box.className = 'eb-fx'; box.innerHTML = ''; }, ms); }
+  function entryTitles(s) {   // a fresh game opens like a release: tonight's cast walks in to drums and whistles
+    G.entry = s.g0; au('entry');
+    fxShow('ebent', `<p class="ebe-t">Tonight · ${esc(BGS[bgNow()][1])}</p><h2 class="ebe-h">Exploding Banisa</h2><div class="ebe-ps">${s.P.map((p, i) => `<div class="ebe-p" style="--i:${i}">${avHTML(p)}<b>${esc(p.pid === viewer() && G.mode !== 'pass' ? 'You' : p.name)}</b><small>${esc(fanTitle(p.hero) || (p.bot ? 'bot' : 'neutral'))}</small></div>`).join('')}</div><p class="ebe-at">${s.P.length - 1} Disaster Talk${s.P.length > 2 ? 's' : ''} in the deck. Good luck.</p>`, 2700);
+  }
+  // interval: when half the deck is gone the host marks it, and every phone gets the samosa break
+  function ivlCheck() { const s = G && G.s; if (s && s.ph === 'play' && s.d0 && !s.ivl && s.deck.length <= Math.floor(s.d0 / 2)) { s.ivl = (s.fx && s.fx.n) || 1; G.botAt = Math.max(G.botAt || 0, Date.now() + 3400); } }
   function animateFx() {
-    const s = G.s, f = s.fx; if (!f || f.n === G.seenFx) return;
-    const first = G.seenFx == null, prevTurn = G.turnSeen; G.seenFx = f.n; G.turnSeen = s.P[s.cur].pid + ':' + s.ver; if (first) return;
+    const s = G.s, f = s.fx;
+    if (s.ph === 'play' && f && f.n === 0 && s.g0 && G.entry !== s.g0) entryTitles(s);
+    if (!f || f.n === G.seenFx) return;
+    const first = G.seenFx == null, prevTurn = G.turnSeen; G.seenFx = f.n; G.turnSeen = s.P[s.cur].pid + ':' + s.ver; if (first) { G.ivlSeen = s.ivl ? s.g0 + ':' + s.ivl : null; return; }
     const box = fxNode; const who = f.pid && P(s, f.pid), nm = who ? who.name : '', vp = viewer();
+    if (s.ivl && G.ivlSeen !== s.g0 + ':' + s.ivl) { G.ivlSeen = s.g0 + ':' + s.ivl; const g0 = s.g0; setTimeout(() => { if (!G || !G.s || G.s.g0 !== g0 || G.s.ph !== 'play') return; au('interval'); fxShow('ivl', `<b class="stamp">INTERVAL 🍿</b><p>Half the deck is gone. Samosa break, then the second half gets worse.</p>`, 2000); }, f.k === 'boom' || f.k === 'defuse' ? 2700 : 1100); }
     const deck = el.querySelector('.eb-deck'), disc = el.querySelector('.eb-disc');
-    const show = (cls, html, ms) => { if (!box) return; box.className = 'eb-fx on ' + cls; box.innerHTML = html; clearTimeout(animateFx.t); animateFx.t = setTimeout(() => { box.className = 'eb-fx'; box.innerHTML = ''; }, ms); };
+    const show = fxShow;
     const bub = k => who && who.bot ? `<p class="eb-say">${esc(nm)}: “${esc(say(k, f.n))}”</p>` : '';
     const src = f.pid === vp && G.lastRect && Date.now() - G.lastRectAt < 4000 ? G.lastRect : spot(f.pid);
     const pc = c => (C[c] || C.B).c;
-    if (f.k === 'draw') { au('flip'); fly(deck, spot(f.pid), f.pid === vp ? cardHTML(f.c) : back(), {ms: 480, r0: 0, after: () => { if (f.pid !== vp) { const ch = spot(f.pid); if (ch && ch.isConnected) { ch.classList.remove('bump'); void ch.offsetWidth; ch.classList.add('bump'); } plus(ch, '+1'); } }}); }
+    if (f.k === 'draw') { au('draw'); fly(deck, spot(f.pid), f.pid === vp ? cardHTML(f.c) : back(), {ms: 480, r0: 0, after: () => { if (f.pid !== vp) { const ch = spot(f.pid); if (ch && ch.isConnected) { ch.classList.remove('bump'); void ch.offsetWidth; ch.classList.add('bump'); } plus(ch, '+1'); } }}); }
     else if (f.k === 'play') { const combo = f.v === 'pair' || f.v === 'trio', theatre = '12345'.includes(f.c); au(combo && !theatre ? 'steal' : f.c); setTimeout(() => au('slam'), 420);
       fly(src, disc, cardHTML(f.c), {land: '.eb-disc', after: () => { const dd = el && el.querySelector('.eb-disc'); if (combo && !theatre) { ring(dd, C[f.c].c); parts(dd, f.v === 'trio' ? 9 : 6, () => FLAT[f.c], {c: C[f.c].c, d: 130, size: 28}); } else if (POWER[f.c]) POWER[f.c](dd); }}); }
-    else if (f.k === 'miss') { au('tick'); show('fx-stamp fx-small', `<b class="stamp">NOT THERE 🤷</b><p>${esc(f.x && P(s, f.x) ? P(s, f.x).name : '')} had no ${esc(C[f.c] ? C[f.c].n : 'such card')}</p>`, 1400); }
-    else if (f.k === 'nope') { au('N'); buzz(30); const cut = s.pend && s.pend.nopes.length % 2 === 1 ? s.pend.c[0] : null; fly(src, disc, cardHTML('N'), {land: '.eb-disc', ms: 380, after: () => snip(el && el.querySelector('.eb-disc'), cut)}); show('fx-stamp', `<b class="stamp">CENSOR CUT ✂️</b><p>${esc(nm)}</p>${bub('nope')}`, 1300); }
-    else if (f.k === 'war') { au('Aland'); shake(); const t = el.querySelector('.eb-table'); big(FLAT.A, pc('A'), {size: 110, dx: -120, ms: 700, kf: at => [{transform: at + ' translateX(-60px) rotate(-30deg)', opacity: 0}, {transform: at + ' translateX(110px) rotate(10deg)', opacity: 1, offset: .55}, {transform: at + ' translateX(90px) scale(1.2)', opacity: 0}]}); big(FLAT.A, pc('A'), {size: 110, dx: 120, ms: 700, kf: at => [{transform: at + ' translateX(60px) scaleX(-1) rotate(-30deg)', opacity: 0}, {transform: at + ' translateX(-110px) scaleX(-1) rotate(10deg)', opacity: 1, offset: .55}, {transform: at + ' translateX(-90px) scaleX(-1) scale(1.2)', opacity: 0}]}); setTimeout(() => { ring(t, '#fff', {to: 6}); parts(t, 14, spk, {c: '#FFD23F', d: 170, size: 16}); }, 380); setTimeout(() => show('fx-stamp war', `<b class="stamp">FAN WAR ⚔️</b><p>${esc(nm)} must draw ${s.turns}×</p>${f.x && P(s, f.x) && P(s, f.x).bot ? `<p class="eb-say">${esc(P(s, f.x).name)}: “${esc(say('war', f.n))}”</p>` : ''}`, 1500), 450); }
+    else if (f.k === 'miss') { au('ooh'); show('fx-stamp fx-small', `<b class="stamp">NOT THERE 🤷</b><p>${esc(f.x && P(s, f.x) ? P(s, f.x).name : '')} had no ${esc(C[f.c] ? C[f.c].n : 'such card')}</p>`, 1400); }
+    else if (f.k === 'nope') { au('N'); if (s.pend && s.pend.nopes.length >= 2) setTimeout(() => au('whistles'), 350); buzz(30); const cut = s.pend && s.pend.nopes.length % 2 === 1 ? s.pend.c[0] : null; fly(src, disc, cardHTML('N'), {land: '.eb-disc', ms: 380, after: () => snip(el && el.querySelector('.eb-disc'), cut)}); show('fx-stamp', `<b class="stamp">CENSOR CUT ✂️</b><p>${esc(nm)}</p>${bub('nope')}`, 1300); }
+    else if (f.k === 'war') { au('Aland'); if (s.turns >= 4) setTimeout(() => au('whistles'), 450); shake(); const t = el.querySelector('.eb-table'); big(FLAT.A, pc('A'), {size: 110, dx: -120, ms: 700, kf: at => [{transform: at + ' translateX(-60px) rotate(-30deg)', opacity: 0}, {transform: at + ' translateX(110px) rotate(10deg)', opacity: 1, offset: .55}, {transform: at + ' translateX(90px) scale(1.2)', opacity: 0}]}); big(FLAT.A, pc('A'), {size: 110, dx: 120, ms: 700, kf: at => [{transform: at + ' translateX(60px) scaleX(-1) rotate(-30deg)', opacity: 0}, {transform: at + ' translateX(-110px) scaleX(-1) rotate(10deg)', opacity: 1, offset: .55}, {transform: at + ' translateX(-90px) scaleX(-1) scale(1.2)', opacity: 0}]}); setTimeout(() => { ring(t, '#fff', {to: 6}); parts(t, 14, spk, {c: '#FFD23F', d: 170, size: 16}); }, 380); setTimeout(() => show('fx-stamp war', `<b class="stamp">FAN WAR ⚔️</b><p>${esc(nm)} must draw ${s.turns}×</p>${f.x && P(s, f.x) && P(s, f.x).bot ? `<p class="eb-say">${esc(P(s, f.x).name)}: “${esc(say('war', f.n))}”</p>` : ''}`, 1500), 450); }
     else if (f.k === 'skip') { au('Sland'); show('night', `<i class="moon">${FLAT.S}</i><p>${esc(nm)} ${nm === 'You' ? 'are' : 'is'} at the 1 AM show. No draw!</p>`, 1300); }
     else if (f.k === 'shuffle') { au('Rland'); deck?.classList.add('shuf'); big(FLAT.R, pc('R'), {at: '.eb-deck', size: 100, ms: 900, kf: at => [{transform: at + ' rotate(0deg)', opacity: 0}, {transform: at + ' rotate(-360deg)', opacity: 1, offset: .5}, {transform: at + ' rotate(-720deg) scale(1.2)', opacity: 0}]}); }
     else if (f.k === 'peek') { au('Tland'); if (f.pid !== vp) show('peek', `<i class="moon" style="--c:#16A34A">${FLAT.T}</i><p>${esc(nm)} heard some inside talk 👀</p>`, 1100); }
-    else if (f.k === 'steal' || f.k === 'give') { au(f.k === 'give' ? 'Fland' : 'steal'); const thief = spot(f.pid), via = f.k === 'give' ? 'F' : f.v; fly(spot(f.x), thief, f.pid === vp || f.x === vp ? cardHTML(f.c) : back(), {ms: 650, after: () => via && FLAT[via] && parts(spot(f.pid), 6, () => FLAT[via], {c: pc(via), d: 70, size: 22})}); const xn = f.x && P(s, f.x) ? P(s, f.x).name : '';
+    else if (f.k === 'steal' || f.k === 'give') { au(f.k === 'give' ? 'Fland' : 'steal'); if (f.c === 'D' || f.v === 'trio') setTimeout(() => au(f.x === vp ? 'ooh' : 'cheer'), 500); const thief = spot(f.pid), via = f.k === 'give' ? 'F' : f.v; fly(spot(f.x), thief, f.pid === vp || f.x === vp ? cardHTML(f.c) : back(), {ms: 650, after: () => via && FLAT[via] && parts(spot(f.pid), 6, () => FLAT[via], {c: pc(via), d: 70, size: 22})}); const xn = f.x && P(s, f.x) ? P(s, f.x).name : '';
       show('fx-stamp fx-small', f.pid === vp ? `<b class="stamp">YOU GOT</b><div class="eb-reveal">${cardHTML(f.c, {cls: 'sm'})}</div><p>from ${esc(xn)}${f.c === 'D' ? ' — a spare life! 🎉' : ''}</p>` : f.x === vp ? `<b class="stamp">${f.k === 'give' ? 'HANDED OVER' : 'STOLEN! 🫳'}</b><div class="eb-reveal">${cardHTML(f.c, {cls: 'sm'})}</div><p>${esc(nm)} took your card</p>${bub('steal')}` : `<b class="stamp">${f.k === 'give' ? 'TICKET ADJUST 🎫' : 'STOLEN! 🫳'}</b><p>${esc(nm)} got a card from ${esc(xn)}</p>${bub('steal')}`, f.pid === vp || f.x === vp ? 1800 : 1300); }
-    else if (f.k === 'defuse') { G.dfzWait = Date.now() + 1700; setTimeout(paint, 1750); au('D'); buzz(40); fly(src, disc, cardHTML('D'), {land: '.eb-disc'}); rainDown(coin, 18, '#FFC21A', {size: 24, ms: 1400, stagger: 40}); show('defuse', `<div class="poster"><small>Day 1 · Worldwide</small><b>₹500 CR</b><small>Gross (trust us)</small></div><p>${esc(nm)} survived with Fake Collections</p>${bub('defuse')}`, 1650); }
-    else if (f.k === 'boom') { au('B'); buzz(120); shake(); const at = spot(f.pid) || disc; burst(at, 34); parts(at, 10, puff, {c: '#555', d: 90, size: 46, ms: 1600, rot: 60, s0: .3, s1: 1.6, ease: 'ease-out'}); show('boom', `<b>💥</b><h2>Disaster Talk!</h2><p>${nm === 'You' ? 'Your' : esc(nm) + '’s'} banisa exploded</p>${bub('boom')}`, 2600); }
-    if (s.ph === 'over') { setTimeout(() => { au('win'); setTimeout(() => au('clap'), 700); burst(el && el.querySelector('.eb-trophy'), 40); }, 1600); if (G.mode !== 'online' || G.host) store.set('eb:played', store.get('eb:played', 0) + 1); }
+    else if (f.k === 'defuse') { G.dfzWait = Date.now() + 1700; setTimeout(paint, 1750); au('D'); setTimeout(() => au('cheer'), 450); buzz(40); fly(src, disc, cardHTML('D'), {land: '.eb-disc'}); rainDown(coin, 18, '#FFC21A', {size: 24, ms: 1400, stagger: 40}); show('defuse', `<div class="poster"><small>Day 1 · Worldwide</small><b>₹500 CR</b><small>Gross (trust us)</small></div><p>${esc(nm)} survived with Fake Collections</p>${bub('defuse')}`, 1650); }
+    else if (f.k === 'boom') { au('B'); setTimeout(() => au('ooh'), 800); buzz(120); shake(); const at = spot(f.pid) || disc; burst(at, 34); parts(at, 10, puff, {c: '#555', d: 90, size: 46, ms: 1600, rot: 60, s0: .3, s1: 1.6, ease: 'ease-out'}); show('boom', `<b>💥</b><h2>Disaster Talk!</h2><p>${nm === 'You' ? 'Your' : esc(nm) + '’s'} banisa exploded</p>${bub('boom')}`, 2600); }
+    if (s.ph === 'over') { setTimeout(() => { au('win'); const tr = el && el.querySelector('.eb-trophy'); burst(tr, 40); setTimeout(() => burst(el && el.querySelector('.eb-trophy'), 30), 1000); ['#FFD23F', '#E0368C', '#13A8B8', '#F48C06'].forEach((c, i) => setTimeout(() => rainDown(ppr, 14, c, {size: 16, ms: 2200, stagger: 70}), i * 250)); }, 1600); if (G.mode !== 'online' || G.host) store.set('eb:played', store.get('eb:played', 0) + 1); }
     const nowTurn = s.P[s.cur].pid;
     if (s.ph === 'play' && nowTurn === vp && !s.pend && !s.dfz && prevTurn && prevTurn.split(':')[0] !== vp && G.mode !== 'pass') { buzz(20); au('turn'); show('yourturn', '<b class="stamp turn">YOUR TURN</b>', 900); }
   }
@@ -3746,28 +3881,32 @@ const EB = (() => {
     const b = e.target.closest('button, a, [data-ebi]'); if (!b || !el.contains(b)) return;
     const d = b.dataset;
     if (d.ebhelp != null) { G0.help = 1; return paint(); }
+    if (d.ebbg != null) { const n = (bgNow() + 1) % BGS.length; if (G) G.bgLocal = n; else G0.bg = n; el.dataset.bg = BGS[n][0]; au('pop'); return toast(BGS[n][1]); }
+    if (d.ebsnd != null) { sfxOn = !sfxOn; store.set('sfx', sfxOn); const sb = document.getElementById('sfxb'); if (sb) sb.setAttribute('aria-pressed', sfxOn); b.textContent = sfxOn ? '🔊' : '🔇'; b.setAttribute('aria-pressed', sfxOn); if (sfxOn) au('whistles'); return toast(sfxOn ? 'Sounds on: whistles ready 😗' : 'Muted'); }
+    if (d.ebpart) { const c = avParse(myAv()); if (d.ebpart === 'r') { store.set('eb:av', avRand(Math.random())); au('flip'); } else { const i = +d.ebpart; c[i] = (c[i] + 1) % AVP[i][1]; store.set('eb:av', c.join('')); au('tick'); } const bx = el.querySelector('.eb-avbig'); if (bx) bx.outerHTML = avHTML({pid: myPid, av: myAv(), hero: myHero()}, 'eb-avbig'); return; }
+    if (d.ebfan) { const was = myHero(), n = was === d.ebfan ? '' : d.ebfan; store.set('eb:hero', n); el.querySelectorAll('[data-ebfan]').forEach(x => { const on = x.dataset.ebfan === n; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); const bx = el.querySelector('.eb-avbig'); if (bx) bx.style.setProperty('--fc', fanCol(n)); if (n) au('whistles'); return toast(n ? `${fanTitle(n)} 🔥` : 'No fan club. Neutral and brave.'); }
     if (d.ebhelpclose != null) { G0.help = 0; return paint(); }
     if (d.ebreplayintro != null) { G0.help = 0; G0.intro = 0; return paint(); }
     if (d.ebintro) { G0.intro = Math.max(0, Math.min(SLIDES.length - 1, G0.intro + +d.ebintro)); au('flip'); return paint(); }
     if (d.ebskipintro != null) { G0.intro = null; store.set('eb:intro', 1); return paint(); }
-    if (d.ebpractice != null) { G0.intro = null; store.set('eb:intro', 1); startLocal('bots', [{pid: myPid, name: myName()}, {pid: 'bot0', name: 'Darling Banisa', hero: 'Prabhas', bot: 1}]); G.coach = 1; return paint(); }
+    if (d.ebpractice != null) { G0.intro = null; store.set('eb:intro', 1); startLocal('bots', [meSeat(), {pid: 'bot0', name: 'Darling Banisa', hero: 'Prabhas', av: avRand('Darling'), bot: 1}]); G.coach = 1; return paint(); }
     if (d.ebx != null) { if (G && G.s && G.s.ph === 'play' && !(onClick.x > Date.now())) { onClick.x = Date.now() + 2500; return toast(G.mode === 'online' ? 'Tap ✕ again to leave the room' : 'Tap ✕ again to close. Your game is saved.', 2400); } return leave(); }
     if (d.ebmenu != null) { if (G && G.net) G.net.close(); clearInterval(tm); G = null; return paint(); }
     if (d.ebbots) { store.set('eb:bots', Math.max(1, Math.min(4, store.get('eb:bots', 2) + +d.ebbots))); return paint(); }
-    if (d.ebplay != null) { const n = store.get('eb:bots', 2), pool = [...BOTS].sort(() => Math.random() - .5).slice(0, n); return startLocal('bots', [{pid: myPid, name: myName()}, ...pool.map(([t, h], i) => ({pid: 'bot' + i, name: t + ' Banisa', hero: h, bot: 1}))]); }
+    if (d.ebplay != null) { const n = store.get('eb:bots', 2), pool = [...BOTS].sort(() => Math.random() - .5).slice(0, n); return startLocal('bots', [meSeat(), ...pool.map(([t, h], i) => ({pid: 'bot' + i, name: t + ' Banisa', hero: h, av: avRand(t), bot: 1}))]); }
     if (d.ebresume != null) { const last = store.get('eb:last', null); if (!last) return; G = {mode: last.mode, host: true, me: myPid, s: last.s, sel: [], seenFx: last.s.fx.n, shown: null, peekSeen: 0, botAt: 0}; loop(); return paint(); }
     if (d.ebpass != null) { let ns = []; try { if (joined()) ns = (D.gangPack.members || []).slice(0, 4).map(m => m.nick).filter(Boolean); } catch (er) {} if (ns.length < 2) ns = [myName(), 'Friend 2', 'Friend 3']; G = {mode: 'pass', setup: 1, names: ns.slice(0, 4)}; return paint(); }
     if (d.ebadd != null) { G.names.push('Friend ' + (G.names.length + 1)); return paint(); }
     if (d.ebdel) { G.names.splice(+d.ebdel, 1); return paint(); }
-    if (d.ebpassgo != null) { const ns = [...el.querySelectorAll('.ebpn')].map(x => x.value.trim().slice(0, 16)).filter(Boolean); if (ns.length < 2) return toast('Need at least 2 players'); return startLocal('pass', ns.map((n, i) => ({pid: 'p' + i, name: n}))); }
+    if (d.ebpassgo != null) { const ns = [...el.querySelectorAll('.ebpn')].map(x => x.value.trim().slice(0, 16)).filter(Boolean); if (ns.length < 2) return toast('Need at least 2 players'); return startLocal('pass', ns.map((n, i) => ({pid: 'p' + i, name: n, av: n === myName() ? myAv() : avRand(n.toLowerCase()), hero: n === myName() ? myHero() : ''}))); }
     if (d.ebcreate != null) { const code = Array.from({length: 4}, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random() * 23)]).join(''); return online(code, true); }
     if (d.ebjoin != null) return online(el.querySelector('#ebcode').value, false);
     if (d.ebcopyweb != null) { const u = WEB + '#banisa'; try { navigator.clipboard.writeText(u).then(() => toast('GOLA web link copied. Paste it in the gang chat!'), () => toast(u, 5000)); } catch (er) { toast(u, 5000); } return; }
     if (d.ebcopy != null) { try { navigator.clipboard.writeText(roomLink(G.code)).then(() => toast('Room link copied. Paste it in the gang chat!'), () => toast(roomLink(G.code), 5000)); } catch (er) { toast(roomLink(G.code), 5000); } return; }
     if (d.ebrehost != null) { const hs = store.get('eb:host', null); if (!hs) return; online(hs.code, true).then(() => { if (G && G.host && !G.netFail) { G.seats = hs.seats; G.s = hs.s; G.seenFx = hs.s.fx.n; G.s.tt = Date.now(); publish(); paint(); } }); return; }
-    if (d.ebaddbot != null && G && G.host && G.seats.length < MAXP) { const used = new Set(G.seats.map(x => x.name)); const pick = BOTS.find(([t]) => !used.has(t + ' Banisa')) || BOTS[0]; G.seats.push({pid: 'bot' + G.seats.length + Math.random().toString(36).slice(2, 5), name: pick[0] + ' Banisa', hero: pick[1], bot: 1}); publish(); return paint(); }
-    if (d.ebstart != null && G && G.host && G.seats.length >= 2) { G.s = newGame(G.seats, (Math.random() * 4294967296) >>> 0, true); G.seenFx = 0; G.botAt = Date.now() + 1200; syncSeen(); commit(); store.set('eb:host', {code: G.code, s: G.s, seats: G.seats, at: Date.now()}); return; }
-    if (d.ebagain != null && G && G.host) { const ps = G.s.P.map(p => ({pid: p.pid, name: p.name, hero: p.hero, bot: p.bot})); const coachWas = G.coach; G.s = newGame(ps, (Math.random() * 4294967296) >>> 0, G.mode === 'online'); G.seenFx = 0; G.shown = null; G.coach = coachWas; G.botAt = Date.now() + 1200; if (G.mode === 'online') syncSeen(); return commit(); }
+    if (d.ebaddbot != null && G && G.host && G.seats.length < MAXP) { const used = new Set(G.seats.map(x => x.name)); const pick = BOTS.find(([t]) => !used.has(t + ' Banisa')) || BOTS[0]; G.seats.push({pid: 'bot' + G.seats.length + Math.random().toString(36).slice(2, 5), name: pick[0] + ' Banisa', hero: pick[1], av: avRand(pick[0]), bot: 1}); publish(); return paint(); }
+    if (d.ebstart != null && G && G.host && G.seats.length >= 2) { G.s = newGame(G.seats, (Math.random() * 4294967296) >>> 0, true); G.seenFx = 0; G.botAt = Date.now() + 2800; syncSeen(); commit(); store.set('eb:host', {code: G.code, s: G.s, seats: G.seats, at: Date.now()}); return; }
+    if (d.ebagain != null && G && G.host) { const ps = G.s.P.map(p => ({pid: p.pid, name: p.name, hero: p.hero, av: p.av, bot: p.bot})); const coachWas = G.coach; G.s = newGame(ps, (Math.random() * 4294967296) >>> 0, G.mode === 'online'); G.seenFx = 0; G.shown = null; G.coach = coachWas; G.bgLocal = null; G.botAt = Date.now() + 2800; if (G.mode === 'online') syncSeen(); return commit(); }
     if (!G || !G.s) return;
     if (d.ebrx) { const k = +d.ebrx; showRx(viewer(), k); if (G.mode === 'online') { G.rx = {n: Date.now(), k}; publish(); } else if (G.mode === 'bots' && Math.random() < .5) { const bt = G.s.P.find(p => p.bot && !p.out); if (bt) setTimeout(() => showRx(bt.pid, Math.floor(Math.random() * RX.length)), 700); } return; }
     if (d.ebshow != null) { G.shown = viewer(); return paint(); }
