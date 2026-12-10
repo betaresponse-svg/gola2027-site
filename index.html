@@ -3612,9 +3612,9 @@ function livingLogo(host, opt = {}) {
 document.addEventListener('visibilitychange', () => LLX.list.forEach(i => (document.hidden ? i.stop() : i.wrap.getClientRects().length && i.start())));
 
 /* ---------- the opening's music (v34) ----------
-   An original loop (opening-loop.m4a, made by tools/opening_music.py) plays from "Tap to start the show" until the birthday
+   An original loop (opening-loop.mp4, made by tools/opening_music.py) plays from "Tap to start the show" until the birthday
    is submitted, then fades out. It also fades if the show closes another way. Only with sound on, and only after a tap. */
-const OPEN_MUSIC = 'opening-loop.m4a', OPEN_LOOP = 9.6;
+const OPEN_MUSIC = 'opening-loop.mp4', OPEN_LOOP = 9.6;
 const OM = {state: 'idle', src: null, g: null, ab: null, buf: null, loading: null};
 const omPreload = () => OM.loading || (OM.loading = fetch(OPEN_MUSIC).then(r => (r.ok ? r.arrayBuffer() : null)).then(ab => (OM.ab = ab)).catch(() => null));
 async function omPlay() {
