@@ -552,13 +552,12 @@ body{background:var(--bg)}
 #intro.mass .cert{opacity:0;transition:opacity .15s}
 #intro .flash{position:absolute;inset:0;z-index:4;background:#fff;opacity:0;pointer-events:none}
 #intro.mass .flash{animation:flash .45s ease-out}
-#intro .rays{position:absolute;width:220vmax;aspect-ratio:1;background:repeating-conic-gradient(from 0deg,#E5302A 0 9deg,#a8141a 9deg 18deg);animation:spin 16s linear infinite}
-#intro .rays::after{content:'';position:absolute;inset:0;background:radial-gradient(circle,rgba(255,210,63,.6) 0,transparent 36%)}
-#intro .lg{position:relative;display:grid;justify-items:center;gap:8px;margin-top:-12vh}
-#intro .lg .te{display:block;width:min(78vw,360px);aspect-ratio:900/519;background:#FFD23F;-webkit-mask:url(art/ink/logo-te.webp) center/contain no-repeat;mask:url(art/ink/logo-te.webp) center/contain no-repeat;filter:drop-shadow(0 6px 0 #111) drop-shadow(0 0 18px rgba(255,210,63,.55));opacity:0}
-#intro.mass .lg .te{animation:crash .55s cubic-bezier(.2,1.5,.35,1) .05s forwards}
-#intro .lg b{font:400 clamp(64px,20vw,96px)/.9 GolaMark,"Bebas Neue",Impact,sans-serif;color:#fff;-webkit-text-stroke:3px #111;text-shadow:0 6px 0 #111;opacity:0}
-#intro.mass .lg b{animation:stamp2 .3s cubic-bezier(.3,1.7,.5,1) .5s forwards}
+#intro .burst{background:#B3121C}
+#intro .rays{position:absolute;width:220vmax;aspect-ratio:1;background:repeating-conic-gradient(from 0deg,#F7B733 0 9deg,#EE9A1C 9deg 18deg);animation:spin 22s linear infinite}
+#intro .rays::after{content:'';position:absolute;inset:0;background:radial-gradient(circle,rgba(255,250,232,.97) 0,rgba(255,240,196,.9) 11%,rgba(255,226,150,.35) 19%,transparent 27%),radial-gradient(circle,transparent 30%,rgba(179,18,28,.75) 46%)}
+#intro .lg{position:relative;display:grid;justify-items:center;gap:6px;margin-top:-4vh}
+#intro .lg .llw{width:min(94vw,440px);opacity:0;filter:drop-shadow(0 12px 20px rgba(0,0,0,.5))}
+#intro.mass .lg .llw{animation:crash .55s cubic-bezier(.2,1.5,.35,1) .05s forwards}
 #intro .lg em{font:400 22px/1 GolaHand,Bangers,Impact,sans-serif;font-style:normal;letter-spacing:.06em;background:#111;color:#FFD23F;padding:7px 14px;border-radius:8px;opacity:0}
 #intro.mass .lg em{animation:up .35s ease-out 1.1s forwards}
 #intro .paper{position:absolute;inset:0;overflow:hidden;pointer-events:none}
@@ -575,6 +574,12 @@ body{background:var(--bg)}
 #intro .dob select{font:700 18px GolaSans,system-ui,sans-serif;padding:10px 12px;border:2px solid #111;border-radius:12px;background:#fff;color:#111;min-height:48px}
 #intro .dob .btn{justify-content:center;min-height:52px;font-size:18px}#intro .dob .btn:disabled{opacity:.45}
 #intro .dob .lnk{background:none;border:0;color:#555;text-decoration:underline;font:600 14px GolaSans,system-ui,sans-serif;min-height:44px;cursor:pointer}
+.llw{position:relative;display:block;width:100%;aspect-ratio:801/708}
+.llw>img,.llw>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.llw>img{object-fit:contain;-webkit-user-drag:none;-webkit-user-select:none;user-select:none}
+.llw.live>img{visibility:hidden}.llw>canvas.llfx{pointer-events:none}
+.llstage{margin:0 auto 4px;max-width:440px}.llstage .llw{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.llhint{margin:0 0 12px;text-align:center;font-size:13px;opacity:.72}
 #intro .tick{display:grid;gap:4px;justify-items:center;text-align:center}
 #intro .tick small{font:800 12px GolaSans,system-ui,sans-serif;letter-spacing:.1em;color:#c1121f}
 #intro .tick b{font:400 56px/1 GolaHand,Bangers,Impact,sans-serif}
@@ -3250,6 +3255,390 @@ document.addEventListener('click', e => {
   if (t.closest('.grid [data-date]')) { snd('clap'); buzz(8); }
 }, true);
 
+/* ---------- the living logo (v34) ----------
+   The artist's illustrated గోల 2027 (art/logo-gola.webp), alive. WebGL draws it in two layers:
+   - the hanging pieces (bells, diyas, garlands, mangoes; cut out by art/logo-gola-k.png, see tools/logo_build.py) swing as pendulums;
+   - everything painted on the letters moves by soft local warps: ears flap, trunks and tails swing, the tiger breathes, parrots tilt
+     their heads, the monkey eats its mango, the peacock's tail shimmers, the dancers and the climbing kids move to the dhol.
+   A 2D layer on top drops marigold petals, flies two butterflies and sparkles the bells. On the year sheet, tap a character and it
+   reacts (with a sound when sound is on). Reduced motion or no WebGL: the still logo. */
+const LLW = 801, LLH = 708, LL_SRC = 'art/logo-gola.webp', LL_KEY = 'art/logo-gola-k.png';
+// hanging pieces (from tools/logo_build.py): id, actor, pivot x, y, box x0, y0, x1, y1, diya flames
+const LL_SPR = [[1, 'bell1', 163.5, 158, 152, 158, 175, 192], [2, 'bell2', 207.5, 274, 196, 274, 220, 310],
+  [3, 'diya1', 231, 282, 213, 282, 250, 344, [[216, 322], [248, 322]]], [4, 'garland1', 355.9, 263, 346, 263, 365, 297],
+  [5, 'diya2', 380, 269, 366, 269, 394, 321, [[380, 301]]], [6, 'diya3', 419.5, 374, 403, 374, 435, 430, [[419.5, 408]]],
+  [7, 'diya4', 760.2, 364, 746, 364, 775, 417, [[760.5, 396]]], [8, 'bell0', 335.5, 544, 323, 544, 348, 590],
+  [9, 'bell7a', 557.5, 566, 547, 566, 570, 602], [10, 'bell7b', 581.5, 551, 574, 551, 589, 578], [11, 'bell7c', 643, 585, 632, 585, 655, 630],
+  [12, 'mango1', 642.4, 270, 632, 270, 663, 307], [13, 'mango2', 730.7, 446, 705, 446, 757, 491], [14, 'garland2', 405.3, 252, 398, 252, 413, 297]];
+// soft warps, most important first (a phone with few shader uniforms drops the tail of this list):
+// name, centre x, y, radius x, y, solid core (0..1), pivot x, y, bend [dir x, y, length] (weight grows along it), scale axis
+const LL_REG = [['earE', 130, 246, 24, 26, .5, 150, 244, null, [1, 0]], ['trunkE', 207, 212, 24, 44, .45, 197, 250, [.22, -.97, 78]],
+  ['headE', 160, 238, 46, 34, .4, 130, 268], ['tailE', 40, 322, 12, 20, .4, 48, 304], ['earC', 104, 348, 16, 18, .5, 120, 346, null, [1, 0]],
+  ['trunkC', 156, 374, 15, 18, .45, 144, 358, [.45, .89, 34]], ['tailC', 32, 398, 9, 24, .4, 37, 376],
+  ['bodyT', 110, 455, 80, 30, .3, 110, 486, null, [0, 1]], ['headT', 165, 420, 26, 26, .45, 160, 446], ['tailT', 88, 487, 26, 9, .4, 62, 486, [1, 0, 48]],
+  ['drum', 252, 445, 32, 56, .45, 252, 496, null, [0, 1]], ['horn', 270, 409, 20, 9, .45, 253, 410],
+  ['parrot1', 486, 192, 22, 26, .5, 485, 208], ['parrot2', 532, 192, 26, 26, .5, 528, 208],
+  ['monkH', 482, 248, 22, 22, .5, 478, 270], ['monkA', 508, 282, 18, 18, .5, 486, 290], ['monkT', 428, 332, 22, 38, .4, 446, 298, [-.3, .95, 70]],
+  ['peaH', 652, 163, 22, 26, .5, 666, 200], ['peaT', 738, 282, 46, 78, .35, 700, 212],
+  ['dance', 553, 415, 36, 56, .35, 553, 470], ['danceA', 533, 366, 12, 14, .5, 545, 384], ['danceL', 483, 404, 22, 38, .4, 482, 442],
+  ['danceR', 618, 437, 22, 34, .4, 618, 470], ['girl', 688, 398, 18, 28, .4, 688, 426],
+  ['kid1', 273, 237, 20, 26, .45, 272, 258], ['wave', 292, 213, 9, 12, .5, 288, 226], ['kid2', 302, 285, 20, 34, .45, 311, 250],
+  ['kid3', 267, 306, 18, 38, .45, 252, 272], ['mom', 318, 402, 26, 52, .4, 318, 456], ['deerH', 353, 428, 26, 28, .45, 340, 458],
+  ['squir', 642, 388, 22, 22, .45, 642, 410], ['squirT', 657, 377, 11, 15, .45, 650, 396, [.3, -.95, 28]], ['clap', 722, 368, 26, 24, .55, 722, 392],
+  ['deer2', 432, 620, 17, 18, .5, 440, 640], ['parrot0', 288, 562, 15, 22, .5, 287, 580], ['parrot7', 607, 604, 17, 25, .5, 608, 618],
+  ['canopy', 150, 112, 95, 22, .3, 150, 140], ['roots', 172, 302, 22, 44, .35, 172, 258, [0, 1, 88]], ['branch', 590, 172, 38, 36, .35, 628, 236],
+  ['leavesR', 745, 205, 28, 26, .35, 715, 232], ['bush', 52, 245, 30, 36, .3, 75, 250], ['leavesL', 392, 360, 16, 24, .4, 405, 372],
+  ['leavesB', 745, 435, 28, 18, .35, 720, 445]];
+// tap targets (checked in order, small ones first): actor, centre x, y, radius x, y
+const LL_HIT = [['clap', 722, 368, 22, 20], ['squirrel', 642, 388, 22, 22], ['parrot1', 488, 192, 20, 24], ['parrot2', 532, 192, 22, 24],
+  ['parrot0', 288, 564, 14, 22], ['parrot7', 607, 606, 16, 24], ['bell1', 163, 176, 16, 22], ['bell2', 208, 292, 14, 20], ['bell0', 336, 568, 14, 24],
+  ['bell7a', 558, 585, 13, 20], ['bell7b', 582, 566, 11, 14], ['bell7c', 643, 610, 13, 22], ['diya1', 231, 325, 22, 22], ['diya2', 380, 300, 16, 22],
+  ['diya3', 419, 410, 18, 22], ['diya4', 760, 398, 18, 22], ['garland1', 356, 282, 10, 18], ['garland2', 405, 277, 10, 22], ['mango1', 647, 290, 15, 20],
+  ['mango2', 730, 470, 26, 24], ['monkey', 470, 285, 45, 55], ['peacock', 715, 240, 60, 110], ['drummer', 255, 440, 35, 55], ['tiger', 125, 450, 85, 40],
+  ['calf', 115, 360, 45, 35], ['elephant', 150, 250, 75, 62], ['deer', 350, 445, 45, 40], ['deer2', 432, 630, 22, 26], ['dancers', 560, 420, 110, 55],
+  ['kids', 285, 270, 40, 70], ['mom', 318, 400, 26, 50]];
+const LL_SND = {elephant: 'trumpet', calf: 'trumpetHi', tiger: 'growl', drummer: 'dhol', kids: 'whistle', mom: 'clink', deer: 'hooves', deer2: 'hooves',
+  monkey: 'chatter', peacock: 'peacock', dancers: 'ghungroo', squirrel: 'squeak', clap: 'clack', gust: 'whoosh'};
+const LL_MARIGOLD = [[256, 130], [258, 178], [352, 140], [154, 600], [296, 600], [383, 612], [422, 590], [470, 612]];
+const LL_PERCH = [[592, 152], [735, 186], [150, 96], [60, 226], [400, 348], [748, 442], [600, 136], [88, 104], [520, 160]];
+const LLX = {list: [], sounds: [], assets: null};
+
+/* ---- sounds (original, synthesized; only with sound on) ---- */
+const LL_SFX = {
+  bell(a, f = 1) { const t = a.currentTime, out = a.createGain(); out.gain.value = .11; out.connect(a.destination);
+    [[1, 1, 2.6], [1.003, .6, 2.4], [2.01, .45, 1.6], [2.76, .3, 1.1], [5.4, .14, .5], [8.9, .06, .25]].forEach(([m, g, d]) => {
+      const o = a.createOscillator(), e = a.createGain(); o.frequency.value = 880 * f * m;
+      e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g, t + .004); e.gain.exponentialRampToValueAtTime(.0001, t + d);
+      o.connect(e).connect(out); o.start(t); o.stop(t + d + .05); }); },
+  chirp(a) { const t = a.currentTime; [0, .13, .3].forEach((d, i) => { const o = a.createOscillator(), b = a.createBiquadFilter(), g = a.createGain(); o.type = 'sawtooth';
+      o.frequency.setValueAtTime(2100 + i * 150, t + d); o.frequency.exponentialRampToValueAtTime(3500, t + d + .05); o.frequency.exponentialRampToValueAtTime(2700, t + d + .09);
+      b.type = 'bandpass'; b.frequency.value = 3000; b.Q.value = 3; g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.08, t + d + .01); g.gain.exponentialRampToValueAtTime(.001, t + d + .1);
+      o.connect(b).connect(g).connect(a.destination); o.start(t + d); o.stop(t + d + .12); }); },
+  trumpet(a, f = 1) { const t = a.currentTime, o = a.createOscillator(), o2 = a.createOscillator(), v = a.createOscillator(), vg = a.createGain(), b = a.createBiquadFilter(),
+      g = a.createGain(), ws = a.createWaveShaper(), o2g = a.createGain(), f0 = 330 * f, cur = new Float32Array(256);
+    for (let i = 0; i < 256; i++) cur[i] = Math.tanh((i / 128 - 1) * 3); ws.curve = cur;
+    o.type = 'sawtooth'; o2.type = 'square';
+    [o, o2].forEach((x, i) => { const m = i ? 1.5 : 1; x.frequency.setValueAtTime(f0 * .7 * m, t); x.frequency.exponentialRampToValueAtTime(f0 * 1.5 * m, t + .16);
+      x.frequency.exponentialRampToValueAtTime(f0 * 1.3 * m, t + .7); x.frequency.exponentialRampToValueAtTime(f0 * .9 * m, t + 1); });
+    v.frequency.value = 7; vg.gain.value = f0 * .04; v.connect(vg); vg.connect(o.frequency); vg.connect(o2.frequency);
+    b.type = 'bandpass'; b.frequency.value = 1300 * f; b.Q.value = 1.4; o2g.gain.value = .35;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12, t + .07); g.gain.setValueAtTime(.12, t + .75); g.gain.linearRampToValueAtTime(0, t + 1.05);
+    o.connect(ws); o2.connect(o2g).connect(ws); ws.connect(b).connect(g).connect(a.destination); [o, o2, v].forEach(x => { x.start(t); x.stop(t + 1.1); }); },
+  trumpetHi(a) { LL_SFX.trumpet(a, 1.45); },
+  growl(a) { const t = a.currentTime, n = noise(a, 1.3), lp = a.createBiquadFilter(), g = a.createGain(), am = a.createOscillator(), amg = a.createGain(),
+      o = a.createOscillator(), ol = a.createBiquadFilter(), og = a.createGain();
+    lp.type = 'lowpass'; lp.frequency.value = 420; am.frequency.value = 26; amg.gain.value = .3; am.connect(amg); amg.connect(g.gain);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.55, t + .3); g.gain.linearRampToValueAtTime(.4, t + .8); g.gain.linearRampToValueAtTime(0, t + 1.25);
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(70, t); o.frequency.linearRampToValueAtTime(95, t + .35); o.frequency.linearRampToValueAtTime(60, t + 1.2);
+    ol.type = 'lowpass'; ol.frequency.value = 520; og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(.18, t + .3); og.gain.linearRampToValueAtTime(0, t + 1.2);
+    n.connect(lp).connect(g).connect(a.destination); o.connect(ol).connect(og).connect(a.destination); [am, o].forEach(x => { x.start(t); x.stop(t + 1.3); }); n.start(t); },
+  chatter(a) { const t = a.currentTime; for (let i = 0; i < 7; i++) { const d = i * .085 + (i > 3 ? .12 : 0), o = a.createOscillator(), g = a.createGain(), f = 1250 + Math.random() * 700;
+      o.type = 'triangle'; o.frequency.setValueAtTime(f, t + d); o.frequency.exponentialRampToValueAtTime(f * 1.35, t + d + .025); o.frequency.exponentialRampToValueAtTime(f * .8, t + d + .06);
+      g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.09, t + d + .008); g.gain.exponentialRampToValueAtTime(.001, t + d + .065);
+      o.connect(g).connect(a.destination); o.start(t + d); o.stop(t + d + .08); } },
+  peacock(a) { const t = a.currentTime; [[0, 620, 980, .3], [.36, 980, 690, .48]].forEach(([d, f1, f2, l]) => { const o = a.createOscillator(), b = a.createBiquadFilter(), g = a.createGain();
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(f1, t + d); o.frequency.exponentialRampToValueAtTime(f2, t + d + l * .7); b.type = 'bandpass'; b.frequency.value = 1500; b.Q.value = 2.5;
+      g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.13, t + d + .04); g.gain.setValueAtTime(.13, t + d + l * .7); g.gain.linearRampToValueAtTime(0, t + d + l);
+      o.connect(b).connect(g).connect(a.destination); o.start(t + d); o.stop(t + d + l + .02); }); },
+  squeak(a) { const t = a.currentTime; [0, .09, .18].forEach(d => { const o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(2900, t + d); o.frequency.exponentialRampToValueAtTime(3800, t + d + .035);
+      g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.06, t + d + .006); g.gain.exponentialRampToValueAtTime(.001, t + d + .05); o.connect(g).connect(a.destination); o.start(t + d); o.stop(t + d + .06); }); },
+  clack(a) { const t = a.currentTime, n = noise(a, .04), h = a.createBiquadFilter(), g = a.createGain(), o = a.createOscillator(), og = a.createGain();
+    h.type = 'highpass'; h.frequency.value = 1400; g.gain.value = .6; n.connect(h).connect(g).connect(a.destination); n.start(t);
+    o.frequency.setValueAtTime(1900, t); o.frequency.exponentialRampToValueAtTime(700, t + .03); og.gain.setValueAtTime(.25, t); og.gain.exponentialRampToValueAtTime(.001, t + .05);
+    o.connect(og).connect(a.destination); o.start(t); o.stop(t + .06); },
+  ghungroo(a) { const t = a.currentTime; for (let i = 0; i < 16; i++) { const d = Math.random() * .55 * (i / 16 + .3), o = a.createOscillator(), g = a.createGain();
+      o.frequency.value = 4800 + Math.random() * 2600; g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.035, t + d + .003); g.gain.exponentialRampToValueAtTime(.0008, t + d + .09 + Math.random() * .08);
+      o.connect(g).connect(a.destination); o.start(t + d); o.stop(t + d + .2); }
+    const n = noise(a, .5), b = a.createBiquadFilter(), ng = a.createGain(); b.type = 'highpass'; b.frequency.value = 6000; ng.gain.value = .05; n.connect(b).connect(ng).connect(a.destination); n.start(t); },
+  whoosh(a) { const t = a.currentTime, n = noise(a, .6), b = a.createBiquadFilter(), g = a.createGain(); b.type = 'bandpass'; b.Q.value = .9;
+    b.frequency.setValueAtTime(350, t); b.frequency.exponentialRampToValueAtTime(1400, t + .5);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.14, t + .12); g.gain.linearRampToValueAtTime(0, t + .58); n.connect(b).connect(g).connect(a.destination); n.start(t); },
+  knock(a) { const t = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(240, t); o.frequency.exponentialRampToValueAtTime(130, t + .09);
+    g.gain.setValueAtTime(.3, t); g.gain.exponentialRampToValueAtTime(.001, t + .14); o.connect(g).connect(a.destination); o.start(t); o.stop(t + .16); },
+  hooves(a) { [0, .16].forEach(d => { const t = a.currentTime + d, o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(260, t + .04);
+      g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + .07); o.connect(g).connect(a.destination); o.start(t); o.stop(t + .08); }); },
+  clink(a) { LL_SFX.bell(a, 2.1); },
+  dhol(a) { SFX.dhol(a); setTimeout(() => { try { SFX.dhol(a); } catch (e) {} }, 480); },
+  whistle(a) { SFX.whistle(a); }
+};
+function llSound(kind, x) {
+  if (!sfxOn || !kind) return; LLX.sounds.push(kind);
+  try { const a = actx(); if (a && LL_SFX[kind]) LL_SFX[kind](a, x); } catch (e) {}
+}
+
+/* ---- the picture, split once into the base (hanging pieces cut away) and the hanging pieces alone ---- */
+function llAssets() {
+  if (LLX.assets) return LLX.assets;
+  const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+  return (LLX.assets = Promise.all([load(LL_SRC), load(LL_KEY)]).then(([im, km]) => {
+    const mk = () => { const c = document.createElement('canvas'); c.width = LLW; c.height = LLH; return c; };
+    const cb = mk(), cs = mk(), ck = mk(), xb = cb.getContext('2d'), xs = cs.getContext('2d'), xk = ck.getContext('2d', {willReadFrequently: true});
+    xb.drawImage(im, 0, 0); xk.drawImage(km, 0, 0);
+    const B = xb.getImageData(0, 0, LLW, LLH), K = xk.getImageData(0, 0, LLW, LLH).data, S = xs.createImageData(LLW, LLH), bd = B.data, sd = S.data;
+    for (let i = 0; i < K.length; i += 4) if (K[i]) { sd[i] = bd[i]; sd[i + 1] = bd[i + 1]; sd[i + 2] = bd[i + 2]; sd[i + 3] = bd[i + 3]; bd[i + 3] = 0; }
+    xb.putImageData(B, 0, 0); xs.putImageData(S, 0, 0);
+    return {base: cb, spr: cs};
+  })).catch(e => { LLX.assets = null; throw e; });
+}
+
+/* ---- the shader, written out with the warp table baked in ---- */
+function llFrag(n, hp) {
+  const f = x => { const s = (+x).toFixed(2); return s; };
+  let g = `precision ${hp ? 'highp' : 'mediump'} float;uniform sampler2D B,Sp;uniform vec4 M[${Math.max(n, 1)}],P[${LL_SPR.length}],F[5],Q;varying vec2 v;
+const vec2 S=vec2(${LLW}.,${LLH}.);
+vec2 rt(vec2 o,float a){float c=cos(a),s=sin(a);return vec2(c*o.x+s*o.y,-s*o.x+c*o.y);}
+void main(){vec2 p=v*S,d=vec2(0.),o,c,s;float w;vec4 m;\n`;
+  LL_REG.slice(0, n).forEach(([, cx, cy, rx, ry, core, px, py, bend, axis], i) => {
+    g += `o=p-vec2(${f(cx)},${f(cy)});if(abs(o.x)<${f(rx)}&&abs(o.y)<${f(ry)}){w=1.-smoothstep(${f(core)},1.,length(o/vec2(${f(rx)},${f(ry)})));`;
+    if (bend) g += `w*=clamp(dot(p-vec2(${f(px)},${f(py)}),vec2(${f(bend[0])},${f(bend[1])}))/${f(bend[2])},0.,1.);`;
+    g += `m=M[${i}];c=vec2(${f(px)},${f(py)});o=rt(p-c,m.x);`;
+    if (axis) g += `o+=(1./m.w-1.)*dot(o,vec2(${f(axis[0])},${f(axis[1])}))*vec2(${f(axis[0])},${f(axis[1])});`;
+    g += `d+=w*(c+o-m.yz-p);}\n`;
+  });
+  g += `s=p+d;vec4 col=(s.x<0.||s.y<0.||s.x>S.x||s.y>S.y)?vec4(0.):texture2D(B,s/S);\n`;
+  LL_SPR.forEach(([, , px, py, x0, y0, x1, y1], j) => {
+    g += `m=P[${j}];c=vec2(${f(px)},${f(py)});s=c+rt(p-c,m.x)-m.yz;if(s.x>${f(x0 - 3)}&&s.x<${f(x1 + 3)}&&s.y>${f(y0 - 1)}&&s.y<${f(y1 + 3)}){vec4 k=texture2D(Sp,s/S);col=k+col*(1.-k.a);}\n`;
+  });
+  g += `for(int i=0;i<5;i++){vec2 e=p-F[i].xy;float q=dot(e,e),k=F[i].z*(exp(-q/F[i].w)+.25*exp(-q/(F[i].w*8.)));col.rgb+=vec3(1.,.62,.2)*k;col.a=min(1.,col.a+k);}
+o=(p-vec2(738.,282.))/vec2(46.,80.);w=(1.-smoothstep(.45,1.,length(o)))*Q.y;if(w>0.){float b=pow(max(0.,sin(dot(p,vec2(.11,.06))-Q.x*2.6)),10.);col.rgb+=col.rgb*b*w*.9;}
+gl_FragColor=col;}`;
+  return g;
+}
+
+/* ---- motion: where everything is at time t ---- */
+const llSn = (t, per, ph = 0) => Math.sin(2 * Math.PI * (t / per + ph));
+const llDk = (dt, tau) => dt >= 0 ? Math.exp(-dt / tau) : 0;
+const llEnv = (dt, dur) => dt >= 0 && dt < dur ? 1 - dt / dur : 0;
+const llPulse = (dt, dur) => dt >= 0 && dt < dur ? Math.sin(Math.PI * dt / dur) : 0;
+const llHash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+// piecewise-steady random values with quick eased moves between them: how a bird tilts its head
+const llSteps = (t, per, seed) => { const k = Math.floor(t / per), f = t / per - k, a = llHash(k + seed) * 2 - 1, b = llHash(k + 1 + seed) * 2 - 1, e = Math.min(1, Math.max(0, (f - .85) / .15)); return a + (b - a) * e * e * (3 - 2 * e); };
+function llPose(I, t) {
+  const U = I.U, P = I.P, F = I.F, ev = I.ev, R = I.reg;
+  const since = a => t - (a in ev ? ev[a] : -1e9);
+  const idle = (a, lo, hi) => { if (!(a in I.nx)) I.nx[a] = t + lo * Math.random(); if (t >= I.nx[a]) { I.ix[a] = t; I.nx[a] = t + lo + Math.random() * (hi - lo); } return t - (a in I.ix ? I.ix[a] : -1e9); };
+  const set = (k, a = 0, x = 0, y = 0, s = 1) => { const i = R[k]; if (i === undefined) return; U[i * 4] = a; U[i * 4 + 1] = x; U[i * 4 + 2] = y; U[i * 4 + 3] = s; };
+  const gust = 1 + 2.6 * llDk(since('gust'), 1.5) + 1.4 * llDk(since('impact'), 1.2);
+  const W = k => (.55 * Math.sin(t * .63 + k) + .3 * Math.sin(t * 1.71 + 1.3 + k * 2) + .15 * Math.sin(t * 3.9 + .4 + k * 3)) * gust;
+  const bt = t * 100 / 60, kick = Math.exp(-(bt % 1) * 7), boost = 1 + 1.3 * llEnv(since('drummer'), 4) + 1.1 * llEnv(since('dancers'), 3);
+  // the big elephant flaps its ears in bursts, swings its trunk; tapped, it lifts the trunk and trumpets
+  let r = llPulse(Math.min(since('elephant'), idle('elephantIdle', 9, 16)), 1.6);
+  const fl = Math.max(Math.max(0, llSn(t, 5.2)) ** 2, r);
+  set('earE', 0, 0, 0, 1 - .12 * fl * (.5 + .5 * llSn(t, r ? .32 : .62)));
+  set('trunkE', .08 * llSn(t, 4.4) + .025 * llSn(t, 1.45, .3) - .32 * r + .035 * r * llSn(t, .11));
+  set('headE', .016 * llSn(t, 4.4, .25) - .04 * r);
+  set('tailE', .14 * llSn(t, 1.9) + .05 * llSn(t, .73));
+  r = llPulse(Math.min(since('calf'), idle('calfIdle', 7, 13)), 1.2);   // the calf: quicker ears, a playful trunk
+  set('earC', 0, 0, 0, 1 - .13 * Math.max(Math.max(0, llSn(t, 3.7, .4)) ** 2, r) * (.5 + .5 * llSn(t, r ? .25 : .5)));
+  set('trunkC', .14 * llSn(t, 2.3) + .3 * r * llSn(t, .4));
+  set('tailC', .16 * llSn(t, 1.4, .2) + .06 * llSn(t, .6));
+  r = llPulse(since('tiger'), 1.4);  // the tiger breathes, looks around, flicks its tail; tapped, it roars
+  const yawn = llPulse(idle('tigerLook', 8, 15), 2.2);
+  const tk = llPulse(idle('tigerTail', 2.5, 6), .7);
+  set('bodyT', r ? .006 * Math.sin(t * 60) * r : 0, 0, 0, 1 + .016 * (.5 + .5 * llSn(t, 3.6)) + .02 * r);
+  set('headT', .035 * llSn(t, 7) - .07 * r - .05 * yawn, 0, -3 * r - 1.5 * yawn);
+  set('tailT', .06 * llSn(t, 3) - .38 * tk - .25 * r * Math.abs(Math.sin(t * 9)));
+  set('drum', 0, -1.2 * kick * (boost - 1), 0, 1 - .025 * kick * boost);   // the drummer keeps the beat for everyone
+  set('horn', .05 * llSn(bt, 2) * boost);
+  r = llEnv(since('kids'), 2.5);     // the kids in the tree: one waves, two hang and swing
+  const wv = Math.max(llPulse(idle('wave', 4, 8), 2.4), r);
+  set('kid1', .02 * llSn(bt, 2), 0, -1.4 * Math.abs(Math.sin(Math.PI * bt)) * (1 + r));
+  set('wave', .45 * wv * llSn(t, .55));
+  set('kid2', .05 * llSn(t, 2.8) + .06 * r * llSn(t, .6));
+  set('kid3', .045 * llSn(t, 3.1, .5) + .05 * r * llSn(t, .7));
+  set('mom', .022 * llSn(t, 3.4) + .03 * llPulse(since('mom'), 1) * llSn(t, .5));
+  set('deerH', .012 * llSn(t, 5) - .1 * llPulse(idle('deerTurn', 4, 9), 1.8) + .08 * llPulse(since('deer'), 1.2) * llSn(t, .5));
+  set('deer2', .012 * llSn(t, 6, .3) + .09 * llPulse(idle('deer2Turn', 5, 10), 1.6) + .08 * llPulse(since('deer2'), 1.2) * llSn(t, .5));
+  // parrots: jerky head tilts; the two on top lean in to each other now and then; tapped or at the landing, they flutter
+  const kiss = llPulse(idle('kiss', 6, 12), 1.4);
+  const flut = a => { const x = llEnv(since(a), 1.2) + .7 * llEnv(since('impact'), 1); return [.13 * x * Math.sin(t * 55), -4 * llPulse(since(a), .5)]; };
+  let q = flut('parrot1'); set('parrot1', .09 * llSteps(t, 1.7, 1) + .13 * kiss + q[0], 0, q[1]);
+  q = flut('parrot2'); set('parrot2', .09 * llSteps(t, 1.9, 7) - .13 * kiss + q[0], 0, q[1]);
+  q = flut('parrot0'); set('parrot0', .1 * llSteps(t, 2.1, 3) + q[0], 0, q[1]);
+  q = flut('parrot7'); set('parrot7', .1 * llSteps(t, 1.6, 5) + q[0], 0, q[1]);
+  // the monkey eats its mango: arm up to the mouth, chew, arm down
+  const eat = idle('eat', 4, 7), up = eat < 2.2 ? Math.max(0, Math.min(1, eat / .45, (2.2 - eat) / .45)) : 0, chew = up > .9 ? Math.sin(t * 30) : 0;
+  r = llPulse(Math.min(since('monkey'), idle('monkeyIdle', 11, 19)), 1.4); const jump = -3 * r * Math.abs(Math.sin(t * 12));
+  set('monkH', .03 * llSn(t, 2.2) + .02 * chew + .05 * r * Math.sin(t * 25), 0, jump);
+  set('monkA', -.34 * up + .03 * llSn(t, 2.2), 0, jump);
+  set('monkT', .11 * llSn(t, 2.6) + .15 * r * Math.sin(t * 9));
+  r = llEnv(Math.min(since('peacock'), idle('peacockIdle', 9, 15)), 2.2);  // the peacock turns its head; its tail sways and shimmers
+  set('peaH', .09 * llSteps(t, 2.4, 11) + .03 * llSn(t, 1.2) + .06 * r * Math.sin(t * 14));
+  set('peaT', .025 * llSn(t, 5) + .032 * r * Math.sin(t * 38));
+  I.Q[0] = t; I.Q[1] = .35 + 1.1 * r;
+  const da = boost;                  // the dancers move to the dhol
+  set('dance', .055 * Math.sin(Math.PI * bt) * da);
+  set('danceA', .2 * Math.sin(Math.PI * bt + .6) * da);
+  set('danceL', .065 * Math.sin(Math.PI * bt + 1.1) * da, 0, -1.5 * kick * da);
+  set('danceR', .065 * Math.sin(Math.PI * bt + 2.2) * da, 0, -1.2 * Math.exp(-((bt + .5) % 1) * 7) * da);
+  set('girl', .06 * Math.sin(Math.PI * bt + .4) * da, 0, -1.8 * Math.abs(Math.sin(Math.PI * bt)));
+  const hop = idle('hop', 5, 10), hr = since('squirrel');   // the squirrel hops and flicks its tail
+  const hy = -8 * (llPulse(hop, .32) + llPulse(hop - .4, .32) + llPulse(hr, .32) + llPulse(hr - .38, .32) + llPulse(hr - .76, .32));
+  set('squir', 0, 0, hy); set('squirT', .1 * llSn(t, 1.1) + .25 * llPulse(idle('flick', 2, 4), .5), 0, hy);
+  const cl = Math.min(idle('clapIdle', 6, 10), since('clap'));   // the clapperboard jumps and snaps
+  set('clap', cl < .5 ? .1 * Math.sin(cl * 40) * (1 - cl / .5) : 0, 0, -6 * llPulse(cl, .3));
+  set('canopy', .007 * W(0), .9 * W(1)); set('roots', .035 * W(.9)); set('branch', .022 * W(.5)); set('leavesR', .026 * W(3));
+  set('bush', .02 * W(2)); set('leavesL', .03 * W(1.7)); set('leavesB', .026 * W(2.6));
+  // the hanging pieces swing like pendulums: longer chains swing slower; tapped bells ring hard
+  const imp = since('impact'), gu = since('gust');
+  LL_SPR.forEach(([, a, , py, , , , y1], j) => {
+    const per = .9 + (y1 - py) / 45, kind = a.replace(/\d.*$/, ''), hit = since(a);
+    P[j * 4] = (kind === 'diya' ? .03 : .045) * llSn(t, per * 1.6, j * .37) + .012 * W(j)
+      + (kind === 'bell' ? .34 : kind === 'diya' ? .12 : .22) * llDk(hit, 2.4) * Math.sin(2 * Math.PI * hit / per)
+      + .18 * llDk(imp, 2) * Math.sin(2 * Math.PI * imp / per + j) + .08 * llDk(gu, 1.8) * Math.sin(2 * Math.PI * gu / per + j * .7);
+  });
+  let k = 0;   // diya flames ride their lamps and flicker; a tapped diya flares
+  LL_SPR.forEach(([, a, px, py, , , , , fl], j) => { if (!fl) return; const ang = P[j * 4], c = Math.cos(ang), s = Math.sin(ang), flare = 1 + 1.6 * llPulse(since(a), 1.4);
+    fl.forEach(([fx, fy]) => { const ox = fx - px, oy = fy - py, i = k++ * 4;
+      F[i] = px + c * ox - s * oy; F[i + 1] = py + s * ox + c * oy; F[i + 2] = (.32 + .1 * Math.sin(t * 11 + k * 3) + .06 * Math.sin(t * 23 + k)) * flare; F[i + 3] = 26 * flare; }); });
+  I.wind = W(4);
+}
+
+/* ---- the 2D layer: petals, butterflies, bell glints, the clapperboard's ACTION! ---- */
+const LL_PETAL = ['#F7931E', '#FFB627', '#E8590C', '#FFD166'];
+function llPetal(I, x, y, burst) { if (I.pet.length > 60) return; I.pet.push({x: x + (Math.random() - .5) * 8, y, vx: (Math.random() - .5) * (burst ? 60 : 10), vy: 18 + Math.random() * 22 + (burst ? 10 : 0),
+  a: Math.random() * 6, va: (Math.random() - .5) * 5, s: 4 + Math.random() * 3, c: LL_PETAL[Math.floor(Math.random() * 4)], ph: Math.random() * 6}); }
+function llBfly(ctx, o, c1, c2) {
+  for (const sd of [-1, 1]) { ctx.save(); ctx.scale(sd * (.18 + .82 * o), 1);
+    const gr = ctx.createLinearGradient(0, 0, 14, 0); gr.addColorStop(0, c2); gr.addColorStop(1, c1); ctx.fillStyle = gr; ctx.strokeStyle = 'rgba(30,20,10,.75)'; ctx.lineWidth = .8;
+    ctx.beginPath(); ctx.moveTo(0, -1); ctx.bezierCurveTo(6, -12, 15, -11, 14, -3); ctx.bezierCurveTo(13, 1, 6, 1, 0, 1); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, 1); ctx.bezierCurveTo(9, 2, 10, 10, 5, 10); ctx.bezierCurveTo(2, 10, 1, 6, 0, 3); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(10, -6, 1.3, 0, 7); ctx.fill(); ctx.restore(); }
+  ctx.fillStyle = '#2a1a10'; ctx.beginPath(); ctx.ellipse(0, 1, 1.3, 6, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(-3, -9); ctx.moveTo(0, -4); ctx.lineTo(3, -9); ctx.stroke();
+}
+function llFx(I, t, dt) {
+  const x = I.fx, cw = I.fxc.width, sc = cw / LLW; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cw, I.fxc.height); x.setTransform(sc, 0, 0, sc, 0, 0);
+  if (t - I.lastPetal > 1.5) { I.lastPetal = t; const m = LL_MARIGOLD[Math.floor(Math.random() * LL_MARIGOLD.length)]; llPetal(I, m[0], m[1]); }
+  I.pet = I.pet.filter(p => { p.vx += (I.wind * 14 - p.vx) * Math.min(1, dt * 1.5); p.x += (p.vx + 7 * Math.sin(t * 2 + p.ph)) * dt; p.y += p.vy * dt; p.a += p.va * dt; return p.y < LLH + 10; });
+  for (const p of I.pet) { x.save(); x.globalAlpha = Math.min(1, (LLH + 10 - p.y) / 40); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c;
+    x.beginPath(); x.ellipse(0, 0, p.s, p.s * .55 * Math.abs(Math.cos(p.a * 1.7)) + .6, 0, 0, 7); x.fill(); x.restore(); }
+  for (const b of I.bf) {
+    if (b.st === 'perch') { b.ph += dt * 4; if (t > b.until) { b.st = 'fly'; b.tg = LL_PERCH[Math.floor(Math.random() * LL_PERCH.length)]; } }
+    else { b.ph += dt * 52; const dx = b.tg[0] - b.x, dy = b.tg[1] - b.y, dd = Math.hypot(dx, dy) || 1, sp = 75;
+      const wx = Math.sin(t * 2.3 + b.k) * 40, wy = Math.cos(t * 1.9 + b.k * 2) * 40;
+      b.vx += ((dx / dd) * sp + wx - b.vx) * Math.min(1, dt * 2.4); b.vy += ((dy / dd) * sp + wy - b.vy) * Math.min(1, dt * 2.4);
+      b.x += b.vx * dt; b.y += b.vy * dt; b.ang = Math.atan2(b.vy, b.vx) + Math.PI / 2;
+      if (dd < 8) { b.st = 'perch'; b.until = t + 1.5 + Math.random() * 2.5; } }
+    const o = b.st === 'fly' ? Math.abs(Math.cos(b.ph)) : .55 + .45 * Math.abs(Math.cos(b.ph));
+    x.save(); x.translate(b.x, b.y); x.rotate(b.st === 'fly' ? b.ang : b.rest); llBfly(x, o, b.c1, b.c2); x.restore(); }
+  I.gl2 = I.gl2.filter(g => t - g.t < .5);
+  for (const g of I.gl2) { const k = Math.sin(Math.PI * (t - g.t) / .5), s = 11 * k; x.save(); x.globalCompositeOperation = 'lighter'; x.translate(g.x, g.y); x.rotate(.3);
+    x.fillStyle = 'rgba(255,245,200,.95)'; x.beginPath(); x.moveTo(0, -s); x.lineTo(s * .18, -s * .18); x.lineTo(s, 0); x.lineTo(s * .18, s * .18); x.lineTo(0, s); x.lineTo(-s * .18, s * .18); x.lineTo(-s, 0); x.lineTo(-s * .18, -s * .18); x.fill(); x.restore(); }
+  const ac = t - (I.ev.clap === undefined ? -9 : I.ev.clap);
+  if (ac < 1.1) { x.save(); x.globalAlpha = Math.min(1, (1.1 - ac) * 3); x.translate(722, 330 - ac * 30); x.rotate(-.12); x.font = '400 34px GolaHand,Bangers,Impact,sans-serif';
+    x.textAlign = 'center'; x.lineWidth = 6; x.strokeStyle = '#111'; x.strokeText('ACTION!', 0, 0); x.fillStyle = '#FFD23F'; x.fillText('ACTION!', 0, 0); x.restore(); }
+}
+
+/* ---- one living logo in a host element ---- */
+function livingLogo(host, opt = {}) {
+  host.classList.add('llw'); host.innerHTML = `<img src="${LL_SRC}" alt="గోల 2027" decoding="async">`;
+  if (RM() || PRINT) return null;
+  LLX.list.filter(i => !i.wrap.isConnected).forEach(i => i.destroy());
+  const cv = document.createElement('canvas'), fxc = document.createElement('canvas'); cv.className = 'll'; fxc.className = 'llfx';
+  cv.setAttribute('aria-hidden', 'true'); fxc.setAttribute('aria-hidden', 'true');
+  const glo = {alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power'};
+  let gl = null; try { gl = cv.getContext('webgl2', glo) || cv.getContext('webgl', glo) || cv.getContext('experimental-webgl', glo); } catch (e) {}
+  if (!gl) return null;
+  const maxU = gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS) || 64, n = Math.max(0, Math.min(LL_REG.length, maxU - LL_SPR.length - 5 - 6));
+  const hp = ((gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT) || {}).precision || 0) > 0;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  let pr;
+  try { pr = gl.createProgram();
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}'));
+    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, llFrag(n, hp))); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+  } catch (e) { console.warn('living logo:', e); const lc = gl.getExtension('WEBGL_lose_context'); if (lc) lc.loseContext(); return null; }
+  gl.useProgram(pr);
+  const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const al = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(al); gl.vertexAttribPointer(al, 2, gl.FLOAT, false, 0, 0);
+  const uM = gl.getUniformLocation(pr, 'M'), uP = gl.getUniformLocation(pr, 'P'), uF = gl.getUniformLocation(pr, 'F'), uQ = gl.getUniformLocation(pr, 'Q');
+  gl.uniform1i(gl.getUniformLocation(pr, 'B'), 0); gl.uniform1i(gl.getUniformLocation(pr, 'Sp'), 1);
+  const I = {wrap: host, cv, fxc, fx: null, gl, n, alive: true, running: false, ready: false, ev: {}, nx: {}, ix: {}, reg: {}, pet: [], gl2: [], lastPetal: 0, wind: 0,
+    U: new Float32Array(Math.max(n, 1) * 4), P: new Float32Array(LL_SPR.length * 4), F: new Float32Array(20), Q: new Float32Array(4), t0: performance.now(), tl: 0, raf: 0,
+    bf: [{x: 600, y: 150, vx: 0, vy: 0, st: 'perch', until: 1.2, rest: -.4, ph: 0, k: 1, c1: '#F77F00', c2: '#FCBF49', tg: LL_PERCH[0]},
+      {x: 150, y: 100, vx: 0, vy: 0, st: 'perch', until: 2.6, rest: .5, ph: 2, k: 4, c1: '#1B6CA8', c2: '#9AD1F5', tg: LL_PERCH[2]}]};
+  LL_REG.slice(0, n).forEach((r, i) => { I.reg[r[0]] = i; I.U[i * 4 + 3] = 1; });
+  for (let i = 0; i < 5; i++) I.F[i * 4 + 3] = 1;
+  host.append(cv, fxc); I.fx = fxc.getContext('2d');
+  const now = () => (performance.now() - I.t0) / 1000;
+  const size = () => { const w = host.clientWidth || 1, dpr = Math.min(window.devicePixelRatio || 1, 2), W = Math.round(w * dpr), H = Math.round(w * LLH / LLW * dpr);
+    if (cv.width !== W || cv.height !== H) { cv.width = fxc.width = W; cv.height = fxc.height = H; gl.viewport(0, 0, W, H); } };
+  const draw = t => { size(); llPose(I, t); gl.uniform4fv(uM, I.U); gl.uniform4fv(uP, I.P); gl.uniform4fv(uF, I.F); gl.uniform4fv(uQ, I.Q);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+  const frame = () => { I.raf = 0; if (!I.alive) return; if (!host.isConnected) return I.destroy(); if (!I.running) return;
+    const t = now(), dt = Math.min(.05, Math.max(0, t - I.tl)); I.tl = t; draw(t); llFx(I, t, dt); I.raf = requestAnimationFrame(frame); };
+  I.start = () => { if (!I.alive || !I.ready || I.running) return; I.running = true; I.tl = now(); I.raf = requestAnimationFrame(frame); };
+  I.stop = () => { I.running = false; if (I.raf) cancelAnimationFrame(I.raf); I.raf = 0; };
+  I.destroy = () => { if (!I.alive) return; I.stop(); I.alive = false; try { io.disconnect(); } catch (e) {} const lc = gl.getExtension('WEBGL_lose_context'); if (lc) lc.loseContext();
+    LLX.list = LLX.list.filter(x => x !== I); };
+  I.react = (a, quiet) => { const t = now(); I.ev[a] = t;
+    const sp = LL_SPR.find(s => s[1] === a);
+    if (sp && /^bell/.test(a)) I.gl2.push({x: sp[2], y: sp[7] - 3, t});
+    if (sp && /^garland/.test(a)) for (let i = 0; i < 10; i++) llPetal(I, sp[2], sp[7] - 4, true);
+    if (a === 'gust' || a === 'impact') { for (let i = 0; i < (a === 'impact' ? 22 : 10); i++) { const m = LL_MARIGOLD[i % LL_MARIGOLD.length]; llPetal(I, m[0], m[1] - Math.random() * 30, true); }
+      I.bf.forEach(b => { b.st = 'fly'; b.tg = LL_PERCH[Math.floor(Math.random() * LL_PERCH.length)]; }); }
+    if (quiet) return;
+    if (sp) llSound(/^bell/.test(a) ? 'bell' : /^diya/.test(a) ? 'whoosh' : /^garland/.test(a) ? 'ghungroo' : 'knock', 40 / (sp[7] - sp[3] + 8));
+    else if (/^parrot/.test(a)) llSound('chirp'); else llSound(LL_SND[a]);
+  };
+  I.impact = () => { I.react('impact', true); [['bell1', 0], ['bell0', 140], ['bell7c', 300]].forEach(([b, d]) => setTimeout(() => { if (I.alive) I.react(b); }, d)); };
+  I.reacting = a => a in I.ev && now() - I.ev[a] < 2.5;
+  I.spriteAngles = () => Array.from({length: LL_SPR.length}, (_, j) => I.P[j * 4]);
+  I.petals = () => I.pet.length;
+  I.probe = rects => { draw(now()); const W = cv.width, H = cv.height, px = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    let cov = 0; for (let i = 3; i < px.length; i += 16) if (px[i] > 128) cov++; const out = {cov: cov / (px.length / 16), m: {}};
+    for (const k in rects || {}) { const [x, y, w, h] = rects[k], s = W / LLW, x0 = Math.round(x * s), x1 = Math.round((x + w) * s), y0 = Math.round(y * s), y1 = Math.round((y + h) * s), sum = [0, 0, 0, 0], lum = []; let c = 0;
+      for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { const i = ((H - 1 - yy) * W + xx) * 4; for (let j = 0; j < 4; j++) sum[j] += px[i + j] / 255; lum.push((px[i] + px[i + 1] + px[i + 2]) / 3); c++; }
+      out.m[k] = sum.map(v => v / Math.max(c, 1)); out.px = out.px || {}; out.px[k] = lum; }
+    return out; };
+  if (opt.tap) host.addEventListener('click', e => { const r = host.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * LLW, y = (e.clientY - r.top) / r.height * LLH;
+    const hit = LL_HIT.find(([, cx, cy, rx, ry]) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1); e.stopPropagation(); buzz(6);
+    I.bf.forEach(b => { if (Math.hypot(b.x - x, b.y - y) < 70) { b.st = 'fly'; b.tg = LL_PERCH[Math.floor(Math.random() * LL_PERCH.length)]; } });
+    I.react(hit ? hit[0] : 'gust'); });
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); I.stop(); I.alive = false; host.classList.remove('live'); });
+  const io = new IntersectionObserver(es => es.forEach(x => (x.isIntersecting && !document.hidden ? I.start() : I.stop())));
+  llAssets().then(({base, spr}) => {
+    if (!I.alive) return;
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    [base, spr].forEach((c, i) => { const tx = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tx);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+      [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(p => gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE));
+      [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(p => gl.texParameteri(gl.TEXTURE_2D, p, gl.LINEAR)); });
+    I.ready = true; draw(now()); host.classList.add('live'); io.observe(host);
+  }).catch(e => { console.warn('living logo assets', e); I.destroy(); cv.remove(); fxc.remove(); });
+  LLX.list.push(I);
+  return I;
+}
+document.addEventListener('visibilitychange', () => LLX.list.forEach(i => (document.hidden ? i.stop() : i.wrap.getClientRects().length && i.start())));
+
+/* ---------- the opening's music (v34) ----------
+   An original loop (opening-loop.m4a, made by tools/opening_music.py) plays from "Tap to start the show" until the birthday
+   is submitted, then fades out. It also fades if the show closes another way. Only with sound on, and only after a tap. */
+const OPEN_MUSIC = 'opening-loop.m4a', OPEN_LOOP = 9.6;
+const OM = {state: 'idle', src: null, g: null, ab: null, buf: null, loading: null};
+const omPreload = () => OM.loading || (OM.loading = fetch(OPEN_MUSIC).then(r => (r.ok ? r.arrayBuffer() : null)).then(ab => (OM.ab = ab)).catch(() => null));
+async function omPlay() {
+  if (!sfxOn || OM.state === 'playing' || OM.state === 'starting') return;
+  OM.state = 'starting';
+  const a = actx(); if (!a) { OM.state = 'idle'; return; }
+  try {
+    if (!OM.buf) { const ab = OM.ab || await omPreload(); if (!ab) throw new Error('no music');
+      OM.buf = await new Promise((ok, no) => a.decodeAudioData(ab.slice(0), ok, no)); }
+  } catch (e) { OM.state = 'idle'; return; }
+  if (OM.state !== 'starting') return;            // the show ended while it loaded
+  const s = a.createBufferSource(), g = a.createGain(), t = a.currentTime;
+  s.buffer = OM.buf; s.loop = true; s.loopStart = 0; s.loopEnd = Math.min(OM.buf.duration, OPEN_LOOP);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.55, t + .6);
+  s.connect(g).connect(a.destination); s.onended = () => { if (OM.src === s) OM.state = 'ended'; }; s.start(t);
+  OM.src = s; OM.g = g; OM.state = 'playing';
+}
+function omStop(fade = .9) {
+  if (OM.state === 'starting') { OM.state = 'stopped'; return; }
+  if (OM.state !== 'playing' || !AC) return;
+  OM.state = 'stopped'; const t = AC.currentTime, g = OM.g.gain;
+  g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + fade); try { OM.src.stop(t + fade + .05); } catch (e) {}
+}
+
 /* ---------- the theatre opening (replaced the film-leader countdown) ----------
    First time: a red curtain ("Tap to start the show": the tap also lets the sounds play), the censor certificate with a
    PASSED stamp, then the mass-entry logo with whistles, rays and paper rain, then your birthday and its countdown.
@@ -3267,7 +3656,8 @@ function intro(force) {
   const ask = !myBday() && (full || store.get('dobAsks', 0) < 2);
   if (RM() && !ask) return;
   const el = document.createElement('div'); el.id = 'intro'; const T = [], at = (ms, f) => T.push(setTimeout(f, ms));
-  const finish = () => { T.forEach(clearTimeout); if (el.classList.contains('out')) return; el.classList.add('out');
+  if (full || ask) omPreload();
+  const finish = () => { T.forEach(clearTimeout); omStop(.6); if (el.classList.contains('out')) return; el.classList.add('out');
     setTimeout(() => { el.remove(); countdown(); speakAuto.t = setTimeout(() => speakAuto(cur), 900); }, 450); };
   const end = () => { T.forEach(clearTimeout); ask ? dobAsk(el, finish) : finish(); };
   document.body.appendChild(el);
@@ -3275,16 +3665,17 @@ function intro(force) {
   if (full) store.set('introFull', true);
   const paper = Array.from({length: 46}, (_, i) => `<i style="left:${(i * 37) % 100}%;background:${['#FFD23F', '#fff', '#2EC4B6', '#FF8FB1', '#E5302A', '#9B5DE5'][i % 6]};--d:${(2.2 + (i % 7) * .25).toFixed(2)}s;--w:${((i * 53) % 90) / 100}s;--x:${((i % 5) - 2) * 14}vw;--r:${360 + (i % 4) * 180}deg"></i>`).join('');
   el.innerHTML = `<i class="grain"></i>
-    <div class="burst"><i class="rays"></i><div class="lg"><i class="te" role="img" aria-label="గోల"></i><b>2027</b><em>Mana gang. Mana gola.</em></div><div class="paper">${paper}</div></div>
+    <div class="burst"><i class="rays"></i><div class="lg"><div data-ll></div><em>Mana gang. Mana gola.</em></div><div class="paper">${paper}</div></div>
     ${full ? `<div class="cert"><h3>CENTRAL BOARD OF GANG CERTIFICATION</h3><p class="no">Certificate No. GOLA/2027/365</p>
       <dl><dt>Title</dt><dd>గోల 2027 (Telugu)</dd><dt>Certificate</dt><dd>U/A · Unlimited Atrocity</dd><dt>Length</dt><dd>365 days · 12 reels</dd>
       <dt>Language</dt><dd>Telugu, English, WhatsApp forwards</dd><dt>Certified for</dt><dd>Mana gang matrame</dd><dt>Examined by</dt><dd>The gang's laziest member (asleep)</dd></dl>
       <span class="stamp">PASSED</span></div>
       <i class="cur l"></i><i class="cur r"></i><div class="marq">GOLA TALKIES · 70MM · DTS</div><button class="go">🎬 Tap to start the show</button>` : ''}
     <i class="flash"></i><button class="skip" aria-label="Skip the opening">Skip ›</button>`;
-  const mass = t => { at(t, () => { el.classList.add('mass'); snd('slam'); buzz(40); }); at(t + 250, () => snd('whistle')); at(t + 600, () => snd('dhol')); };
+  const logo = livingLogo(el.querySelector('[data-ll]'));
+  const mass = t => { at(t, () => { el.classList.add('mass'); snd('slam'); buzz(40); }); at(t + 250, () => snd('whistle')); at(t + 520, () => logo && logo.impact()); at(t + 600, () => snd('dhol')); };
   let started = false;
-  const start = () => { if (started) return; started = true; el.classList.add('open'); snd('projector');
+  const start = () => { if (started) return; started = true; el.classList.add('open'); snd('projector'); omPlay();
     at(700, () => el.classList.add('cert-on')); at(1900, () => { el.classList.add('stamped'); snd('slam'); buzz(25); }); mass(3300); at(5900, end); };
   el.querySelector('.skip').addEventListener('click', e => { e.stopPropagation(); end(); });
   el.addEventListener('click', e => { if (el.classList.contains('asking')) return; if (full && !started) return start(); end(); });
@@ -3305,7 +3696,7 @@ function dobAsk(el, finish) {
   m.addEventListener('change', () => { const n = m.value ? new Date(2028, +m.value, 0).getDate() : 31, v = d.value; d.innerHTML = `<option value="">Day</option>${opt(n, i => i + 1)}`; if (v && +v <= n) d.value = v; ok(); });
   d.addEventListener('change', ok); box.addEventListener('click', e => e.stopPropagation());
   box.querySelector('[data-doblater]').addEventListener('click', finish);
-  go.addEventListener('click', () => { const md = `${m.value}-${d.value}`; if (!MMDD.test(md)) return; store.set('dob', md); dobTick(box, md, finish); });
+  go.addEventListener('click', () => { const md = `${m.value}-${d.value}`; if (!MMDD.test(md)) return; store.set('dob', md); omStop(); dobTick(box, md, finish); });
 }
 function dobTick(box, md, finish) {
   snd('chime'); buzz(30);
@@ -3802,7 +4193,7 @@ async function notifSheet() {
    ${ln ? '' : '<p class="sub">While GOLA is open in your browser, alarms still ring with sound.</p>'}`, '#111');
 }
 if (NATIVE) setTimeout(() => { radarSync(false); dailySync(); extraSync(); }, 3000);
-window.__gola = {push: {seal: o => wpSeal(o), plan: () => wpPlan(), sync: () => wpSync()}, uiSoundFor, notifSheet, closeSheet: () => closeSheet(), sfx: () => Object.keys(SFX),   // test hooks
+window.__gola = {ll: LLX, music: () => ({state: OM.state, loop: !!(OM.src && OM.src.loop), dur: OM.buf ? OM.buf.duration : 0, gain: OM.g ? OM.g.gain.value : 0}), push: {seal: o => wpSeal(o), plan: () => wpPlan(), sync: () => wpSync()}, uiSoundFor, notifSheet, closeSheet: () => closeSheet(), sfx: () => Object.keys(SFX),   // test hooks
   gang: {nWeekly: () => nWeekly(), reactSet, reactsFor, quizOptions, quizWeek, quizPeople, quizWeekCanvas, quizVote, widgetSync, devId, gangNewCode, gangIdOf, gangKeyOf, gSeal, gOpen, gAdminNew, gSign, gVerify, gangsList, gangsSave, gState, gStateSave, gMerge, cardOf, gangPeople, people: () => people(), bdayMembers: () => bdayMembers(), GS, startGang, joinGang, gangLeave, gangRemove, mqtt: mqttConn, gangsSheet: n => gangsSheet(n), cdLabel, countdown: () => countdown(), wishSheet: n => wishSheet(n), bdayNotifs, extraSync: () => extraSync(), quizFor, quizVotes: (g, d) => quizVotes(g, d), quizSheet: g => quizSheet(g), quizStreak: () => quizStreak(), releasesSheet: () => releasesSheet(), renderNow: () => render()}};
 if (NATIVE) setTimeout(async () => { const ln = LN(); if (!ln || store.get('nAsked', false) || document.querySelector('.sheet.on') || document.getElementById('intro') || document.getElementById('bdto')) return;
   try { if ((await ln.checkPermissions()).display === 'granted') return store.set('nAsked', true); } catch (e) { return; } store.set('nAsked', true); notifSheet(); }, 9000);
@@ -4927,8 +5318,9 @@ setTimeout(hints, 2500);
 function yearSheet(q) {
   const rows = D.months.map((m, i) => { const cards = m.events.filter(e => cardFor(e.date) === e), done = cards.filter(e => cutKey(e.date)).length, lw = radarAll().filter(r => r.month === m.month).length;
     return `<button class="ym" data-ygo="${i}" style="--bg:${m.theme.bg};--bg2:${m.theme.bg2 || m.theme.bg};--on:${m.theme.onBg}"><b class="comic">${esc(m.tag.split(' ')[0])}</b><span class="te">${esc(m.name.te)}</span><small>${cards.length} cards${done < cards.length ? ` · ${done} drawn` : ''}</small><small>${lw ? `🏖 ${lw}` : '&nbsp;'}</small>${i === cur ? '<i class="ycur">you are here</i>' : ''}</button>`; }).join('');
-  openSheet(sheetHead('2027 at a glance <span class="te">సంవత్సరం మొత్తం</span>') + `<label class="ysearch"><span aria-hidden="true">🔎</span><input id="yq" type="search" placeholder="Search: Prabhas, Holi, Pushpa, biryani…" autocomplete="off" value="${esc(q || '')}"></label><div id="yres"></div><div class="ygrid">${rows}</div>`);
+  openSheet(sheetHead('2027 at a glance <span class="te">సంవత్సరం మొత్తం</span>') + `<div class="llstage"><div data-ll></div><p class="llhint">Tap anyone in the logo: the elephant, the bells, the peacock, the drummer…</p></div><label class="ysearch"><span aria-hidden="true">🔎</span><input id="yq" type="search" placeholder="Search: Prabhas, Holi, Pushpa, biryani…" autocomplete="off" value="${esc(q || '')}"></label><div id="yres"></div><div class="ygrid">${rows}</div>`);
   const inp = document.getElementById('yq'); inp.addEventListener('input', () => ySearch(inp.value)); if (q) ySearch(q);
+  const ll = shb.querySelector('.llstage [data-ll]'); if (ll) livingLogo(ll, {tap: true});
 }
 function ySearch(q) {
   const box = document.getElementById('yres'), t = q.trim().toLowerCase(); if (!box) return; if (t.length < 2) { box.innerHTML = ''; return; }
