@@ -616,6 +616,15 @@ html.print .top,html.print .dock,html.print #tip,html.print .xtra,html.print .dl
   -webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:0 12px 34px rgba(0,0,0,.28);translate:-50% -150%;transition:translate .45s cubic-bezier(.2,1.2,.4,1);pointer-events:none;font-family:system-ui,-apple-system,sans-serif}
 #nban.on{translate:-50% 0}#nban img{width:38px;height:38px;border-radius:10px;flex:none}#nban small{display:block;font-size:11px;opacity:.6;font-weight:600}#nban b{display:block;font-size:14px;line-height:1.25}
 #nban p{margin:2px 0 0;font-size:13px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.grow .gh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.grow .gh b{font-size:17px}.grow .gh i{font-size:12px;opacity:.7}.grow .gcode{margin:4px 0 8px}.grow .gcode b{letter-spacing:.06em;user-select:all}
+.grow2{display:flex;gap:8px;margin-top:8px}.grow2 input{flex:1;min-width:0;font:600 16px GolaSans,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid rgba(0,0,0,.2);background:#fff;color:#111}
+.gtabs{margin:0 0 10px;flex-wrap:wrap}.gtabs .chip[aria-pressed=true]{background:#111;color:#fff}.credits li .gx{margin-left:auto;min-height:32px;padding:4px 10px;font-size:12px}.credits li{display:flex;align-items:center;gap:8px}
+.wwall{margin:10px auto 4px;max-width:420px;background:rgba(255,255,255,.94);color:#111;border-radius:18px;padding:10px 14px;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.wwall .ww-h{display:block;font-size:16px;margin-bottom:4px}.wwall ul{margin:0;padding:0;list-style:none;max-height:30vh;overflow:auto}.wwall li{padding:6px 0;border-top:1px dashed rgba(0,0,0,.15);font-size:14px;line-height:1.3}
+.wwall li:first-child{border-top:0}.wfirst{display:inline-block;font-size:11px;font-weight:800;background:#FFD23F;border-radius:999px;padding:1px 7px;margin-right:6px}
+.wstarters{margin-top:8px;flex-wrap:wrap}.wstarters .chip{background:rgba(0,0,0,.07);color:inherit;text-align:left}
+textarea[name=wish]{width:100%;box-sizing:border-box;font:600 16px GolaSans,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid rgba(0,0,0,.2);resize:none}
+.nmid{margin:0 0 8px;font-size:14px}.nmid span{flex:1}
 html.print .pager{position:static!important;display:block!important;overflow:visible!important;height:auto!important;inset:auto!important}
 html.print .page:last-child{break-after:auto;page-break-after:auto}
 html.print .page{width:560px!important;height:794px!important;min-height:0!important;overflow:hidden!important;padding:12px 14px 12px!important;break-after:page;page-break-after:always;flex:none;scroll-snap-align:none}
@@ -1098,6 +1107,193 @@ async function openVault(code) {
   } catch (e) { return null; }
 }
 const joined = () => !!(vault && meGet());
+// ---- Gangs: codes, keys, sealing. Gang data travels over the relay sealed with a key made from the gang code. ----
+// One id per device, shared with Exploding Banisa.
+const devId = () => { const q = /[?&]ebpid=([a-z0-9]{8})\b/.exec(location.search); if (q) return q[1]; let v = store.get('eb:pid', ''); if (!/^[a-z0-9]{8}$/.test(v)) { v = Math.random().toString(36).slice(2, 10).padEnd(8, '0'); store.set('eb:pid', v); } return v; };
+const GANG_ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ', GANG_V = 'gola-gang-v1';
+const b64e8 = u => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); };
+function gangNewCode() { const r = crypto.getRandomValues(new Uint8Array(8)), c = [...r].map(x => GANG_ABC[x % GANG_ABC.length]).join(''); return `GOLA-${c.slice(0, 4)}-${c.slice(4)}`; }
+async function gangIdOf(code) { const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(GANG_V + ':' + normCode(code)))); return [...h.slice(0, 8)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+const gKeys = {};
+async function gangKeyOf(code) {
+  const id = await gangIdOf(code); if (gKeys[id]) return gKeys[id];
+  let raw = store.get('gkey:' + id, '');
+  if (!raw) { const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(normCode(code)), 'PBKDF2', false, ['deriveBits']);
+    raw = b64e8(new Uint8Array(await crypto.subtle.deriveBits({name: 'PBKDF2', salt: new TextEncoder().encode(GANG_V + ':' + id), iterations: 150000, hash: 'SHA-256'}, base, 256))); store.set('gkey:' + id, raw); }
+  return (gKeys[id] = await crypto.subtle.importKey('raw', b64u(raw), 'AES-GCM', false, ['encrypt', 'decrypt']));
+}
+async function gSeal(key, obj) { const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, key, new TextEncoder().encode(JSON.stringify(obj)))), out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12); return b64e8(out); }
+async function gOpen(key, txt) { try { const u = b64u(String(txt)); if (u.length < 29) return null; const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: u.slice(0, 12)}, key, u.slice(12)), o = JSON.parse(new TextDecoder().decode(pt)); return o && typeof o === 'object' ? o : null; } catch (e) { return null; } }
+// The gang's creator signs removals; everyone checks them with the creator's public key from the gang's meta.
+const ECDSA = {name: 'ECDSA', namedCurve: 'P-256'}, ESIG = {name: 'ECDSA', hash: 'SHA-256'};
+async function gAdminNew() { const k = await crypto.subtle.generateKey(ECDSA, true, ['sign', 'verify']); return {pub: await crypto.subtle.exportKey('jwk', k.publicKey), priv: await crypto.subtle.exportKey('jwk', k.privateKey)}; }
+async function gSign(priv, text) { const k = await crypto.subtle.importKey('jwk', priv, ECDSA, false, ['sign']); return b64e8(new Uint8Array(await crypto.subtle.sign(ESIG, k, new TextEncoder().encode(text)))); }
+// ---- Gangs on this phone: the list, each gang's state (meta, member cards, wishes, removals), merging ----
+const gangsList = () => store.get('gangs', []);
+const gangsSave = xs => store.set('gangs', xs);
+const gState = id => { const s = store.get('gang:' + id, null) || {}; return {meta: s.meta || null, members: s.members || {}, wishes: s.wishes || {}, removed: s.removed || {}}; };
+const gStateSave = (id, st) => store.set('gang:' + id, st);
+const MID = /^[a-z0-9]{8}$/, MMDD = /^\d\d-\d\d$/;
+// Newest card / wish / removal wins; the gang's first meta stays. A removal hides that member's card and wishes
+// (older ones can't bring them back). Returns whether anything changed.
+function gMerge(st, kind, key, o) {
+  if (!o || typeof o !== 'object') return false;
+  const at = x => +x || 0, gone = id => st.removed[id] && at(st.removed[id].at);
+  if (kind === 'meta') { if (typeof o.name !== 'string' || (st.meta && at(st.meta.created) <= at(o.created))) return false; st.meta = {v: 1, name: o.name.slice(0, 30), created: at(o.created), by: o.by, adminPub: o.adminPub}; return true; }
+  if (kind === 'm') { if (!MID.test(key) || o.id !== key || typeof o.nick !== 'string' || !MMDD.test(o.birthday || '')) return false;
+    if (gone(key) && (st.removed[key].sig || at(o.updated) <= gone(key))) return false; const old = st.members[key]; if (old && at(old.updated) >= at(o.updated)) return false; st.members[key] = cleanCard(o); return true; }
+  if (kind === 'w') { const [to, from] = String(key).split('/'); if (!MID.test(to || '') || !MID.test(from || '') || o.to !== to || o.from !== from || typeof o.text !== 'string') return false;
+    if ((gone(from) && at(o.at) <= gone(from)) || (gone(to) && at(o.at) <= gone(to))) return false; const old = st.wishes[key]; if (old && at(old.at) >= at(o.at)) return false;
+    st.wishes[key] = {v: 1, to, from, nick: String(o.nick || '').slice(0, 20), text: o.text.slice(0, 140), at: at(o.at)}; return true; }
+  if (kind === 'x') { if (!MID.test(key) || o.id !== key) return false; const old = st.removed[key]; if (old && at(old.at) >= at(o.at)) return false;
+    st.removed[key] = o; if (st.members[key] && at(st.members[key].updated) <= at(o.at)) delete st.members[key];
+    for (const [k, w] of Object.entries(st.wishes)) if ((w.from === key || w.to === key) && at(w.at) <= at(o.at)) delete st.wishes[k]; return true; }
+  return false;
+}
+// Cards from the relay are cleaned before anything uses them: text stays text, with the casting call's lengths.
+const CARD_LEN = {nick: 20, alias: 20, based: 20, hero: 30, film: 40, dialogue: 60, comfort: 40, move: 50};
+function cleanCard(o) {
+  const c = {v: 1, id: o.id, updated: +o.updated || 0, nick: String(o.nick).slice(0, 20), birthday: o.birthday};
+  for (const [k, n] of Object.entries(CARD_LEN)) if (k !== 'nick' && typeof o[k] === 'string' && o[k].trim()) c[k] = o[k].slice(0, n);
+  if (Array.isArray(o.vibes)) c.vibes = o.vibes.filter(v => typeof v === 'string').slice(0, 2).map(v => v.slice(0, 20));
+  const lv = Math.round(+o.level); if (lv >= 1 && lv <= 5) c.level = lv; if (/^\d{6}$/.test(String(o.av || ''))) c.av = String(o.av);
+  return c;
+}
+// What the gang sees of you: never your pet peeve or "off-limits".
+const CARD_KEYS = ['nick', 'alias', 'birthday', 'based', 'hero', 'vibes', 'film', 'dialogue', 'comfort', 'move', 'level'];
+const cardOf = me => { const c = {v: 1, id: devId(), updated: Date.now()}; for (const k of CARD_KEYS) if (me && me[k] != null && me[k] !== '') c[k] = me[k]; const av = store.get('eb:av', ''); if (/^\d{6}$/.test(String(av))) c.av = String(av); return c; };
+const pKey = p => String(p.nick || '').toLowerCase() + '|' + (p.birthday || '');
+// Everyone in every gang you're in, once each (same nick + birthday = same person), without you.
+function gangPeople() {
+  const mine = devId(), me = meGet(), out = new Map();
+  for (const g of gangsList()) { const st = gState(g.id), gname = (st.meta && st.meta.name) || g.name || 'Gang';
+    for (const [mid, c] of Object.entries(st.members)) {
+      if (mid === mine || st.removed[mid] || !c || typeof c.nick !== 'string' || !MMDD.test(c.birthday || '')) continue;
+      const p = {nick: c.nick.slice(0, 20), birthday: c.birthday === '02-29' ? '02-28' : c.birthday}, k = pKey(p);
+      if (me && pKey(me) === k) continue;
+      const have = out.get(k); if (have) { if (!have.gangs.includes(gname)) have.gangs.push(gname); continue; }
+      out.set(k, {...p, alias: c.alias || undefined, fan: c.hero || undefined, roast: ccFill(CC().roastByLevel[Math.min(4, Math.max(0, (+c.level || 3) - 1))], c), refs: [], gangs: [gname], gid: g.id, mid, av: c.av, synced: true}); } }
+  return [...out.values()];
+}
+// ---- Gang sync over the relay: retained, sealed messages; every phone keeps the whole gang and re-shares it ----
+const GANG_T = 'gola2027-gang-v1/';
+const GS = {status: 'off', onChange: [], conns: new Map(), seen: new Set(), closed: true, q: Promise.resolve(), px: {}, outbox: new Map()};
+GS.urls = () => { const q = /[?&]ebbroker=([^&]+)/.exec(location.search); return q ? [decodeURIComponent(q[1])] : ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt']; };
+GS.upd = () => { GS.status = GS.conns.size ? 'on' : GS.closed ? 'off' : 'connecting'; };
+GS.start = () => { if (inClaude() || !GS.closed || !gangsList().length || typeof mqttConn !== 'function') return; GS.closed = false; GS.upd(); GS.urls().forEach(GS.connect); };
+GS.stop = () => { GS.closed = true; clearTimeout(GS.rt); for (const c of GS.conns.values()) c.close(); GS.conns.clear(); GS.upd(); };
+GS.connect = url => mqttConn(url, {clientId: 'golag-' + devId() + '-' + Math.random().toString(36).slice(2, 6), timeout: 7000, onMsg: (t, m) => { GS.q = GS.q.then(() => GS.onMsg(t, m)).catch(() => {}); },
+    onClose: () => { GS.conns.delete(url); GS.upd(); if (!GS.closed) setTimeout(() => !GS.closed && !GS.conns.has(url) && GS.connect(url), 4000); }})
+  .then(c => { if (GS.closed) return c.close(); GS.conns.set(url, c); GS.upd(); for (const g of gangsList()) c.sub(GANG_T + g.id + '/#'); GS.flush(); GS.hello(); clearTimeout(GS.rt); GS.rt = setTimeout(GS.repair, 6000); })
+  .catch(() => { GS.upd(); if (!GS.closed) setTimeout(() => !GS.closed && !GS.conns.has(url) && GS.connect(url), 8000); });
+// a gang joined or started while connected: subscribe now
+GS.ensure = id => { if (GS.closed) return GS.start(); for (const c of GS.conns.values()) if (c.open) c.sub(GANG_T + id + '/#'); };
+const gangOf = id => gangsList().find(g => g.id === id);
+const gPath = path => { const p = String(path).split('/'); return p[0] === 'meta' && p.length === 1 ? ['meta', 'meta'] : (p[0] === 'm' || p[0] === 'x') && p.length === 2 ? [p[0], p[1]] : p[0] === 'w' && p.length === 3 ? ['w', p[1] + '/' + p[2]] : null; };
+GS.merge = (id, kind, key, o) => { const st = gState(id); if (!gMerge(st, kind, key, o)) return false; gStateSave(id, st);
+  if (kind === 'meta') { const xs = gangsList(), g = xs.find(x => x.id === id); if (g && g.name !== st.meta.name) { g.name = st.meta.name; gangsSave(xs); } }
+  clearTimeout(GS.ct); GS.ct = setTimeout(() => GS.onChange.forEach(f => { try { f(id); } catch (e) {} }), 300); return true; };
+// removals count when the member left themselves, or the gang's creator signed them
+async function gRemovalOK(id, o) { if (o.by === o.id) return true; const m = gState(id).meta; return !!(m && m.adminPub && o.sig && await gVerify(m.adminPub, `x:${o.id}:${o.at}`, o.sig)); }
+GS.onMsg = async (topic, txt) => {
+  if (!topic.startsWith(GANG_T)) return; const rest = topic.slice(GANG_T.length), cut = rest.indexOf('/'), id = rest.slice(0, cut), g = gangOf(id), kp = g && gPath(rest.slice(cut + 1)); if (!kp) return;
+  if (!txt) return; GS.seen.add(topic);
+  const o = await gOpen(await gangKeyOf(g.code), txt); if (!o) return;
+  if (kp[0] === 'x') { if (!(await gRemovalOK(id, o))) { if (!gState(id).meta) (GS.px[id] = GS.px[id] || []).push([kp[1], o]); return; }
+    if (GS.merge(id, 'x', kp[1], o) && o.id === devId() && o.sig) { gangDrop(id); toast(`You were removed from ${g.name}`); } return; }
+  GS.merge(id, kp[0], kp[1], o);
+  if (kp[0] === 'meta' && GS.px[id]) { const xs = GS.px[id]; delete GS.px[id]; for (const [k, r] of xs) if (await gRemovalOK(id, r)) GS.merge(id, 'x', k, r); }
+};
+GS.pub = async (id, path, o) => { const g = gangOf(id), kp = gPath(path); if (!g || !kp) return; GS.merge(id, kp[0], kp[1], o);
+  const txt = await gSeal(await gangKeyOf(g.code), o); let sent = false; for (const c of GS.conns.values()) if (c.open) { c.pub(GANG_T + id + '/' + path, txt, true); sent = true; }
+  if (sent) GS.seen.add(GANG_T + id + '/' + path); else GS.outbox.set(id + '|' + path, [id, path, o]); };
+// whatever was posted while no broker answered goes out the moment one does
+GS.flush = () => { const xs = [...GS.outbox.values()]; GS.outbox.clear(); xs.forEach(([id, path, o]) => GS.pub(id, path, o)); };
+// your own card, in every gang, each time a broker answers
+GS.hello = () => { const me = meGet(); if (!me) return; for (const g of gangsList()) { const st = gState(g.id); if (st.removed[devId()] && st.removed[devId()].sig) continue; GS.pub(g.id, 'm/' + devId(), cardOf(me)); } };
+// put back whatever the brokers forgot
+GS.repair = async () => { for (const g of gangsList()) { const st = gState(g.id), T = GANG_T + g.id + '/', items = [];
+    if (st.meta) items.push(['meta', st.meta]);
+    for (const [k, c] of Object.entries(st.members)) if (!st.removed[k]) items.push(['m/' + k, c]);
+    for (const [k, w] of Object.entries(st.wishes)) items.push(['w/' + k, w]);
+    for (const [k, x] of Object.entries(st.removed)) items.push(['x/' + k, x]);
+    for (const [path, o] of items) if (!GS.seen.has(T + path)) { const txt = await gSeal(await gangKeyOf(g.code), o); for (const c of GS.conns.values()) if (c.open) c.pub(T + path, txt, true); GS.seen.add(T + path); } } };
+async function startGang(name) {
+  const code = gangNewCode(), id = await gangIdOf(code), admin = await gAdminNew(), nm = String(name || '').trim().slice(0, 30) || 'Our gang';
+  const meta = {v: 1, name: nm, created: Date.now(), by: devId(), adminPub: admin.pub};
+  gangsSave([...gangsList(), {code, id, name: nm, joined: TODAY, admin}]); GS.ensure(id);
+  await GS.pub(id, 'meta', meta); if (meGet()) await GS.pub(id, 'm/' + devId(), cardOf(meGet()));
+  return {code, id};
+}
+async function joinGang(code) {
+  const c = String(code || '').trim().toUpperCase(); if (normCode(c).length < 8) throw new Error('code');
+  const id = await gangIdOf(c); if (!gangOf(id)) gangsSave([...gangsList(), {code: c, id, name: 'this gang', joined: TODAY}]);
+  GS.ensure(id); if (meGet()) await GS.pub(id, 'm/' + devId(), cardOf(meGet()));
+  const name = await new Promise(ok => { const t0 = Date.now(), tick = () => { const m = gState(id).meta; if (m) return ok(m.name); if (Date.now() - t0 > 4000) return ok('this gang'); setTimeout(tick, 200); }; tick(); });
+  return {id, name};
+}
+function gangDrop(id) { gangsSave(gangsList().filter(g => g.id !== id)); try { localStorage.removeItem('gola:gang:' + id); } catch (e) {} GS.stop(); GS.start(); GS.onChange.forEach(f => { try { f(id); } catch (e) {} }); }
+async function gangLeave(id) { const me = devId(), g = gangOf(id); if (!g) return; await GS.pub(id, 'x/' + me, {v: 1, id: me, at: Date.now(), by: me});
+  for (const c of GS.conns.values()) if (c.open) c.pub(GANG_T + id + '/m/' + me, '', true); gangDrop(id); }
+async function gangRemove(id, mid) { const g = gangOf(id); if (!g || !g.admin) throw new Error('not creator'); const at = Date.now();
+  await GS.pub(id, 'x/' + mid, {v: 1, id: mid, at, by: devId(), sig: await gSign(g.admin.priv, `x:${mid}:${at}`)}); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) GS.stop(); else GS.start(); });
+// ---- Gang screens ----
+const GOLA_WEB = 'https://betaresponse-svg.github.io/gola2027-site/';
+const inviteLink = code => (inClaude() ? GOLA_WEB : location.origin + location.pathname) + '#gang=' + code;
+const gangInviteMsg = g => `🎟️ ${(meGet() || {}).nick || 'Nenu'} invited you to ${g.name} on GOLA 2027 🎬 Tap the link, fill the casting call, and your birthday becomes a release day for the whole gang:\n${inviteLink(g.code)}\nGang code: ${g.code}`;
+const gangCount = id => { const st = gState(id); return Object.keys(st.members).filter(k => !st.removed[k]).length + (meGet() && !st.members[devId()] ? 1 : 0); };
+// looks up a gang's name without joining it (null if no member has ever been heard from)
+async function gangPeek(code) {
+  if (inClaude() || typeof mqttConn !== 'function') return null; const id = await gangIdOf(code), key = await gangKeyOf(code);
+  return new Promise(ok => { let done = false, conns = []; const fin = v => { if (done) return; done = true; conns.forEach(c => c.close()); ok(v); }; setTimeout(() => fin(null), 3500);
+    GS.urls().forEach(u => mqttConn(u, {clientId: 'golap-' + Math.random().toString(36).slice(2, 8), timeout: 3000, onMsg: async (t, m) => { if (!m) return; const o = await gOpen(key, m); if (o && typeof o.name === 'string') fin(o.name.slice(0, 30)); }})
+      .then(c => { if (done) return c.close(); conns.push(c); c.sub(GANG_T + id + '/meta'); }).catch(() => {})); });
+}
+function gangsSheet(note) {
+  const xs = gangsList(), cl = inClaude();
+  openSheet(`<div class="shd"><h2 id="sht">👥 Your gangs<span class="te">మన గ్యాంగ్స్</span></h2><button class="x" aria-label="Close">×</button></div>
+   <p class="sub">Everyone in a gang gets everyone's birthday, takeover and wish wall. Your pet peeve and off-limits answer never leave this phone.</p>
+   ${cl ? `<div class="blk"><b>Gangs sync on the GOLA web link and the app</b><p class="sub" style="margin:4px 0 8px">This Claude page can't reach the relay. Open GOLA on the web link to start or join a gang.</p><a class="btn dark" href="${GOLA_WEB}" target="_blank" rel="noopener">Open GOLA web ↗</a></div>`
+     : xs.length && GS.status !== 'on' ? '<p class="sub gwait">⏳ Waiting for the relay… changes go out as soon as it answers.</p>' : ''}
+   ${note ? `<p class="sub"><b>${esc(note)}</b></p>` : ''}
+   ${xs.map(g => `<div class="blk grow"><div class="gh"><b>${esc(g.name)}</b><span class="pill">${gangCount(g.id)} 🎬</span>${g.admin ? '<i>you started it</i>' : ''}</div>
+     <p class="sub gcode">Code <b>${esc(g.code)}</b></p>
+     <div class="tools"><button class="btn dark" data-gcast="${esc(g.id)}">Meet the cast</button><a class="btn" data-ginvite href="${esc(wa(gangInviteMsg(g)))}" target="_blank" rel="noopener">🎟️ Invite</a><button class="btn" data-copy="${esc(inviteLink(g.code))}">Copy link</button><button class="btn" data-gleave="${esc(g.id)}">Leave</button></div></div>`).join('')}
+   ${cl ? '' : `<div class="blk"><b>Start a gang</b><div class="row grow2"><input name="gname" maxlength="30" placeholder="Office Gang, Cousins, Batch '15…" aria-label="Gang name"><button type="button" class="btn dark" data-gstart>Start</button></div></div>
+   <div class="blk"><b>Join with a code</b><div class="row grow2"><input name="gcode" maxlength="20" placeholder="GOLA-XXXX-XXXX" autocapitalize="characters" spellcheck="false" aria-label="Gang code"><button type="button" class="btn" data-gjoin>Join</button></div></div>`}`, '#111');
+}
+function gangCastSheet(id) {
+  const g = gangOf(id); if (!g) return gangsSheet();
+  if (g.mana && joined()) return castReveal();
+  const st = gState(id), me = meGet(), mine = devId();
+  const ms = Object.entries(st.members).filter(([k, c]) => !st.removed[k] && c && MMDD.test(c.birthday || '')).map(([k, c]) => ({k, c, n: daysTo(c.birthday === '02-29' ? '02-28' : c.birthday)}));
+  if (me && !st.members[mine]) ms.push({k: mine, c: cardOf(me), n: daysTo(me.birthday)});
+  ms.sort((a, b) => a.n - b.n);
+  const tabs = gangsList().length > 1 ? `<div class="chips gtabs">${gangsList().map(x => `<button class="chip" data-gcast="${esc(x.id)}" aria-pressed="${x.id === id}">${esc(x.name)}</button>`).join('')}</div>` : '';
+  openSheet(`<div class="shd"><h2 id="sht">Meet the cast 🎬<span class="te">${esc(g.name)}</span></h2><button class="x" aria-label="Close">×</button></div>${tabs}
+   <p class="big">${esc(g.name.toUpperCase())} PRESENTS</p>
+   ${ms.length ? `<ol class="credits">${ms.map(({k, c, n}, i) => `<li style="animation-delay:${i * 0.2}s"><span class="lnk"><b>${esc(String(c.nick).toUpperCase())}${c.alias ? ' alias ' + esc(String(c.alias).toUpperCase()) : ''}${k === mine ? ' (YOU)' : ''}</b><span>${c.hero ? esc(c.hero) + ' fan · ' : ''}🎂 ${esc(bdayNice(c.birthday))}${n === 0 ? ' · TODAY 🎉' : ` · in ${n} day${n === 1 ? '' : 's'}`}</span></span>${g.admin && k !== mine ? `<button class="btn gx" data-gremove="${esc(id)}:${esc(k)}">Remove</button>` : ''}</li>`).join('')}</ol>`
+     : '<p class="sub">Nobody here yet. Send the invite in your group chat.</p>'}
+   <div class="tools" style="margin-top:10px"><a class="btn dark" href="${esc(wa(gangInviteMsg(g)))}" target="_blank" rel="noopener">🎟️ Invite a friend</a><button class="btn" data-gangs>👥 Your gangs</button></div>
+   <p class="fine">Share the invite only in the gang chat: anyone with the code can join.</p>`, '#111');
+}
+async function gangInviteSheet(code) {
+  const id = await gangIdOf(code); if (gangOf(id)) return gangCastSheet(id);
+  openSheet(`<div class="shd"><h2 id="sht">🎟️ Gang invite</h2><button class="x" aria-label="Close">×</button></div><p class="sub">Looking up the gang…</p>`, '#111');
+  const name = await gangPeek(code);
+  openSheet(`<div class="shd"><h2 id="sht">🎟️ Join ${esc(name || 'this gang')}?</h2><button class="x" aria-label="Close">×</button></div>
+   <p class="sub">${name ? `Your casting-call answers go to everyone in ${esc(name)} (never your pet peeve or off-limits), and their birthdays land in your calendar, with a takeover on the day.` : 'Nobody from this gang is online right now, so the name will show up later. You can still join: your profile goes out, and the gang appears as members open GOLA.'}</p>
+   <div class="tools" style="margin-top:10px"><button class="btn dark" data-gjoinok="${esc(code)}">Join ${esc(name || 'the gang')}</button><button class="btn x">Not now</button></div>`, '#111');
+}
+async function gangJoinFlow(code) {
+  const r = await joinGang(code);
+  if (!meGet()) { castSheet(); return toast(`You're in ${r.name} 🎬 Now the casting call`, 2600); }
+  toast(`You're in ${r.name} 🎬`, 2200); gangCastSheet(r.id);
+}
+// Mana Gang (opened with the invite code) becomes the first gang in the list.
+async function gangMigrate() { const inv = store.get('invite', ''); if (!inv || !vault || !D) return; const id = await gangIdOf(inv), xs = gangsList(); if (xs.some(g => g.id === id)) return; gangsSave([{code: inv, id, name: D.gangPack.groupName, joined: TODAY, mana: true}, ...xs]); }
+async function gVerify(pub, text, sig) { try { const k = await crypto.subtle.importKey('jwk', pub, ECDSA, false, ['verify']); return await crypto.subtle.verify(ESIG, k, b64u(sig), new TextEncoder().encode(text)); } catch (e) { return false; } }
 // Swap the fictional cast for the gang's GOLA names everywhere in the data (joined members only).
 let swapped = false;
 function castSwapAll(pairs) {
@@ -1121,8 +1317,8 @@ const inviteURL = () => location.origin + location.pathname + '#join=' + encodeU
 async function acceptInvite(code) {
   const v = await openVault(code);
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
-  if (!v) { toast('Invite code match avvaledhu. Ask the director for a fresh link.'); return false; }
-  vault = v; store.set('invite', code); store.set('castLater', false);
+  if (!v) { gangInviteSheet(code); return false; }
+  vault = v; store.set('invite', code); store.set('castLater', false); await gangMigrate();
   applyVault(); indexEvents(); countdown(); render();
   if (meGet()) return castReveal();
   play('whistle'); castSheet();
@@ -1568,7 +1764,8 @@ function dleGuess(id) {
 }
 
 // ---------------------------------------------------------------- Birthday hero entry + mass poster
-const people = () => { const mp = mePerson(); return [...(D.gangPack.members || []), ...mates, ...(mp ? [mp] : [])]; };
+const people = () => { const baked = D.gangPack.members || [], mp = mePerson(), seen = new Set([...baked, ...mates].map(pKey)); if (mp) seen.add(pKey(mp));
+  return [...baked, ...gangPeople().filter(p => !seen.has(pKey(p))), ...mates, ...(mp ? [mp] : [])]; };
 const personBy = nick => people().find(p => p.nick === nick);
 const photos = {};
 let entryWho = null, posterBlob = null, posterName = '';
@@ -1704,6 +1901,7 @@ function castSheet() {
   const [bm, bd] = (me.birthday || '-').split('-'), v = k => esc(me[k] || '');
   openSheet(`<div class="shd"><h2 id="sht">🎬 Casting call<span class="te">మీ వివరాలు</span></h2><button class="x" aria-label="Close">×</button></div>
   <p class="sub">Tell the director who you are. Your birthday becomes a release day: hero entry, mass poster and a personal birthday pack. Answers stay on this phone.</p>
+  ${inClaude() ? '' : `<div class="tools" style="margin:0 0 10px"><button type="button" class="btn" data-gangs>👥 Your gangs (${gangsList().length})</button></div>`}
   <form data-cast autocomplete="off" novalidate>
     ${vault ? `<div class="ticket"><b>🎟️ ADMIT ONE · ${esc(gp.groupName.toUpperCase())}</b><span>You're invited. ${gp.memberCount} cast members are waiting; lock your profile to meet them.</span></div>`
       : `<label class="fld">Gang invite code <span class="sub">only if you have one; it's in your invite link</span><input name="invite" maxlength="24" autocapitalize="characters" spellcheck="false" placeholder="GOLA-XXXX-XXXX"></label>`}
@@ -1736,7 +1934,8 @@ async function castSave(cf) {
   if (!hero) return toast('Nee TFI hero evaru?');
   if (!level) return toast('Roast level pick cheyyi');
   let fresh = false;
-  if (!vault && g('invite')) { const v = await openVault(g('invite')); if (!v) return toast('Invite code match avvaledhu. Check the link or leave it blank.'); vault = v; store.set('invite', g('invite')); }
+  let joinCode = '';
+  if (!vault && g('invite')) { const v = await openVault(g('invite')); if (v) { vault = v; store.set('invite', g('invite')); await gangMigrate(); } else joinCode = g('invite'); }
   if (vault && !store.get('revealed', false)) fresh = true;
   const me = {nick, alias: g('alias').slice(0, 20), birthday: `${bm}-${bd}`, based: g('based'), hero, vibes: fd.getAll('vibe').map(String).slice(0, 2),
     film: g('film').slice(0, 40), dialogue: g('dialogue').slice(0, 60), comfort: g('comfort').slice(0, 40), peeve: g('peeve').slice(0, 50),
@@ -1745,6 +1944,7 @@ async function castSave(cf) {
   if (me.based === 'Hyderabad') region = 'TS'; else if (me.based === 'DFW') region = 'US';
   store.set('region', region);
   applyVault(); indexEvents(); countdown(); const y = pager.children[cur].scrollTop; render(); pager.children[cur].scrollTop = y;
+  GS.hello(); if (joinCode) { try { await joinGang(joinCode); } catch (e) {} }
   play('whistle'); fresh ? castReveal() : castDone();
 }
 function castDone() {
@@ -1754,9 +1954,9 @@ function castDone() {
    <p class="big">${esc(me.nick.toUpperCase())} · BIRTHDAY RELEASE ${esc(bdayNice(me.birthday).toUpperCase())}</p>
    <p class="sub">${k === 0 ? "That's today! Your hero entry is ready." : `${k} day${k === 1 ? '' : 's'} to go. On the day, the app opens with your hero entry, mass poster and a personal birthday pack.`}${me.based === 'Hyderabad' || me.based === 'DFW' ? ` Holiday view set to ${me.based === 'DFW' ? 'DFW' : 'HYD'}.` : ''}</p>
    <div class="tools" style="margin-top:10px"><button class="btn dark" data-entry="${esc(me.nick)}">Preview my birthday entry</button><button class="btn" data-me>Edit answers</button></div>
-   ${joined() ? `<div class="tools" style="margin-top:8px"><button class="btn" data-gang>👥 Meet the cast</button><a class="btn" href="${wa(inviteMsg())}" target="_blank" rel="noopener">🎟️ Invite a friend</a></div>
-   <div class="blk"><b>Put your birthday on the whole gang's app</b><p class="sub" style="margin:4px 0 0">Right now it shows only on this phone. Send this code straight to ${esc(dir)}, not the group (it has your pet peeves). Your birthday and a hand-written roast then go into everyone's calendar.</p>
-   <div class="tools" style="margin-top:8px"><a class="btn dark" href="${wa(msg)}" target="_blank" rel="noopener">Send to ${esc(dir)}</a><button class="btn" data-copy="${esc(msg)}">Copy</button></div></div>`
+   ${gangsList().length ? `<div class="blk"><b>✅ Shared with ${esc(gangsList().map(x => x.name).join(', '))}</b><p class="sub" style="margin:4px 0 8px">Your birthday, roast and takeover are on every member's GOLA now (they see it the next time they open it). Your pet peeve and off-limits answer stayed on this phone.</p>
+   <div class="tools"><button class="btn" data-gangs>👥 Your gangs</button>${joined() ? '<button class="btn" data-gang>Meet the cast</button>' : ''}<button class="btn" data-copy="${esc(msg)}">Export for gang-pack</button></div></div>`
+   : !inClaude() ? `<div class="blk"><b>👥 No gang yet</b><p class="sub" style="margin:4px 0 8px">Start one for your friends, or join with a code from your group chat.</p><div class="tools"><button class="btn dark" data-gangs>Start or join a gang</button></div></div>`
    : `<div class="blk"><b>🔒 ${esc(D.gangPack.groupName)} · invite only</b><p class="sub" style="margin:4px 0 0">The gang's birthdays, roasts, fan wars and GOLA Awards open once you join. Open the invite link from the group chat, or tap Edit answers and enter the invite code.</p></div>`}`, '#111');
 }
 const inviteMsg = () => `🎟️ ${(meGet() || {}).nick || 'Nenu'} invited you to GOLA 2027: ${D.gangPack.groupName} Telugu meme calendar. Open it, fill the casting call, and your birthday becomes a release day 🎬\n${inviteURL()}`;
@@ -1766,6 +1966,7 @@ function castReveal() {
   const clubs = {}; for (const p of people()) if (p.fan) clubs[p.fan] = (clubs[p.fan] || 0) + 1;
   const top = Math.max(1, ...Object.values(clubs)), nxt = ms.find(p => !isMe(p));
   openSheet(`<div class="shd"><h2 id="sht">Meet the cast 🎬<span class="te">మన గ్యాంగ్</span></h2><button class="x" aria-label="Close">×</button></div>
+   ${gangsList().length > 1 ? `<div class="chips gtabs">${gangsList().map(x => `<button class="chip" data-gcast="${esc(x.id)}" aria-pressed="${!!x.mana}">${esc(x.name)}</button>`).join('')}</div>` : ''}
    <p class="big">${esc(D.gangPack.groupName.toUpperCase())} PRESENTS</p>
    <ol class="credits">${ms.map((p, i) => `<li style="animation-delay:${i * 0.25}s"><button class="lnk" data-entry="${esc(p.nick)}"><b>${esc(p.nick.toUpperCase())}${p.alias ? ' alias ' + esc(p.alias.toUpperCase()) : ''}${isMe(p) ? ' (YOU)' : ''}</b><span>${p.fan ? esc(p.fan) + ' fan · ' : ''}🎂 ${esc(bdayNice(p.birthday))}${daysTo(p.birthday) === 0 ? ' · TODAY!' : ` · in ${daysTo(p.birthday)} days`}</span></button></li>`).join('')}</ol>
    ${vault.golaCast ? `<div class="blk"><b>🎬 The GOLA cast</b><ul class="gcast">${vault.golaCast.map(c => `<li><b>${esc(c.name)}</b>${c.part === 'cameo' ? ' <i>cameo</i>' : c.part === 'special' ? ' <i>special appearance ✨</i>' : ''}<span>${esc(c.line)}</span></li>`).join('')}</ul></div>` : ''}
@@ -1893,7 +2094,7 @@ async function alNativeSync(ask) {
     await nChannels(); const exact = await nExactOK();
     const out = [], wk = Math.floor((parse(TODAY) - parse('2026-01-04')) / 6048e5);
     for (const a of alList().filter(x => x.on)) a.days.forEach((d, k) => {
-      if (out.length >= 40) return;   // iOS keeps at most 64 pending per app: alarms 40, card 6, radar 8, birthdays 6, months 2, game night 1, a test 1
+      if (out.length >= 34) return;   // iOS keeps at most 64 pending per app: alarms 34, card 6, radar 8, birthdays 12, months 2, game night 1, a test 1
       const {h, m} = hm(a.time);
       out.push({id: 100000 + (hashS(a.id) % 200000) * 7 + d, title: `${alPre(a.cat).emoji} ${alName(a)}`, body: alLineK(a, k, wk + hashS(a.id)),
         schedule: {on: {weekday: d + 1, hour: h, minute: m}, allowWhileIdle: true}, actionTypeId: 'gola', extra: {gola: 1, id: a.id}, ...nOpts('alarm', exact)});
@@ -2291,6 +2492,7 @@ document.addEventListener('click', e => {
   if (el.dataset.ntest) return nTest(el.dataset.ntest);
   if (el.dataset.ntoggle) { const k = el.dataset.ntoggle, v = !nIsOn(k); if (k === 'card') store.set('daily', v); else if (k === 'radar') store.set('radar', v); else store.set('n:' + k, v);
     el.setAttribute('aria-pressed', v); toast(`${NKIND[k][0]}: ${v ? 'on 🔔' : 'off'}`); if (k === 'card') dailySync(); else if (k === 'radar') radarSync(false); else extraSync(); return; }
+  if (el.dataset.nmid != null) { const v = !store.get('n:midnight', true); store.set('n:midnight', v); el.setAttribute('aria-pressed', v); extraSync(); return toast(v ? 'Midnight wishes on 🌙' : 'Midnight wishes off'); }
   if (el.dataset.ntime) { store.set('n:cardAt', el.dataset.ntime); shb.querySelectorAll('[data-ntime]').forEach(b => b.setAttribute('aria-pressed', b === el)); const p = el.closest('.nrow') && el.closest('.nrow').querySelector('.sub'); if (p) p.textContent = nDesc('card'); dailySync(); return toast(`Card of the day at ${nice12(el.dataset.ntime)}`); }
   if (el.dataset.nperm != null) { const ln = LN(); if (!ln) return; ln.requestPermissions().then(pm => { store.set('alPerm', pm.display); if (pm.display === 'granted') { nSyncAll(); toast('Notifications on 🔔'); } else toast('Turn them on in Settings → GOLA 2027 → Notifications'); notifSheet(); }).catch(() => {}); return; }
   if (el.dataset.nexact != null) { const ln = LN(); if (ln && ln.changeExactNotificationSetting) ln.changeExactNotificationSetting().then(() => { alNativeSync(false); notifSheet(); }).catch(() => {}); return; }
@@ -2308,7 +2510,23 @@ document.addEventListener('click', e => {
   if (el.dataset.alperm != null) { try { Notification.requestPermission().then(p => { toast(p === 'granted' ? 'Pop-ups on while the app is open' : 'Pop-ups off. Calendar alerts still work.'); alarmsSheet(); }); } catch (e) {} return; }
   if (el.dataset.cardshare) { shareCard(el.dataset.cardshare); return; }
   if (el.dataset.castdone != null) return meGet() ? castDone() : castSheet();
-  if (el.dataset.gang != null) return joined() ? castReveal() : gangLock('The gang');
+  if (el.dataset.gang != null) return joined() ? castReveal() : gangsList().length ? gangsSheet() : gangLock('The gang');
+  if (el.dataset.gangs != null) return gangsSheet();
+  if (el.dataset.wish) { const bd = document.getElementById('bdto'); if (bd) bd.remove(); if ($('#entry').classList.contains('on')) closeEntry(); return wishSheet(el.dataset.wish); }
+  if (el.dataset.wstart) { const ta = shb.querySelector('textarea[name=wish]'); if (ta) { ta.value = WISH_STARTERS[+el.dataset.wstart] || ''; ta.focus(); } return; }
+  if (el.dataset.wsend) return wishSend(el.dataset.wsend);
+  if (el.dataset.gcast) return gangCastSheet(el.dataset.gcast);
+  if (el.dataset.gjoinok) { el.disabled = true; return gangJoinFlow(el.dataset.gjoinok).catch(() => toast('That code doesn’t look right')); }
+  if (el.dataset.gstart != null) { const nm = (shb.querySelector('input[name=gname]') || {}).value || ''; if (!nm.trim()) return toast('Give your gang a name first'); el.disabled = true;
+    return startGang(nm).then(r => { gangsSheet(`${nm.trim()} is ready. Send the invite in your group chat 🎟️`); play('whistle'); }); }
+  if (el.dataset.gjoin != null || el.dataset.gjoinforce != null) { const code = ((shb.querySelector('input[name=gcode]') || {}).value || '').trim().toUpperCase();
+    if (normCode(code).length < 10 || !/^GOLA/.test(normCode(code))) return toast('Gang codes look like GOLA-XXXX-XXXX');
+    if (el.dataset.gjoinforce != null) return gangJoinFlow(code);
+    el.disabled = true; el.textContent = 'Looking…';
+    return (async () => { const v = await openVault(code); if (v) { closeSheet(); return acceptInvite(code); } const name = await gangPeek(code); el.disabled = false;
+      if (name) return gangJoinFlow(code); el.textContent = 'Join anyway'; el.removeAttribute('data-gjoin'); el.setAttribute('data-gjoinforce', ''); toast('No gang found with that code yet. Check it, or join anyway.', 2600); })(); }
+  if (el.dataset.gleave) { if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'Tap again to leave'; return; } return gangLeave(el.dataset.gleave).then(() => { gangsSheet('You left the gang.'); }); }
+  if (el.dataset.gremove) { if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'Tap again to remove'; return; } const [gid, mid] = el.dataset.gremove.split(':'); return gangRemove(gid, mid).then(() => gangCastSheet(gid)).catch(() => toast('Only the gang’s creator can remove people')); }
   if (el.dataset.eb != null) { closeSheet(); return EB.open(); }
   if (el.dataset.bingo != null) return bingoSheet();
   if (el.dataset.bmark) return bingoMark(el.dataset.bmark);
@@ -2417,7 +2635,7 @@ sheet.addEventListener('touchmove', e => { if (sy != null && e.touches[0].client
 let raf = 0; pager.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const i = Math.round(pager.scrollLeft / pager.clientWidth); if (i !== cur) setCur(i); }); }, {passive: true});
 const ro = new ResizeObserver(() => { if (D) pager.scrollTo({left: cur * pager.clientWidth, behavior: 'instant'}); }); ro.observe(pager);
 const deepDate = () => { const m = /^#d(2027-\d\d-\d\d)$/.exec(location.hash); if (!m || !byDate) return false; const i = +m[1].slice(5, 7) - 1; setCur(i, true); dateSheet(m[1]); return true; };
-window.addEventListener('hashchange', () => { if (location.hash === '#banisa' && D) return EB.open(); const rm = /^#banisa-([a-z]{4})$/i.exec(location.hash); if (rm && D) return EB.join(rm[1]); const jm = /^#join=([^&]+)/i.exec(location.hash); if (jm && D) return acceptInvite(decodeURIComponent(jm[1])); if (location.hash === '#gang' && D) return joined() ? castReveal() : gangLock('The gang'); if (location.hash === '#alarms' && D) return alarmsSheet(); if (location.hash === '#excuse') return excuseSheet(); if (location.hash === '#creator') { store.set('creator', !store.get('creator', false)); toast(store.get('creator', false) ? 'Creator mode on' : 'Creator mode off'); const y = pager.children[cur].scrollTop; render(); pager.children[cur].scrollTop = y; return; } if (location.hash === '#bingo') return bingoSheet(); if (location.hash === '#pinni') return pinniSheet(); if (location.hash === '#dle') return dleSheet(); if (location.hash === '#awards') return awSheet(); if (location.hash === '#awards-preview') { awPreview = true; return awSheet(); } if (deepDate()) return; const i = SLUG.indexOf(location.hash.slice(1)); if (i > -1 && i !== cur) go(i); });
+window.addEventListener('hashchange', () => { if (location.hash === '#banisa' && D) return EB.open(); const rm = /^#banisa-([a-z]{4})$/i.exec(location.hash); if (rm && D) return EB.join(rm[1]); const jm = /^#(?:join|gang)=([^&]+)/i.exec(location.hash); if (jm && D) return acceptInvite(decodeURIComponent(jm[1])); if (location.hash === '#gang' && D) return joined() ? castReveal() : gangsList().length ? gangsSheet() : gangLock('The gang'); if (location.hash === '#alarms' && D) return alarmsSheet(); if (location.hash === '#excuse') return excuseSheet(); if (location.hash === '#creator') { store.set('creator', !store.get('creator', false)); toast(store.get('creator', false) ? 'Creator mode on' : 'Creator mode off'); const y = pager.children[cur].scrollTop; render(); pager.children[cur].scrollTop = y; return; } if (location.hash === '#bingo') return bingoSheet(); if (location.hash === '#pinni') return pinniSheet(); if (location.hash === '#dle') return dleSheet(); if (location.hash === '#awards') return awSheet(); if (location.hash === '#awards-preview') { awPreview = true; return awSheet(); } if (deepDate()) return; const i = SLUG.indexOf(location.hash.slice(1)); if (i > -1 && i !== cur) go(i); });
 
 // Box-office run: consecutive days the app was opened, with TFI milestone toasts.
 const RUN_MILES = {3: 'Hat-trick opening', 7: 'First week full', 25: 'Silver screen run', 50: '50 days centre', 100: '100 days centre 🎉', 175: 'Silver Jubilee 🏆', 365: 'Industry record. 365 days.'};
@@ -2436,12 +2654,22 @@ function eveSheet(p) {
    <div class="tools" style="margin-top:10px"><button class="btn dark" data-entry="${esc(p.nick)}">Make ${esc(p.nick)}'s mass poster</button></div>
    <p class="fine">Shhh. ${esc(p.nick)} doesn't get this reminder.</p>`, '#111');
 }
+// the next gang birthday within 7 days, counting down to its local midnight
+function cdLabel(now) {
+  if (!D) return null; const t = new Date(now), today = new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime(); let best = null;
+  for (const p of bdayMembers()) { if (isMe(p) || !MMDD.test(p.birthday || '')) continue; const [m, d] = p.birthday.split('-').map(Number);
+    let at = new Date(t.getFullYear(), m - 1, d).getTime(); if (at < today) at = new Date(t.getFullYear() + 1, m - 1, d).getTime();
+    const ms = at === today ? 0 : at - now; if (ms > 7 * 864e5) continue; if (!best || ms < best.ms) best = {p, ms}; }
+  if (!best) return null; const {p, ms} = best, gname = (p.gangs && p.gangs[0]) || (D.gangPack && D.gangPack.groupName) || 'the gang';
+  if (!ms) return `🎉 Today: ${p.nick}`;
+  return `🎂 ${p.nick} · ${gname} · ` + (ms >= 864e5 ? `${Math.floor(ms / 864e5)}d ${pad2(Math.floor(ms % 864e5 / 36e5))}h` : `${pad2(Math.floor(ms / 36e5))}:${pad2(Math.floor(ms % 36e5 / 6e4))}:${pad2(Math.floor(ms % 6e4 / 1e3))}`);
+}
 function countdown() {
   const el = $('#cd'), me = D && meGet();
   const run = store.get('run', 0), rt = run >= 2 ? ` · 🎞️ ${run}` : '';
-  const gb = typeof bdayMembers === 'function' ? bdayMembers().map(p => ({p, k: daysTo(p.birthday)})).filter(x => x.k <= 7 && !(me && me.nick === x.p.nick)).sort((a, b) => a.k - b.k)[0] : null;
+  const lab = cdLabel(Date.now()); clearTimeout(countdown.t); countdown.t = setTimeout(countdown, lab && /\d\d:\d\d:\d\d$/.test(lab) ? 1000 - Date.now() % 1000 + 5 : 60000);
   if (me && me.nick && me.birthday && daysTo(me.birthday) === 0) { el.textContent = `🎂 Happy birthday, ${me.nick}!` + rt; return; }
-  if (gb) { el.textContent = (gb.k === 0 ? `🎂 ${gb.p.nick}'s birthday today!` : `🎂 ${gb.p.nick} in ${gb.k} day${gb.k === 1 ? '' : 's'}`) + rt; return; }
+  if (lab) { el.textContent = lab + rt; return; }
   if (me && me.nick && me.birthday) { const k = daysTo(me.birthday); el.textContent = `${me.nick} · 🎂 in ${k} day${k === 1 ? '' : 's'}` + rt; return; }
   el.textContent = '🎬 Join the cast';
 }
@@ -2455,8 +2683,11 @@ try { if (!NATIVE && 'serviceWorker' in navigator && (location.protocol === 'htt
   try {
     D = await (await fetch('calendar-2027.json')).json();
     try { const gp = await fetch('gang-pack.json'); if (gp.ok) extraPack = await gp.json(); } catch (e) {}
-    const jm = /^#join=([^&]+)/i.exec(location.hash), saved = store.get('invite', '');
+    const jm = /^#(?:join|gang)=([^&]+)/i.exec(location.hash), saved = store.get('invite', '');
     if (!jm && saved) { vault = await openVault(saved); if (!vault) store.set('invite', ''); }
+    await gangMigrate();
+    GS.onChange.push(() => { if (!D) return; indexEvents(); countdown(); const pg = pager.children[cur], y = pg ? pg.scrollTop : 0; render(); if (pager.children[cur]) pager.children[cur].scrollTop = y; if (NATIVE && typeof extraSync === 'function') extraSync(); });
+    GS.start();
     applyVault();
     if (store.get('sfx', null) === null) sfxOn = D.sfx.default !== 'off';
     $('#sfxb').setAttribute('aria-pressed', sfxOn);
@@ -2465,10 +2696,10 @@ try { if (!NATIVE && 'serviceWorker' in navigator && (location.protocol === 'htt
     cur = h > -1 ? h : dd ? +dd[1] - 1 : (TODAY.startsWith('2027') ? +TODAY.slice(5, 7) - 1 : 0);
     tickRun(); countdown(); render();
     if (jm) { await acceptInvite(decodeURIComponent(jm[1])); return; }
-    if (h0 === '#gang') { joined() ? castReveal() : gangLock('The gang'); return; }
+    if (h0 === '#gang') { joined() ? castReveal() : gangsList().length ? gangsSheet() : gangLock('The gang'); return; }
     if (h0 === '#alarms') { alarmsSheet(); return; }
     if (h0 === '#excuse') excuseSheet(); else if (h0 === '#banisa') EB.open(); else if (/^#banisa-[a-z]{4}$/i.test(h0)) EB.join(h0.slice(8)); else if (h0 === '#creator') { store.set('creator', !store.get('creator', false)); toast(store.get('creator', false) ? 'Creator mode on' : 'Creator mode off'); render(); } else if (h0 === '#bingo') bingoSheet(); else if (h0 === '#pinni') pinniSheet(); else if (h0 === '#dle') dleSheet(); else if (h0 === '#awards') awSheet(); else if (h0 === '#awards-preview') { awPreview = true; awSheet(); } else deepDate();
-    const bd = people().find(p => p.birthday === TODAY.slice(5));
+    const bd = people().find(p => p.birthday === TODAY.slice(5) && !bdayMembers().some(m => pKey(m) === pKey(p)) && !(isMe(p) && gangsList().length));   // gang members get the takeover instead
     if (bd && !store.get('entry:' + TODAY, false)) { store.set('entry:' + TODAY, true); heroEntry(bd.nick); }
     else if ((!h0 || SLUG.includes(h0.slice(1))) && !meGet() && !store.get('castLater', false)) castSheet();
     else if ((!h0 || SLUG.includes(h0.slice(1))) && joined()) { const eve = people().find(p => !isMe(p) && /^\d\d-\d\d$/.test(p.birthday || '') && daysTo(p.birthday) === 1); if (eve && !store.get('eve:' + TODAY, false)) { store.set('eve:' + TODAY, true); eveSheet(eve); } }
@@ -2885,7 +3116,40 @@ async function monthPoster(i) {
 
 /* ---------- birthday takeover ---------- */
 const golaNameFor = p => { const n = String(p.nick || '').toLowerCase(); const hit = (D.gangPack.golaCast || (vault && vault.golaCast) || []).find(c => c.name.toLowerCase().split(/[\s.]+/).includes(n)); return hit ? hit : null; };
-function bdayMembers() { return (D && joined() ? (D.gangPack.members || []) : []).filter(p => p.birthday); }
+// ---- wish wall: the 7 days before a birthday, one line each; the birthday person sees them on the day ----
+const WISH_STARTERS = ['Happy birthday ra! Mass entry loading 🎬', 'Cake fund ready. Nuvvu matram late raaku 😂', 'Ee year blockbuster avvali. Party nee treat!', 'Birthday ki kuda on time ravu ani telusu 🙃'];
+function wishesFor(p) {
+  const out = [];
+  if (isMe(p)) { for (const g of gangsList()) { const st = gState(g.id); for (const w of Object.values(st.wishes)) if (w.to === devId() && !st.removed[w.from]) out.push({...w, gang: (st.meta && st.meta.name) || g.name}); } }
+  else if (p.gid && p.mid) { for (const g of gangsList()) { const st = gState(g.id); for (const w of Object.values(st.wishes)) if (w.to === p.mid) out.push({...w, gang: (st.meta && st.meta.name) || g.name}); } }
+  return out.sort((a, b) => a.at - b.at);
+}
+function wishWallHTML(p) {
+  if (!isMe(p) || daysTo(p.birthday) !== 0) return '';   // never before your own (local) birthday
+  const ws = wishesFor(p); if (!ws.length) return '';
+  const gangs = [...new Set(ws.map(w => w.gang))], from = gangs.length === 1 ? gangs[0] : 'your gangs';
+  return `<div class="wwall"><b class="ww-h">${ws.length} wish${ws.length === 1 ? '' : 'es'} from ${esc(from)}</b><ul>${ws.map((w, i) => `<li>${i ? '' : '<span class="wfirst">🥇 First</span>'}<b>${esc(w.nick)}</b> <span>${esc(w.text)}</span></li>`).join('')}</ul></div>`;
+}
+const wishPerson = nick => bdayMembers().find(p => p.nick === nick);
+function wishSheet(p) {
+  if (typeof p === 'string') p = wishPerson(p); if (!p || isMe(p)) return;
+  const n = daysTo(p.birthday), open = n <= 7, me = meGet(), ws = wishesFor(p), mine = ws.find(w => w.from === devId()), others = ws.filter(w => w.from !== devId());
+  openSheet(`<div class="shd"><h2 id="sht">🎂 Wish ${esc(p.nick)}</h2><button class="x" aria-label="Close">×</button></div>
+   <p class="sub">${n === 0 ? `It's ${esc(p.nick)}'s birthday today!` : `${esc(p.nick)}'s birthday is in ${n} day${n === 1 ? '' : 's'}.`} Your wish waits on their GOLA and opens on the day. They can't see it before.</p>
+   ${!p.mid ? `<div class="blk"><b>${esc(p.nick)} hasn't joined from their phone yet</b><p class="sub" style="margin:4px 0 8px">Wishes reach people who are in your gang on GOLA. Send one on WhatsApp for now.</p><a class="btn dark" href="${esc(wa(bdayWish(p, golaNameFor(p))))}" target="_blank" rel="noopener">🎉 Wish on WhatsApp</a></div>`
+     : !open ? `<p class="sub"><b>The wish wall opens a week before.</b></p>` : !me ? `<p class="sub"><b>Fill your casting call first, so ${esc(p.nick)} knows who it's from.</b></p><div class="tools"><button class="btn dark" data-me>Casting call</button></div>`
+     : `<textarea name="wish" maxlength="140" rows="2" placeholder="One line. Wish or roast, your call." aria-label="Your wish">${esc(mine ? mine.text : '')}</textarea>
+   <div class="chips wstarters">${WISH_STARTERS.map((t, i) => `<button type="button" class="chip" data-wstart="${i}">${esc(t)}</button>`).join('')}</div>
+   <div class="tools" style="margin-top:8px"><button class="btn dark" data-wsend="${esc(p.nick)}">${mine ? 'Update my wish' : 'Send wish'}</button></div>`}
+   ${others.length ? `<p class="sub" style="margin-top:10px">Already wished: <b>${others.map(w => esc(w.nick)).join(', ')}</b>${others.length ? ` · 🥇 ${esc(others[0].nick)} was first` : ''}</p>` : open && p.mid ? '<p class="sub" style="margin-top:10px">Nobody has wished yet. First wish gets a 🥇.</p>' : ''}`, '#111');
+}
+async function wishSend(nick) {
+  const p = wishPerson(nick), me = meGet(), ta = shb.querySelector('textarea[name=wish]'), text = (ta ? ta.value : '').replace(/\s+/g, ' ').trim().slice(0, 140);
+  if (!p || !p.mid || !me) return; if (!text) return toast('Oka line rayi first');
+  await GS.pub(p.gid, `w/${p.mid}/${devId()}`, {v: 1, to: p.mid, from: devId(), nick: String(me.nick).slice(0, 20), text, at: Date.now()});
+  toast(`Wish locked for ${p.nick} 🎁 Opens on the day`); play('whistle'); closeSheet();
+}
+function bdayMembers() { if (!D) return []; const baked = D.gangPack.members || [], seen = new Set(baked.map(pKey)); return [...baked, ...gangPeople().filter(p => !seen.has(pKey(p)))].filter(p => p.birthday); }
 function bdayPlay(iso) { return (byDate[iso] || []).filter(e => e.kind === 'birthday' && bdayMembers().some(m => m.nick === e.nick)).map(e => `<button class="btn dark bdplay" data-bdplay="${esc(e.nick)}">🎉 Play ${esc(e.nick)}'s birthday takeover</button>`).join(''); }
 const todayMMDD = () => TODAY.slice(5);
 function bdayFan(p) { const f = p.fan || ''; return FANDOM[f] ? `${FANDOM[f]} fan · ${f}` : (f ? `${f} fan` : 'Gang original'); }
@@ -2902,7 +3166,8 @@ function takeover(p, replay) {
     <p class="bd-name comic">${esc(gn ? gn.name : p.nick)}</p><span class="bd-fan">${esc(bdayFan(p))}</span>
     ${fig ? `<img class="bd-fig" src="${esc(artUrl(fig))}" alt="">` : ''}
     <div class="bd-say"><p class="comic"></p></div>
-    <div class="bd-act"><a class="btn dark" href="${esc(wa(bdayWish(p, gn)))}" target="_blank" rel="noopener">🎉 Wish on WhatsApp</a><button class="btn" data-bdposter="${esc(p.nick)}">📤 Poster</button><button class="btn" data-bdclose>Close</button></div></div>`;
+    ${wishWallHTML(p)}
+    <div class="bd-act">${p.mid && !isMe(p) ? `<button class="btn dark" data-wish="${esc(p.nick)}">🎂 Wish ${esc(p.nick)}</button>` : ''}<a class="btn${p.mid && !isMe(p) ? '' : ' dark'}" href="${esc(wa(bdayWish(p, gn)))}" target="_blank" rel="noopener">🎉 Wish on WhatsApp</a><button class="btn" data-bdposter="${esc(p.nick)}">📤 Poster</button><button class="btn" data-bdclose>Close</button></div></div>`;
   document.body.appendChild(el);
   requestAnimationFrame(() => { el.classList.add('on'); const cb = el.querySelector('[data-bdclose]'); if (cb) cb.focus({preventScroll: true}); });
   const esc_ = e => { if (e.key === 'Escape') { el.classList.remove('on'); setTimeout(() => el.remove(), 400); document.removeEventListener('keydown', esc_); } }; document.addEventListener('keydown', esc_);
@@ -2934,13 +3199,14 @@ function bdayCheck(tries) {
   if (PRINT) return;
   if (!D || document.getElementById('intro')) return setTimeout(() => bdayCheck((tries || 0) + 1), 700);
   const q = (location.search.match(/[?&]bday=([^&]+)/) || [])[1];
-  const ms = bdayMembers(); if (!ms.length) { if ((tries || 0) < 8) setTimeout(() => bdayCheck((tries || 0) + 1), 900); return; }
-  const p = q ? ms.find(m => m.id === q || m.nick.toLowerCase() === decodeURIComponent(q).toLowerCase()) : ms.find(m => m.birthday === todayMMDD() && store.get('bdayShown', '') !== TODAY + m.nick);
+  const ms = bdayMembers(); if (!ms.length && !(mePerson() && gangsList().length)) { if ((tries || 0) < 8) setTimeout(() => bdayCheck((tries || 0) + 1), 900); return; }
+  const mine = mePerson(), meDay = mine && gangsList().length && mine.birthday === todayMMDD() && store.get('bdayShown', '') !== TODAY + mine.nick ? mine : null;
+  const p = q ? ms.find(m => m.id === q || m.nick.toLowerCase() === decodeURIComponent(q).toLowerCase()) : meDay || ms.find(m => m.birthday === todayMMDD() && store.get('bdayShown', '') !== TODAY + m.nick);
   if (!p) return; if (!q) store.set('bdayShown', TODAY + p.nick); takeover(p, !!q);
 }
 setTimeout(bdayCheck, 1500);
 function bdaySheet() {
-  if (!joined()) return openSheet(sheetHead('🎂 Gang birthdays') + `<p class="sub">Birthdays are for the cast only. Join with the gang's invite link and they all show up here, with countdowns and a mass takeover on the day.</p>`);
+  if (!joined() && !gangsList().length) return openSheet(sheetHead('🎂 Gang birthdays') + `<p class="sub">Birthdays are for the cast only. Join with the gang's invite link and they all show up here, with countdowns and a mass takeover on the day.</p>`);
   const ms = bdayMembers().map(p => ({p, k: daysTo(p.birthday)})).sort((a, b) => a.k - b.k);
   openSheet(sheetHead('🎂 Gang birthdays') + ms.map(({p, k}) => { const gn = golaNameFor(p);
     return `<div class="bdrow"><span class="bdk">${k === 0 ? 'TODAY' : k + '<small>days</small>'}</span><span class="bdt"><b>${esc(gn ? gn.name : p.nick)}</b><span>${esc(bdayNice(p.birthday))} · ${esc(bdayFan(p))}</span></span><button class="btn" data-bdplay="${esc(p.nick)}">▶ Play</button></div>`; }).join('')
@@ -2982,7 +3248,27 @@ async function dailySync() {
     if (out.length) await ln.schedule({notifications: out});
   } catch (e) {}
 }
-// birthdays (the night before and the morning of), the 1st of each month, Friday game night
+// Birthdays: for the next 3 within 60 days. Gang mates: a week before 9:03, the night before 8:33 PM, midnight
+// ("First wish wins", switch n:midnight), the morning 9:03. Friends saved only on this phone: night before + morning.
+// Your own: midnight + morning. Ids 2000000 + 4 per birthday.
+function bdayNotifs(now) {
+  if (!D) return []; const at = (iso, h, m) => { const d = parse(iso); d.setHours(h, m, 0, 0); return d; }, dayN = n => isoOf(new Date(parse(TODAY).getTime() + n * 864e5 + 36e5));
+  const gang = bdayMembers().filter(p => !isMe(p)), gk = new Set(gang.map(pKey)), me = meGet(), inGang = joined() || gangsList().length;
+  const list = [...gang.map(p => ({p, kind: 'gang'})), ...mates.filter(p => MMDD.test(p.birthday || '') && !gk.has(pKey(p))).map(p => ({p, kind: 'mate'}))];
+  if (me && MMDD.test(me.birthday || '') && inGang) list.push({p: {nick: me.nick, birthday: me.birthday}, kind: 'me'});
+  const mid = store.get('n:midnight', true), out = [];
+  list.map(x => ({...x, n: daysTo(x.p.birthday === '02-29' ? '02-28' : x.p.birthday)})).filter(x => x.n <= 60).sort((a, b) => a.n - b.n).slice(0, 3).forEach(({p, kind, n}, k) => {
+    const day = dayN(n), gname = (p.gangs && p.gangs[0]) || (D.gangPack && D.gangPack.groupName) || 'the gang', ex = {bday: 1, nick: p.nick, iso: day, gid: p.gid, mid: p.mid}, base = 2000000 + k * 4;
+    const push = (i, t, title, body) => { if (t.getTime() > now + 6e4) out.push({id: base + i, title, body, largeBody: body, schedule: {at: t, allowWhileIdle: true}, extra: ex, ...nOpts('bday')}); };
+    if (kind === 'me') { if (mid) push(2, at(day, 0, 0), `🎂 It's your birthday, ${p.nick}!`, 'The gang has been warned. Open GOLA at your own risk 🎬'); push(3, at(day, 9, 3), '🎉 Your release day! Open GOLA: your wishes are waiting', 'Mass entry, wish wall, the works.'); return; }
+    if (kind === 'gang') push(0, at(dayN(n - 7), 9, 3), `🎂 ${p.nick}'s birthday is in a week (${gname})`, 'Drop a wish on the wall. First wish wins 🥇');
+    push(1, at(dayN(n - 1), 20, 33), `🎂 Tomorrow: ${p.nick}'s birthday`, kind === 'gang' ? 'Cake fund ready cheyyandi. Midnight wishes loading… 🎤' : 'Cake fund ready cheyyandi. Roast loading… 🎤');
+    if (kind === 'gang' && mid) push(2, at(day, 0, 0), `🎂 It's midnight: ${p.nick}'s birthday just started`, 'First wish wins. Open GOLA.');
+    push(3, at(day, 9, 3), `🎉 Happy birthday ${String(p.nick).toUpperCase()}! 🎂`, p.roast || roastFor(p));
+  });
+  return out;
+}
+// the 1st of each month, Friday game night (and birthdays, above)
 async function extraSync() {
   const ln = LN(); if (!ln || !D) return;
   try {
@@ -2991,11 +3277,7 @@ async function extraSync() {
     const pend = await ln.getPending(), ours = (pend.notifications || []).filter(n => n.extra && (n.extra.bday || n.extra.month != null || n.extra.game));
     if (ours.length) await ln.cancel({notifications: ours.map(n => ({id: n.id}))});
     const out = [], soon = Date.now() + 6e4, at = (iso, h, m) => { const d = parse(iso); d.setHours(h, m, 0, 0); return d; }, dayN = n => isoOf(new Date(parse(TODAY).getTime() + n * 864e5 + 36e5));
-    if (nIsOn('bday')) people().filter(p => /^\d\d-\d\d$/.test(p.birthday || '')).map(p => ({p, n: daysTo(p.birthday === '02-29' ? '02-28' : p.birthday)})).filter(x => x.n <= 60).sort((a, b) => a.n - b.n).slice(0, 3).forEach(({p, n}, k) => {
-      const day = dayN(n), me = isMe(p), eve = at(dayN(n - 1), 20, 33), morn = at(day, 9, 3), ex = {bday: 1, nick: p.nick, iso: day}, roast = roastFor(p);
-      if (eve.getTime() > soon) out.push({id: 2000000 + k * 2, title: me ? `🎂 Tomorrow is YOUR day, ${p.nick}` : `🎂 Tomorrow: ${p.nick}'s birthday`, body: me ? 'The gang has been warned. Act surprised.' : 'Cake fund ready cheyyandi. Roast loading… 🎤', schedule: {at: eve, allowWhileIdle: true}, extra: ex, ...nOpts('bday')});
-      if (morn.getTime() > soon) out.push({id: 2000001 + k * 2, title: me ? `🎉 Happy birthday ${p.nick}! Your release day` : `🎉 Happy birthday ${String(p.nick).toUpperCase()}! 🎂`, body: me ? 'Open GOLA: your mass entry is ready.' : roast, largeBody: me ? undefined : roast, schedule: {at: morn, allowWhileIdle: true}, extra: ex, ...nOpts('bday')});
-    });
+    if (nIsOn('bday')) out.push(...bdayNotifs(Date.now()));
     if (nIsOn('month')) { let k = 0; for (let mi = 0; mi < 12 && k < 2; mi++) { const t = at(`2027-${pad2(mi + 1)}-01`, 9, 3); if (t.getTime() <= soon) continue; const m = D.months[mi];
       out.push({id: 2000100 + k, title: `🗓️ ${m.name.en} 2027 is here · ${m.hero.season}`, body: m.hero.caption.teLatn, largeBody: m.hero.caption.teLatn, schedule: {at: t, allowWhileIdle: true}, extra: {month: mi}, ...nOpts('month')}); k++; } }
     if (nIsOn('game')) out.push({id: 2000200, title: '💣 Friday game night', body: 'Exploding Banisa room ready. Evaru Disaster Talk ni tappinchukuntaro chuddam 😈', schedule: {on: {weekday: 6, hour: 20, minute: 0}, allowWhileIdle: true}, extra: {game: 1}, ...nOpts('game')});
@@ -3011,7 +3293,7 @@ function nOpen(ev) {
   if (x.id) return alCheckin();
   if (x.game) { closeSheet(); return EB.open(); }
   if (x.month != null && D.months[+x.month]) { closeSheet(); return setCur(+x.month, true); }
-  if (x.bday && x.nick && personBy(x.nick)) return heroEntry(x.nick);
+  if (x.bday && x.nick) { const p = bdayMembers().find(m => m.nick === x.nick) || personBy(x.nick); if (p) { closeSheet(); if (x.iso === TODAY || p.birthday === todayMMDD()) return takeover(p, true); if (p.mid && !isMe(p)) return wishSheet(p); return heroEntry(x.nick); } }
   if (x.iso && /^2027-\d\d-\d\d$/.test(x.iso)) { const mi = +x.iso.slice(5, 7) - 1; if (mi !== cur) setCur(mi, true); return dateSheet(x.iso); }
 }
 // a sample of each kind, for the Test buttons
@@ -3041,7 +3323,7 @@ async function nTest(k) {
   toast('Lock your phone. It rings in 5 seconds 🔔');
 }
 const NLIST = [['card', '🎬'], ['bday', '🎂'], ['month', '🗓️'], ['radar', '🏖'], ['game', '💣'], ['alarm', '⏰']];
-const nDesc = k => ({card: `Every morning at ${nice12(nCardAt())}: the day’s meme card.`, bday: 'The night before (8:33 PM) and the morning of (9:03 AM). Whistles and claps.', month: 'The 1st of every month at 9:03 AM: whose month it is.',
+const nDesc = k => ({card: `Every morning at ${nice12(nCardAt())}: the day’s meme card.`, bday: 'A week before (9:03 AM), the night before (8:33 PM), midnight and the morning of (9:03 AM). Whistles and claps.', month: 'The 1st of every month at 9:03 AM: whose month it is.',
   radar: '3 weeks and 1 week before a long-weekend deal, at 9:07 AM.', game: 'Fridays at 8 PM: an Exploding Banisa room call. Off until you turn it on.', alarm: `${alList().filter(a => a.on).length} alarm${alList().filter(a => a.on).length === 1 ? '' : 's'} on. Each rings with a new roast.`})[k];
 const nice12 = hm => { const [h, m] = hm.split(':').map(Number); return `${(h % 12) || 12}:${pad2(m)} ${h < 12 ? 'AM' : 'PM'}`; };
 async function notifSheet() {
@@ -3053,12 +3335,13 @@ async function notifSheet() {
    ${ln && perm !== 'granted' ? '<button class="btn dark eb-wide" data-nperm>🔔 Turn on notifications</button>' : ''}
    ${ln && !exact ? '<div class="blk"><b>⏱ Alarms on the dot</b><p class="sub" style="margin:4px 0 8px">Android can run alarms a few minutes late. Allow exact alarms and they ring on time.</p><button class="btn" data-nexact>Allow exact alarms</button></div>' : ''}
    ${NLIST.map(([k, e]) => `<div class="blk nrow"><div class="nh"><span class="ne">${e}</span><b>${esc(NKIND[k][0])}</b>${k === 'alarm' ? '' : `<button class="nsw" data-ntoggle="${k}" aria-pressed="${nIsOn(k)}" aria-label="${esc(NKIND[k][0])}"><i></i></button>`}</div>
-     <p class="sub">${esc(nDesc(k))}</p>${k === 'card' ? `<div class="nchips">${['07:30', '08:47', '12:30', '18:00'].map(t => `<button class="chip" data-ntime="${t}" aria-pressed="${nCardAt() === t}">${nice12(t)}</button>`).join('')}</div>` : ''}
+     <p class="sub">${esc(nDesc(k))}</p>${k === 'bday' ? `<div class="nh nmid"><span>🌙 Midnight wishes</span><button class="nsw" data-nmid aria-pressed="${store.get('n:midnight', true)}" aria-label="Midnight wishes"><i></i></button></div>` : ''}${k === 'card' ? `<div class="nchips">${['07:30', '08:47', '12:30', '18:00'].map(t => `<button class="chip" data-ntime="${t}" aria-pressed="${nCardAt() === t}">${nice12(t)}</button>`).join('')}</div>` : ''}
      <div class="tools"><button class="btn" data-ntest="${k}">🔔 Test</button>${k === 'alarm' ? '<button class="btn" data-alarms>Open alarms</button>' : ''}</div></div>`).join('')}
    ${ln ? '' : '<p class="sub">While GOLA is open in your browser, alarms still ring with sound.</p>'}`, '#111');
 }
 if (NATIVE) setTimeout(() => { radarSync(false); dailySync(); extraSync(); }, 3000);
-window.__gola = {uiSoundFor, notifSheet, closeSheet: () => closeSheet(), sfx: () => Object.keys(SFX)};   // test hooks
+window.__gola = {uiSoundFor, notifSheet, closeSheet: () => closeSheet(), sfx: () => Object.keys(SFX),   // test hooks
+  gang: {devId, gangNewCode, gangIdOf, gangKeyOf, gSeal, gOpen, gAdminNew, gSign, gVerify, gangsList, gangsSave, gState, gStateSave, gMerge, cardOf, gangPeople, people: () => people(), bdayMembers: () => bdayMembers(), GS, startGang, joinGang, gangLeave, gangRemove, mqtt: mqttConn, gangsSheet: n => gangsSheet(n), cdLabel, countdown: () => countdown(), wishSheet: n => wishSheet(n), bdayNotifs, extraSync: () => extraSync()}};
 if (NATIVE) setTimeout(async () => { const ln = LN(); if (!ln || store.get('nAsked', false) || document.querySelector('.sheet.on') || document.getElementById('intro') || document.getElementById('bdto')) return;
   try { if ((await ln.checkPermissions()).display === 'granted') return store.set('nAsked', true); } catch (e) { return; } store.set('nAsked', true); notifSheet(); }, 9000);
 
@@ -3217,6 +3500,44 @@ if (HAND) {
 /* ---------- EXPLODING BANISA: a TFI fan-war card game (vs bots, pass the phone, or an online room) ----------
    Our own cards on the draw-till-it-blows idea: dodge the DISASTER TALK, survive with a FAKE COLLECTIONS POSTER.
    One deterministic engine (seeded RNG, plain-JSON state). The host device owns the state; others send moves. */
+// MQTT 3.1.1 over WebSocket, just enough for the relay (shared by Exploding Banisa and gang sync)
+const inClaude = () => !!(window.claude && typeof window.claude.use === 'function');
+function mqttConn(url, o) {
+  return new Promise((ok, no) => {
+    let ws, ready = false, buf = new Uint8Array(0), ping = 0, pid = 1;
+    try { ws = new WebSocket(url, 'mqtt'); } catch (e) { return no(e); }
+    ws.binaryType = 'arraybuffer';
+    const te = new TextEncoder(), td = new TextDecoder();
+    const cat = (...a) => { const n = a.reduce((t, x) => t + x.length, 0), out = new Uint8Array(n); let k = 0; for (const x of a) { out.set(x, k); k += x.length; } return out; };
+    const u16 = n => new Uint8Array([n >> 8 & 255, n & 255]);
+    const str = s => { const b = te.encode(s); return cat(u16(b.length), b); };
+    const rl = n => { const a = []; do { let d = n % 128; n = Math.floor(n / 128); if (n > 0) d |= 128; a.push(d); } while (n > 0); return new Uint8Array(a); };
+    const pkt = (h, body) => cat(new Uint8Array([h]), rl(body.length), body);
+    const send = u => { try { if (ws.readyState === 1) ws.send(u); } catch (e) {} };
+    const api = {
+      pub(topic, msg, retain) { send(pkt(0x30 | (retain ? 1 : 0), cat(str(topic), te.encode(msg)))); },
+      sub(filter) { send(pkt(0x82, cat(u16(pid++), str(filter), new Uint8Array([0])))); },
+      close() { clearInterval(ping); send(new Uint8Array([0xE0, 0])); try { ws.close(); } catch (e) {} },
+      get open() { return ready && ws.readyState === 1; }
+    };
+    const fail = () => { if (!ready) { try { ws.close(); } catch (e) {} no(new Error('relay')); } };
+    const to = setTimeout(fail, o.timeout || 7000);
+    ws.onopen = () => { const flags = 0x02 | (o.will ? 0x24 : 0); send(pkt(0x10, cat(str('MQTT'), new Uint8Array([4, flags, 0, 30]), str(o.clientId), o.will ? cat(str(o.will), u16(0)) : new Uint8Array(0)))); };
+    ws.onmessage = e => {
+      buf = cat(buf, new Uint8Array(e.data));
+      for (;;) {
+        if (buf.length < 2) return; let len = 0, mul = 1, i = 1, b;
+        do { if (i >= buf.length) return; b = buf[i++]; len += (b & 127) * mul; mul *= 128; } while (b & 128 && i < 5);
+        if (buf.length < i + len) return;
+        const type = buf[0] >> 4, qos = (buf[0] >> 1) & 3, body = buf.subarray(i, i + len); buf = buf.slice(i + len);
+        if (type === 2) { clearTimeout(to); if (body[1] === 0) { ready = true; ping = setInterval(() => send(new Uint8Array([0xC0, 0])), 20000); ok(api); } else fail(); }
+        else if (type === 3) { const tl = body[0] << 8 | body[1], topic = td.decode(body.subarray(2, 2 + tl)); try { o.onMsg(topic, td.decode(body.subarray(2 + tl + (qos ? 2 : 0)))); } catch (er) {} }
+      }
+    };
+    ws.onerror = () => fail();
+    ws.onclose = () => { clearInterval(ping); if (!ready) fail(); else { ready = false; o.onClose && o.onClose(); } };
+  });
+}
 const EB = (() => {
   const C = {
     B: {n: 'Disaster Talk', t: 'Day-1 talk says DISASTER. Your banisa explodes, unless you post a Fake Collections Poster.', c: '#16131F', i: 'bomb'},
@@ -3568,47 +3889,10 @@ const EB = (() => {
   })();
 
   // ---------- network: one presence object per device, everyone sees everyone's ----------
-  const myPid = (() => { const q = /[?&]ebpid=([a-z0-9]{8})\b/.exec(location.search); if (q) return q[1]; let v = store.get('eb:pid', ''); if (!/^[a-z0-9]{8}$/.test(v)) { v = Math.random().toString(36).slice(2, 10).padEnd(8, '0'); store.set('eb:pid', v); } return v; })();
-  const inClaude = () => !!(window.claude && typeof window.claude.use === 'function');
+  const myPid = devId();
   // ---- relay: MQTT over secure WebSocket via two public brokers at once. Phones on any network (mobile data,
   // different countries, strict NAT) can always reach it; no accounts. Messages are public-ish: friendly game. ----
   const WEB = 'https://betaresponse-svg.github.io/gola2027-site/';
-  function mqttConn(url, o) {
-    return new Promise((ok, no) => {
-      let ws, ready = false, buf = new Uint8Array(0), ping = 0, pid = 1;
-      try { ws = new WebSocket(url, 'mqtt'); } catch (e) { return no(e); }
-      ws.binaryType = 'arraybuffer';
-      const te = new TextEncoder(), td = new TextDecoder();
-      const cat = (...a) => { const n = a.reduce((t, x) => t + x.length, 0), out = new Uint8Array(n); let k = 0; for (const x of a) { out.set(x, k); k += x.length; } return out; };
-      const u16 = n => new Uint8Array([n >> 8 & 255, n & 255]);
-      const str = s => { const b = te.encode(s); return cat(u16(b.length), b); };
-      const rl = n => { const a = []; do { let d = n % 128; n = Math.floor(n / 128); if (n > 0) d |= 128; a.push(d); } while (n > 0); return new Uint8Array(a); };
-      const pkt = (h, body) => cat(new Uint8Array([h]), rl(body.length), body);
-      const send = u => { try { if (ws.readyState === 1) ws.send(u); } catch (e) {} };
-      const api = {
-        pub(topic, msg, retain) { send(pkt(0x30 | (retain ? 1 : 0), cat(str(topic), te.encode(msg)))); },
-        sub(filter) { send(pkt(0x82, cat(u16(pid++), str(filter), new Uint8Array([0])))); },
-        close() { clearInterval(ping); send(new Uint8Array([0xE0, 0])); try { ws.close(); } catch (e) {} },
-        get open() { return ready && ws.readyState === 1; }
-      };
-      const fail = () => { if (!ready) { try { ws.close(); } catch (e) {} no(new Error('relay')); } };
-      const to = setTimeout(fail, o.timeout || 7000);
-      ws.onopen = () => { const flags = 0x02 | (o.will ? 0x24 : 0); send(pkt(0x10, cat(str('MQTT'), new Uint8Array([4, flags, 0, 30]), str(o.clientId), o.will ? cat(str(o.will), u16(0)) : new Uint8Array(0)))); };
-      ws.onmessage = e => {
-        buf = cat(buf, new Uint8Array(e.data));
-        for (;;) {
-          if (buf.length < 2) return; let len = 0, mul = 1, i = 1, b;
-          do { if (i >= buf.length) return; b = buf[i++]; len += (b & 127) * mul; mul *= 128; } while (b & 128 && i < 5);
-          if (buf.length < i + len) return;
-          const type = buf[0] >> 4, qos = (buf[0] >> 1) & 3, body = buf.subarray(i, i + len); buf = buf.slice(i + len);
-          if (type === 2) { clearTimeout(to); if (body[1] === 0) { ready = true; ping = setInterval(() => send(new Uint8Array([0xC0, 0])), 20000); ok(api); } else fail(); }
-          else if (type === 3) { const tl = body[0] << 8 | body[1], topic = td.decode(body.subarray(2, 2 + tl)); try { o.onMsg(topic, td.decode(body.subarray(2 + tl + (qos ? 2 : 0)))); } catch (er) {} }
-        }
-      };
-      ws.onerror = () => fail();
-      ws.onclose = () => { clearInterval(ping); if (!ready) fail(); else { ready = false; o.onClose && o.onClose(); } };
-    });
-  }
   async function relayOpen(name, onPeers) {
     const q = /[?&]ebbroker=([^&]+)/.exec(location.search), urls = q ? [decodeURIComponent(q[1])] : ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
     const base = 'gola2027-banisa-v1/' + name, myT = base + '/p/' + myPid, mine = {d: {}, s: 0}, peers = new Map(), conns = new Map();
