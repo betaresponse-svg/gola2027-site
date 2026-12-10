@@ -154,11 +154,15 @@ def norm_pem(s):
     return f'-----BEGIN {m.group(1)}-----\n' + '\n'.join(body[i:i + 64] for i in range(0, len(body), 64)) + f'\n-----END {m.group(1)}-----\n'
 
 
+# Who to contact about these pushes. py_vapid only accepts a mailto: or a bare https origin (a path fails to sign).
+VAPID_SUB = 'https://betaresponse-svg.github.io'
+
+
 def webpush_sender(vapid_pem):
     from py_vapid import Vapid
     from pywebpush import WebPushException, webpush
     vapid = Vapid.from_pem(norm_pem(vapid_pem).encode())
-    claims_sub = 'https://betaresponse-svg.github.io/gola2027-site/'
+    claims_sub = VAPID_SUB
 
     def why(sub, status, text):
         # Public log: the push service's host, the status and its short reason word, never the endpoint path or keys
