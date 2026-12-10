@@ -160,14 +160,26 @@ def webpush_sender(vapid_pem):
     vapid = Vapid.from_pem(norm_pem(vapid_pem).encode())
     claims_sub = 'https://betaresponse-svg.github.io/gola2027-site/'
 
+    def why(sub, status, text):
+        # Public log: the push service's host, the status and its short reason word, never the endpoint path or keys
+        import re
+        from urllib.parse import urlparse
+        host = urlparse(str((sub or {}).get('endpoint', ''))).hostname or '?'
+        reason = re.sub(r'[^A-Za-z0-9 _.:-]', '', str(text or ''))[:90]
+        send.fails.append(f'{status} {reason} ({host})')
+
     def send(sub, data):
         try:
             r = webpush(subscription_info=sub, data=data, vapid_private_key=vapid, vapid_claims={'sub': claims_sub}, ttl=4 * 3600, timeout=15)
             return getattr(r, 'status_code', 201)
         except WebPushException as e:
-            return getattr(e.response, 'status_code', 500) if e.response is not None else 500
-        except Exception:
+            st = getattr(e.response, 'status_code', 500) if e.response is not None else 500
+            why(sub, st, getattr(e.response, 'text', '') if e.response is not None else str(e)[:90])
+            return st
+        except Exception as e:
+            why(sub, 500, type(e).__name__)
             return 500
+    send.fails = []
     return send
 
 
@@ -190,6 +202,7 @@ def main():
     finally:
         relay.close()
     print(f"push: {n['plans']} phones, {n['sent']} sent, {n['gone']} unsubscribed, {n['failed']} failed")
+    for f in getattr(send, 'fails', [])[:10]: print('push: failed', f)
 
 
 if __name__ == '__main__':
