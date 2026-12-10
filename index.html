@@ -625,6 +625,16 @@ html.print .top,html.print .dock,html.print #tip,html.print .xtra,html.print .dl
 .wstarters{margin-top:8px;flex-wrap:wrap}.wstarters .chip{background:rgba(0,0,0,.07);color:inherit;text-align:left}
 textarea[name=wish]{width:100%;box-sizing:border-box;font:600 16px GolaSans,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid rgba(0,0,0,.2);resize:none}
 .nmid{margin:0 0 8px;font-size:14px}.nmid span{flex:1}
+.today{display:flex;gap:10px;justify-content:center;margin:0 0 6px;padding:0 4px}
+.tnote{flex:1;max-width:220px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;border:0;border-radius:4px 4px 10px 4px;padding:8px 10px 9px;background:#FFF4A8;color:#1b1b1b;box-shadow:2px 4px 0 rgba(0,0,0,.25);rotate:-1.5deg;font:inherit;min-height:52px}
+.tnote+.tnote{rotate:1.2deg;background:#BDF2FF}.tnote b{font-size:14px}.tnote span{font-size:12px;opacity:.8}.tnote.done{background:#D7F7C8}.tnote.hot{background:#FFC9D6}
+.qq{font-size:24px;line-height:1.15;margin:4px 0 12px}.qopts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.qverdict{font-size:18px;margin:4px 0 8px}
+.qres{display:grid;gap:6px;margin:6px 0}.qrow{display:grid;grid-template-columns:minmax(70px,auto) 1fr 24px;align-items:center;gap:8px;font-weight:700}.qrow.me span::after{content:" ✓"}
+.qbar{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,#FF7A1A var(--w),rgba(0,0,0,.08) var(--w))}.qstreak{margin:10px 0 0;font-weight:800}
+.relh{margin:14px 0 2px;font-size:18px}.reld{margin:8px 0 4px;font-size:13px;opacity:.7;text-transform:none}
+.rel{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:7px 0;border-top:1px dashed rgba(0,0,0,.15)}.rel b{font-size:15px}.rel small{flex-basis:100%;opacity:.7;font-size:12px}
+.rel em{font-style:normal;font-size:11px;font-weight:800;background:#FFD23F;border-radius:999px;padding:1px 7px}.rel.mine{background:rgba(255,210,63,.18);border-radius:8px;padding:7px 6px}
+.rl{font-size:10px;font-weight:800;border-radius:4px;padding:2px 6px;color:#fff;background:#666}.l-te{background:#E5322D}.l-ta{background:#7C3AED}.l-ml{background:#16A34A}.l-kn{background:#D97706}
 html.print .pager{position:static!important;display:block!important;overflow:visible!important;height:auto!important;inset:auto!important}
 html.print .page:last-child{break-after:auto;page-break-after:auto}
 html.print .page{width:560px!important;height:794px!important;min-height:0!important;overflow:hidden!important;padding:12px 14px 12px!important;break-after:page;page-break-after:always;flex:none;scroll-snap-align:none}
@@ -1131,9 +1141,10 @@ async function gSign(priv, text) { const k = await crypto.subtle.importKey('jwk'
 // ---- Gangs on this phone: the list, each gang's state (meta, member cards, wishes, removals), merging ----
 const gangsList = () => store.get('gangs', []);
 const gangsSave = xs => store.set('gangs', xs);
-const gState = id => { const s = store.get('gang:' + id, null) || {}; return {meta: s.meta || null, members: s.members || {}, wishes: s.wishes || {}, removed: s.removed || {}}; };
+const gState = id => { const s = store.get('gang:' + id, null) || {}; return {meta: s.meta || null, members: s.members || {}, wishes: s.wishes || {}, removed: s.removed || {}, votes: s.votes || {}}; };
 const gStateSave = (id, st) => store.set('gang:' + id, st);
 const MID = /^[a-z0-9]{8}$/, MMDD = /^\d\d-\d\d$/;
+const ymd8 = (n = 0) => isoOf(new Date(parse(TODAY).getTime() + n * 864e5 + 36e5)).replace(/-/g, '');
 // Newest card / wish / removal wins; the gang's first meta stays. A removal hides that member's card and wishes
 // (older ones can't bring them back). Returns whether anything changed.
 function gMerge(st, kind, key, o) {
@@ -1145,6 +1156,10 @@ function gMerge(st, kind, key, o) {
   if (kind === 'w') { const [to, from] = String(key).split('/'); if (!MID.test(to || '') || !MID.test(from || '') || o.to !== to || o.from !== from || typeof o.text !== 'string') return false;
     if ((gone(from) && at(o.at) <= gone(from)) || (gone(to) && at(o.at) <= gone(to))) return false; const old = st.wishes[key]; if (old && at(old.at) >= at(o.at)) return false;
     st.wishes[key] = {v: 1, to, from, nick: String(o.nick || '').slice(0, 20), text: o.text.slice(0, 140), at: at(o.at)}; return true; }
+  if (kind === 'v') { const [day, voter] = String(key).split('/'); if (!/^\d{8}$/.test(day || '') || !MID.test(voter || '') || o.voter !== voter || o.day !== day || !MID.test(o.pick || '') || gone(voter)) return false;
+    const old = (st.votes = st.votes || {})[key]; if (old && at(old.at) >= at(o.at)) return false; const keep = ymd8(-3);
+    for (const k of Object.keys(st.votes)) if (k.slice(0, 8) < keep) delete st.votes[k];
+    if (day < keep) return false; st.votes[key] = {v: 1, day, voter, pick: o.pick, nick: String(o.nick || '').slice(0, 20), streak: Math.max(0, Math.min(9999, +o.streak || 0)), at: at(o.at)}; return true; }
   if (kind === 'x') { if (!MID.test(key) || o.id !== key) return false; const old = st.removed[key]; if (old && at(old.at) >= at(o.at)) return false;
     st.removed[key] = o; if (st.members[key] && at(st.members[key].updated) <= at(o.at)) delete st.members[key];
     for (const [k, w] of Object.entries(st.wishes)) if ((w.from === key || w.to === key) && at(w.at) <= at(o.at)) delete st.wishes[k]; return true; }
@@ -1189,7 +1204,7 @@ GS.connect = url => mqttConn(url, {clientId: 'golag-' + devId() + '-' + Math.ran
 // a gang joined or started while connected: subscribe now
 GS.ensure = id => { if (GS.closed) return GS.start(); for (const c of GS.conns.values()) if (c.open) c.sub(GANG_T + id + '/#'); };
 const gangOf = id => gangsList().find(g => g.id === id);
-const gPath = path => { const p = String(path).split('/'); return p[0] === 'meta' && p.length === 1 ? ['meta', 'meta'] : (p[0] === 'm' || p[0] === 'x') && p.length === 2 ? [p[0], p[1]] : p[0] === 'w' && p.length === 3 ? ['w', p[1] + '/' + p[2]] : null; };
+const gPath = path => { const p = String(path).split('/'); return p[0] === 'meta' && p.length === 1 ? ['meta', 'meta'] : (p[0] === 'm' || p[0] === 'x') && p.length === 2 ? [p[0], p[1]] : (p[0] === 'w' || p[0] === 'v') && p.length === 3 ? [p[0], p[1] + '/' + p[2]] : null; };
 GS.merge = (id, kind, key, o) => { const st = gState(id); if (!gMerge(st, kind, key, o)) return false; gStateSave(id, st);
   if (kind === 'meta') { const xs = gangsList(), g = xs.find(x => x.id === id); if (g && g.name !== st.meta.name) { g.name = st.meta.name; gangsSave(xs); } }
   clearTimeout(GS.ct); GS.ct = setTimeout(() => GS.onChange.forEach(f => { try { f(id); } catch (e) {} }), 300); return true; };
@@ -1217,6 +1232,7 @@ GS.repair = async () => { for (const g of gangsList()) { const st = gState(g.id)
     for (const [k, c] of Object.entries(st.members)) if (!st.removed[k]) items.push(['m/' + k, c]);
     for (const [k, w] of Object.entries(st.wishes)) items.push(['w/' + k, w]);
     for (const [k, x] of Object.entries(st.removed)) items.push(['x/' + k, x]);
+    for (const [k, v] of Object.entries(st.votes || {})) if (k.slice(0, 8) >= ymd8(-1)) items.push(['v/' + k, v]);
     for (const [path, o] of items) if (!GS.seen.has(T + path)) { const txt = await gSeal(await gangKeyOf(g.code), o); for (const c of GS.conns.values()) if (c.open) c.pub(T + path, txt, true); GS.seen.add(T + path); } } };
 async function startGang(name) {
   const code = gangNewCode(), id = await gangIdOf(code), admin = await gAdminNew(), nm = String(name || '').trim().slice(0, 30) || 'Our gang';
@@ -1291,6 +1307,83 @@ async function gangJoinFlow(code) {
   if (!meGet()) { castSheet(); return toast(`You're in ${r.name} 🎬 Now the casting call`, 2600); }
   toast(`You're in ${r.name} 🎬`, 2200); gangCastSheet(r.id);
 }
+// ---- Gang Question of the Day: same question for the whole gang, the gang is the answer, verdict at 9 PM ----
+const QBANK = ['Evaru 3 biryanis order chesi, inka "light ga tinna" antaru?', 'Who would survive a full Balayya movie marathon without blinking?', 'Group chat lo "on the way" ani cheppi, inka intlo snanam chestunnadi evaru?',
+  'Evaru first marriage chesukuntaru?', 'Who would get lost in their own city with Google Maps on?', 'FDFS ki 6 AM queue lo first undedi evaru?', 'Who replies "seen" and vanishes for 3 days?',
+  'Evaru trip plan chestaru, kani last minute cancel chestaru?', 'Who would win a dialogue-baazi battle?', 'Party lo DJ ni hijack chesedi evaru?', 'Who still owes someone in this gang money?',
+  'Evaru mana gang lo hidden singer?', 'Who would cry first in an emotional climax?', 'Restaurant lo bill vachinappudu washroom ki vellipoyedi evaru?', 'Who has the most embarrassing old profile picture?',
+  'Evaru hero entry laaga late ga vastaru?', 'Who would become a politician and promise free biryani?', 'Gym membership teesukuni, 2 days matrame vellindi evaru?', 'Who would survive a zombie apocalypse?',
+  'Evaru "last one" ani 5 sarlu antaru?', 'Who would start a YouTube channel and post exactly once?', 'Mana gang lo best wedding dancer evaru?', 'Who sends good-morning forwards at 5 AM?',
+  'Evaru office meeting lo mute marchipoyi pataa padatharu?', 'Who would win a cooking competition (or burn the kitchen)?', 'Exam ki one day mundu syllabus start chesedi evaru?', 'Who has 400 unread WhatsApp chats?',
+  'Evaru first salary antha shopping ki pettaru?', 'Who would play the villain in our gang biopic?', 'Movie spoilers group lo pettedi evaru?', 'Who books tickets and forgets to tell everyone the seat numbers?',
+  'Evaru gang lo Mr. Perfect (according to themselves)?', 'Who would get a mass entry song at their own wedding?', 'Long drive lo playlist control evariki ivvakoodadhu?', 'Who would survive one week without their phone?',
+  'Evaru midnight birthday cake ki first ga vastaru?', 'Who could sell ice to Antarctica?', 'Mana gang lo chai addict number one evaru?', 'Who laughs at their own jokes before finishing them?',
+  'Evaru selfie lo always eyes close chestaru?', 'Who would be the first to say "nenu cheppana mundhe"?'];
+const dayNo = iso => Math.round((parse(iso) - parse('2026-01-01')) / 864e5);
+const quizFor = (gid, iso) => QBANK[((dayNo(iso) * 7 + hash(String(gid)) % QBANK.length) % QBANK.length + QBANK.length) % QBANK.length];
+const quizOptions = gid => { const st = gState(gid), me = meGet(), out = Object.entries(st.members).filter(([k, c]) => !st.removed[k] && c && c.nick).map(([k, c]) => ({mid: k, nick: c.nick}));
+  if (me && !st.members[devId()]) out.push({mid: devId(), nick: me.nick}); return out.sort((a, b) => a.nick.localeCompare(b.nick)); };
+const quizVotes = (gid, iso) => { const d = iso.replace(/-/g, ''); return Object.values(gState(gid).votes || {}).filter(v => v.day === d); };
+const quizDays = () => store.get('q:days', []);
+function quizStreak() { const ds = new Set(quizDays()); let n = 0, k = ds.has(TODAY) ? 0 : 1; for (;; k++) { const d = isoOf(new Date(parse(TODAY).getTime() - k * 864e5 + 36e5)); if (!ds.has(d)) break; n++; } return n; }
+const quizMine = gid => quizVotes(gid, TODAY).find(v => v.voter === devId());
+const quizReveal = () => new Date().getHours() >= 21;
+function quizSheet(gid) {
+  const xs = gangsList(); if (!xs.length) return gangsSheet(); const g = gangOf(gid) || xs[0]; gid = g.id;
+  const q = quizFor(gid, TODAY), opts = quizOptions(gid), votes = quizVotes(gid, TODAY), mine = votes.find(v => v.voter === devId()), rev = quizReveal(), st = quizStreak();
+  const tabs = xs.length > 1 ? `<div class="chips gtabs">${xs.map(x => `<button class="chip" data-quiz="${esc(x.id)}" aria-pressed="${x.id === gid}">${esc(x.name)}</button>`).join('')}</div>` : '';
+  const tally = opts.map(o => ({...o, n: votes.filter(v => v.pick === o.mid).length})).sort((a, b) => b.n - a.n), top = tally[0] && tally[0].n ? tally.filter(t => t.n === tally[0].n) : [];
+  const verdict = top.length ? `${top.map(t => t.nick).join(' & ')} (${top[0].n} of ${votes.length})` : '';
+  const share = `🎯 ${g.name} verdict on GOLA: "${q}"\n🏆 ${verdict} 😂`;
+  openSheet(`<div class="shd"><h2 id="sht">🎯 Gang question<span class="te">${esc(g.name)}</span></h2><button class="x" aria-label="Close">×</button></div>${tabs}
+   <p class="qq comic">${esc(q)}</p>
+   ${opts.length < 2 ? `<p class="sub">You're the only one here. Invite the gang and the question gets interesting.</p><div class="tools"><a class="btn dark" href="${esc(wa(gangInviteMsg(g)))}" target="_blank" rel="noopener">🎟️ Invite</a></div>`
+     : mine || rev ? `${rev && top.length ? `<p class="qverdict">🏆 Verdict: <b>${esc(verdict)}</b></p>` : ''}<div class="qres">${tally.map(t => `<div class="qrow${mine && mine.pick === t.mid ? ' me' : ''}"><span>${esc(t.nick)}</span><i class="qbar" style="--w:${votes.length ? Math.round(t.n / votes.length * 100) : 0}%"></i><b>${t.n}</b></div>`).join('')}</div>
+       <p class="sub">${votes.length} voted${rev ? '' : ' · verdict at 9 PM'}${mine ? '' : ' · you can still vote'}</p>
+       ${rev && top.length ? `<div class="tools"><a class="btn dark" data-qshare href="${esc(wa(share))}" target="_blank" rel="noopener">Share the verdict</a></div>` : ''}${!mine ? `<div class="qopts">${opts.map(o => `<button class="btn" data-qvote="${esc(o.mid)}" data-qgang="${esc(gid)}">${esc(o.nick)}</button>`).join('')}</div>` : ''}`
+     : `<div class="qopts">${opts.map(o => `<button class="btn" data-qvote="${esc(o.mid)}" data-qgang="${esc(gid)}">${esc(o.nick)}</button>`).join('')}</div><p class="sub">${votes.length} voted · you'll see the tally after you vote</p>`}
+   <p class="qstreak">${st ? `🔥 ${st}-day streak` : '🔥 Vote today to start a streak'}</p>`, '#111');
+}
+async function quizVote(gid, pick) {
+  const me = meGet(); if (!me) return castSheet();
+  const ds = new Set(quizDays()); ds.add(TODAY); store.set('q:days', [...ds].sort().slice(-60));
+  await GS.pub(gid, `v/${ymd8()}/${devId()}`, {v: 1, day: ymd8(), voter: devId(), pick, nick: String(me.nick).slice(0, 20), streak: quizStreak(), at: Date.now()});
+  play('whistle'); quizSheet(gid); todayRefresh(); if (NATIVE) extraSync();
+}
+// ---- This week in theatres: releases.json (refreshed every Monday from Wikipedia's film lists) ----
+let REL = null;
+const LANG = {te: 'Telugu', ta: 'Tamil', ml: 'Malayalam', kn: 'Kannada'};
+async function relLoad() {
+  const urls = NATIVE ? [GOLA_WEB + 'releases.json', 'releases.json'] : ['releases.json'];
+  for (const u of urls) { try { const r = await fetch(u + '?h=' + Math.floor(Date.now() / 36e5), {cache: 'no-store'}); if (!r.ok) continue; const j = await r.json(); if (j && Array.isArray(j.films)) { REL = j; store.set('rel', j); break; } } catch (e) {} }
+  if (!REL) REL = store.get('rel', null); todayRefresh(); if (NATIVE) extraSync();
+}
+const weekStart = (k = 0) => { const t = parse(TODAY); return new Date(t.getTime() - ((t.getDay() + 6) % 7) * 864e5 + k * 7 * 864e5 + 36e5); };
+const relRange = (a, b) => ((REL && REL.films) || []).filter(f => f && f.t && /^\d{4}-\d\d-\d\d$/.test(f.d || '') && f.d >= isoOf(a) && f.d <= isoOf(b));
+const relWeek = k => relRange(weekStart(k), new Date(weekStart(k).getTime() + 6 * 864e5));
+const myHeroName = () => String(store.get('eb:hero', '') || (meGet() || {}).hero || '').toLowerCase();
+const relMine = f => { const h = myHeroName(); return !!h && (f.s || []).some(x => String(x).toLowerCase().includes(h)); };
+function releasesSheet() {
+  const day = d => parse(d).toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'});
+  const later = REL ? relRange(weekStart(2), new Date(weekStart(2).getTime() + 27 * 864e5)) : [];
+  const block = (label, fs) => { const by = {}; fs.forEach(f => (by[f.d] = by[f.d] || []).push(f));
+    return `<h3 class="relh">${label}</h3>` + (fs.length ? Object.keys(by).sort().map(d => `<h4 class="reld">${esc(day(d))}</h4>${by[d].map(f => `<div class="rel${relMine(f) ? ' mine' : ''}"><span class="rl l-${esc(f.l)}">${esc(LANG[f.l] || f.l)}</span><b>${esc(f.t)}</b>${relMine(f) ? '<em>★ your hero</em>' : ''}${(f.s || []).length ? `<small>${esc(f.s.slice(0, 3).join(', '))}</small>` : ''}</div>`).join('')}`).join('') : '<p class="sub">Nothing listed yet.</p>'); };
+  openSheet(`<div class="shd"><h2 id="sht">🎟️ This week in theatres<span class="te">ఈ వారం సినిమాలు</span></h2><button class="x" aria-label="Close">×</button></div>
+   <p class="sub">Telugu, Tamil, Malayalam and Kannada releases. Dates can move; check before you book.</p>
+   ${!REL ? '<p class="sub">Loading the list…</p>' : block('This week', relWeek(0)) + block('Next week', relWeek(1)) + (later.length ? block('Coming up', later) : '')}
+   <p class="fine">From Wikipedia's film lists, refreshed every Monday${REL && REL.updated ? ` (last: ${esc(REL.updated)})` : ''}.</p>`, '#111');
+}
+// ---- the two sticky notes above the calendar: today's question and this week's films ----
+function todayInner() {
+  const xs = gangsList(), g = xs[0];
+  const q = !g ? `<button class="tnote tq" data-gangs><b>🎯 Gang question</b><span>Start a gang to play</span></button>`
+    : (() => { const mine = quizMine(g.id), n = quizVotes(g.id, TODAY).length; return `<button class="tnote tq${mine ? ' done' : ''}" data-quiz="${esc(g.id)}"><b>🎯 Gang question</b><span>${mine ? `${n} voted · ${quizReveal() ? 'verdict is out' : 'see the tally'}` : n ? `${n} voted · your turn` : 'Tap to vote'}</span></button>`; })();
+  const n = REL ? relWeek(0).length : null, mine = REL ? relWeek(0).some(relMine) : false;
+  const m = `<button class="tnote tm${mine ? ' hot' : ''}" data-movies><b>🎟️ This week</b><span>${n == null ? 'In theatres' : `${n} new film${n === 1 ? '' : 's'}${mine ? ' · your hero!' : ''}`}</span></button>`;
+  return q + m;
+}
+const todayStrip = () => (typeof PRINT !== 'undefined' && PRINT) ? '' : `<div class="today">${todayInner()}</div>`;
+const todayRefresh = () => { const h = todayInner(); document.querySelectorAll('.today').forEach(el => { el.innerHTML = h; }); };
 // Mana Gang (opened with the invite code) becomes the first gang in the list.
 async function gangMigrate() { const inv = store.get('invite', ''); if (!inv || !vault || !D) return; const id = await gangIdOf(inv), xs = gangsList(); if (xs.some(g => g.id === id)) return; gangsSave([{code: inv, id, name: D.gangPack.groupName, joined: TODAY, mana: true}, ...xs]); }
 async function gVerify(pub, text, sig) { try { const k = await crypto.subtle.importKey('jwk', pub, ECDSA, false, ['verify']); return await crypto.subtle.verify(ESIG, k, b64u(sig), new TextEncoder().encode(text)); } catch (e) { return false; } }
@@ -1495,7 +1588,7 @@ function pageHTML(m, i) {
   const opIso = TODAY.startsWith(m.id) ? TODAY : (heroEv ? heroEv.date : m.id + '-01');
   const op = officePanchang(opIso);
   return `<section class="page" id="${SLUG[i]}" aria-label="${esc(m.name.en)} 2027" style="--bg:${t.bg};--bg2:${t.bg2 || t.bg};--on:${t.onBg};--hl:${t.highlight};--acc:${t.accent}">
-  <div class="wrap">
+  <div class="wrap">${todayStrip()}
     <div class="rings" aria-hidden="true"></div>
     ${heroHead(m, i)}
     <div class="cal glass">${flowGrid(m)}</div>
@@ -2072,7 +2165,8 @@ function alGCal(a) {
 const LN = () => NPlug('LocalNotifications');
 // ---- notifications in the phone app: one sound and one Android channel per kind ----
 const NKIND = {alarm: ['Alarms', 'Your GOLA alarms: vitamins, gym, bills', 4], card: ['Card of the day', 'The day’s meme card, every morning', 3], bday: ['Gang birthdays', 'The night before and the morning of', 4],
-  radar: ['Long weekend radar', '3 weeks and 1 week before a PTO deal', 3], month: ['New month', 'The 1st: whose month it is', 3], game: ['Friday game night', 'Exploding Banisa, Fridays 8 PM', 3]};
+  radar: ['Long weekend radar', '3 weeks and 1 week before a PTO deal', 3], month: ['New month', 'The 1st: whose month it is', 3], game: ['Friday game night', 'Exploding Banisa, Fridays 8 PM', 3],
+  quiz: ['Gang question', 'The daily question, a streak nudge and the 9 PM verdict', 4], movies: ['This week in theatres', 'Thursday releases and your hero’s release day', 3]};
 const isAndroid = () => NATIVE && typeof window.Capacitor.getPlatform === 'function' && window.Capacitor.getPlatform() === 'android';
 let nChan = null;
 const nChannels = () => nChan || (nChan = (async () => { const ln = LN(); if (!ln || !isAndroid() || !ln.createChannel) return;
@@ -2094,7 +2188,7 @@ async function alNativeSync(ask) {
     await nChannels(); const exact = await nExactOK();
     const out = [], wk = Math.floor((parse(TODAY) - parse('2026-01-04')) / 6048e5);
     for (const a of alList().filter(x => x.on)) a.days.forEach((d, k) => {
-      if (out.length >= 34) return;   // iOS keeps at most 64 pending per app: alarms 34, card 6, radar 8, birthdays 12, months 2, game night 1, a test 1
+      if (out.length >= 30) return;   // iOS keeps at most 64 pending per app: alarms 30, card 4, radar 6, birthdays 12, month 1, game night 1, question 5, movies 3, a test 1
       const {h, m} = hm(a.time);
       out.push({id: 100000 + (hashS(a.id) % 200000) * 7 + d, title: `${alPre(a.cat).emoji} ${alName(a)}`, body: alLineK(a, k, wk + hashS(a.id)),
         schedule: {on: {weekday: d + 1, hour: h, minute: m}, allowWhileIdle: true}, actionTypeId: 'gola', extra: {gola: 1, id: a.id}, ...nOpts('alarm', exact)});
@@ -2512,6 +2606,9 @@ document.addEventListener('click', e => {
   if (el.dataset.castdone != null) return meGet() ? castDone() : castSheet();
   if (el.dataset.gang != null) return joined() ? castReveal() : gangsList().length ? gangsSheet() : gangLock('The gang');
   if (el.dataset.gangs != null) return gangsSheet();
+  if (el.dataset.quiz != null) return quizSheet(el.dataset.quiz);
+  if (el.dataset.qvote) { el.disabled = true; return quizVote(el.dataset.qgang, el.dataset.qvote); }
+  if (el.dataset.movies != null) return releasesSheet();
   if (el.dataset.wish) { const bd = document.getElementById('bdto'); if (bd) bd.remove(); if ($('#entry').classList.contains('on')) closeEntry(); return wishSheet(el.dataset.wish); }
   if (el.dataset.wstart) { const ta = shb.querySelector('textarea[name=wish]'); if (ta) { ta.value = WISH_STARTERS[+el.dataset.wstart] || ''; ta.focus(); } return; }
   if (el.dataset.wsend) return wishSend(el.dataset.wsend);
@@ -2686,8 +2783,8 @@ try { if (!NATIVE && 'serviceWorker' in navigator && (location.protocol === 'htt
     const jm = /^#(?:join|gang)=([^&]+)/i.exec(location.hash), saved = store.get('invite', '');
     if (!jm && saved) { vault = await openVault(saved); if (!vault) store.set('invite', ''); }
     await gangMigrate();
-    GS.onChange.push(() => { if (!D) return; indexEvents(); countdown(); const pg = pager.children[cur], y = pg ? pg.scrollTop : 0; render(); if (pager.children[cur]) pager.children[cur].scrollTop = y; if (NATIVE && typeof extraSync === 'function') extraSync(); });
-    GS.start();
+    GS.onChange.push(() => { if (!D) return; indexEvents(); countdown(); if (sheet.classList.contains('on') && shb.querySelector('.qq')) { const t = shb.querySelector('[data-quiz][aria-pressed=true]'); quizSheet(t ? t.dataset.quiz : undefined); } const pg = pager.children[cur], y = pg ? pg.scrollTop : 0; render(); if (pager.children[cur]) pager.children[cur].scrollTop = y; if (NATIVE && typeof extraSync === 'function') extraSync(); });
+    GS.start(); relLoad();
     applyVault();
     if (store.get('sfx', null) === null) sfxOn = D.sfx.default !== 'off';
     $('#sfxb').setAttribute('aria-pressed', sfxOn);
@@ -2800,7 +2897,8 @@ const UISND = [
   ['[data-date]', 'uStamp'],
   ['[data-eb]', 'uFuse'],
   ['[data-bingo], [data-bmark]', 'uDab'],
-  ['[data-pinni], [data-pinnistart], [data-pans], [data-pnext]', 'uQuiz'],
+  ['[data-pinni], [data-pinnistart], [data-pans], [data-pnext], [data-quiz], [data-qvote]', 'uQuiz'],
+  ['[data-movies]', 'uTicket'],
   ['[data-dle], [data-pick], [data-dle-skip], [data-dle-share]', 'uType'],
   ['[data-awpick]', 'uTick'],
   ['[data-aw], [data-awvoter], [data-awsubmit], [data-awhome], [data-awstart], [data-awopen], [data-awnext], [data-awwrap]', 'uFanfare'],
@@ -2905,7 +3003,7 @@ async function radarSync(ask) {
     const pend = await ln.getPending(), ours = (pend.notifications || []).filter(n => n.extra && n.extra.radar);
     if (ours.length) await ln.cancel({notifications: ours.map(n => ({id: n.id}))});
     if (!store.get('radar', false)) return true; await nChannels();
-    const rs = radarReminders().slice(0, 8);
+    const rs = radarReminders().slice(0, 6);
     if (rs.length) await ln.schedule({notifications: rs.map((r, k) => ({id: 300000 + k, title: pick(RADAR[r.kind + 'T'], r.x.take + k), body: fill(pick(RADAR[r.kind + 'B'], r.x.take + r.kind), radarVars(r.x)),
       schedule: {at: r.at, allowWhileIdle: true}, extra: {radar: 1, iso: r.x.take}, ...nOpts('radar')}))});
     return true;
@@ -3242,7 +3340,7 @@ async function dailySync() {
     const pend = await ln.getPending(), ours = (pend.notifications || []).filter(n => n.extra && n.extra.daily);
     if (ours.length) await ln.cancel({notifications: ours.map(n => ({id: n.id}))});
     if (!store.get('daily', true)) return; await nChannels(); const [ch, cm] = nCardAt().split(':').map(Number);
-    const out = []; for (let k = 0; k < 40 && out.length < 6; k++) { const d = new Date(parse(TODAY).getTime() + k * 864e5 + 36e5), iso = isoOf(d), card = cardFor(iso), at = parse(iso); at.setHours(ch, cm, 0, 0);
+    const out = []; for (let k = 0; k < 40 && out.length < 4; k++) { const d = new Date(parse(TODAY).getTime() + k * 864e5 + 36e5), iso = isoOf(d), card = cardFor(iso), at = parse(iso); at.setHours(ch, cm, 0, 0);
       if (!card || at.getTime() < Date.now() + 6e4) continue;
       out.push({id: 310000 + out.length, title: `🎬 ${nice(iso)} · ${card.label.en}`, body: card.callout.caption.teLatn, largeBody: card.callout.caption.teLatn, schedule: {at, allowWhileIdle: true}, extra: {daily: 1, iso}, ...nOpts('card')}); }
     if (out.length) await ln.schedule({notifications: out});
@@ -3268,18 +3366,45 @@ function bdayNotifs(now) {
   });
   return out;
 }
+// Gang question: today 12:30 live, 8 PM streak nudge (only if you haven't voted), 9 PM verdict; tomorrow 12:30 and 9 PM
+function quizNotifs(now) {
+  const g = gangsList()[0]; if (!g || !D) return []; const out = [], gname = g.name, at = (iso, h, m) => { const d = parse(iso); d.setHours(h, m, 0, 0); return d; }, tom = isoOf(new Date(parse(TODAY).getTime() + 864e5 + 36e5));
+  const push = (id, t, title, body) => { if (t.getTime() > now + 6e4) out.push({id, title, body, largeBody: body, schedule: {at: t, allowWhileIdle: true}, extra: {quiz: 1, gid: g.id}, ...nOpts('quiz')}); };
+  const st = quizStreak();
+  push(2000300, at(TODAY, 12, 30), `🎯 Today's ${gname} question is live`, quizFor(g.id, TODAY));
+  if (!quizMine(g.id)) push(2000301, at(TODAY, 20, 0), st ? `🔥 Your ${st}-day streak ends tonight` : `🗳️ ${gname} is voting without you`, 'One tap. Three seconds. Gang verdict at 9 PM.');
+  push(2000302, at(TODAY, 21, 0), `🏆 Verdict time: who did ${gname} pick?`, quizFor(g.id, TODAY));
+  push(2000303, at(tom, 12, 30), `🎯 Today's ${gname} question is live`, quizFor(g.id, tom));
+  push(2000304, at(tom, 21, 0), `🏆 Verdict time: who did ${gname} pick?`, quizFor(g.id, tom));
+  return out;
+}
+// Movies: the next 2 Thursdays 7:03 PM ("This Friday in theatres"), and 8:03 AM on your hero's release day (next 30 days, 1)
+function relNotifs(now) {
+  if (!REL || !D) return []; const out = [], at = (d, h, m) => { const x = new Date(d.getTime()); x.setHours(h, m, 0, 0); return x; }, t0 = parse(TODAY);
+  let thu = new Date(t0.getTime() + ((4 - t0.getDay() + 7) % 7) * 864e5 + 36e5); if (at(thu, 19, 3).getTime() <= now) thu = new Date(thu.getTime() + 7 * 864e5);
+  for (let k = 0; k < 2; k++, thu = new Date(thu.getTime() + 7 * 864e5)) {
+    const fs = relRange(thu, new Date(thu.getTime() + 3 * 864e5)); if (!fs.length) continue;
+    const body = fs.slice(0, 3).map(f => `${f.t} (${LANG[f.l] || f.l})`).join(', ') + (fs.length > 3 ? ` +${fs.length - 3} more` : '');
+    out.push({id: 2000400 + k, title: '🎟️ This Friday in theatres', body, largeBody: body, schedule: {at: at(thu, 19, 3), allowWhileIdle: true}, extra: {movies: 1}, ...nOpts('movies')});
+  }
+  const hf = relRange(t0, new Date(t0.getTime() + 30 * 864e5)).filter(relMine).find(f => at(parse(f.d), 8, 3).getTime() > now + 6e4);
+  if (hf) out.push({id: 2000402, title: `🔥 FDFS day! ${hf.t} is out today`, body: `Your hero's film (${LANG[hf.l] || hf.l}). Gang ni tickets book cheyyamanu 🎟️`, schedule: {at: at(parse(hf.d), 8, 3), allowWhileIdle: true}, extra: {movies: 1}, ...nOpts('movies')});
+  return out;
+}
 // the 1st of each month, Friday game night (and birthdays, above)
 async function extraSync() {
   const ln = LN(); if (!ln || !D) return;
   try {
     const pm = await ln.checkPermissions(); if (pm.display !== 'granted') return;
     await nChannels();
-    const pend = await ln.getPending(), ours = (pend.notifications || []).filter(n => n.extra && (n.extra.bday || n.extra.month != null || n.extra.game));
+    const pend = await ln.getPending(), ours = (pend.notifications || []).filter(n => n.extra && (n.extra.bday || n.extra.month != null || n.extra.game || n.extra.quiz || n.extra.movies));
     if (ours.length) await ln.cancel({notifications: ours.map(n => ({id: n.id}))});
     const out = [], soon = Date.now() + 6e4, at = (iso, h, m) => { const d = parse(iso); d.setHours(h, m, 0, 0); return d; }, dayN = n => isoOf(new Date(parse(TODAY).getTime() + n * 864e5 + 36e5));
     if (nIsOn('bday')) out.push(...bdayNotifs(Date.now()));
-    if (nIsOn('month')) { let k = 0; for (let mi = 0; mi < 12 && k < 2; mi++) { const t = at(`2027-${pad2(mi + 1)}-01`, 9, 3); if (t.getTime() <= soon) continue; const m = D.months[mi];
+    if (nIsOn('month')) { let k = 0; for (let mi = 0; mi < 12 && k < 1; mi++) { const t = at(`2027-${pad2(mi + 1)}-01`, 9, 3); if (t.getTime() <= soon) continue; const m = D.months[mi];
       out.push({id: 2000100 + k, title: `🗓️ ${m.name.en} 2027 is here · ${m.hero.season}`, body: m.hero.caption.teLatn, largeBody: m.hero.caption.teLatn, schedule: {at: t, allowWhileIdle: true}, extra: {month: mi}, ...nOpts('month')}); k++; } }
+    if (nIsOn('quiz')) out.push(...quizNotifs(Date.now()));
+    if (nIsOn('movies')) out.push(...relNotifs(Date.now()));
     if (nIsOn('game')) out.push({id: 2000200, title: '💣 Friday game night', body: 'Exploding Banisa room ready. Evaru Disaster Talk ni tappinchukuntaro chuddam 😈', schedule: {on: {weekday: 6, hour: 20, minute: 0}, allowWhileIdle: true}, extra: {game: 1}, ...nOpts('game')});
     if (out.length) await ln.schedule({notifications: out});
   } catch (e) {}
@@ -3292,6 +3417,8 @@ function nOpen(ev) {
   if (x.id && ev.actionId === 'skip') return alMark(x.id, false);
   if (x.id) return alCheckin();
   if (x.game) { closeSheet(); return EB.open(); }
+  if (x.quiz) return quizSheet(x.gid);
+  if (x.movies) return releasesSheet();
   if (x.month != null && D.months[+x.month]) { closeSheet(); return setCur(+x.month, true); }
   if (x.bday && x.nick) { const p = bdayMembers().find(m => m.nick === x.nick) || personBy(x.nick); if (p) { closeSheet(); if (x.iso === TODAY || p.birthday === todayMMDD()) return takeover(p, true); if (p.mid && !isMe(p)) return wishSheet(p); return heroEntry(x.nick); } }
   if (x.iso && /^2027-\d\d-\d\d$/.test(x.iso)) { const mi = +x.iso.slice(5, 7) - 1; if (mi !== cur) setCur(mi, true); return dateSheet(x.iso); }
@@ -3322,16 +3449,16 @@ async function nTest(k) {
   await ln.schedule({notifications: [{id: 98, title: n.title, body: n.body, largeBody: n.body, schedule: {at: new Date(Date.now() + 5000)}, extra: n.extra, ...nOpts(k, false)}]});
   toast('Lock your phone. It rings in 5 seconds 🔔');
 }
-const NLIST = [['card', '🎬'], ['bday', '🎂'], ['month', '🗓️'], ['radar', '🏖'], ['game', '💣'], ['alarm', '⏰']];
+const NLIST = [['quiz', '🎯'], ['bday', '🎂'], ['movies', '🎟️'], ['card', '🎬'], ['month', '🗓️'], ['radar', '🏖'], ['game', '💣'], ['alarm', '⏰']];
 const nDesc = k => ({card: `Every morning at ${nice12(nCardAt())}: the day’s meme card.`, bday: 'A week before (9:03 AM), the night before (8:33 PM), midnight and the morning of (9:03 AM). Whistles and claps.', month: 'The 1st of every month at 9:03 AM: whose month it is.',
-  radar: '3 weeks and 1 week before a long-weekend deal, at 9:07 AM.', game: 'Fridays at 8 PM: an Exploding Banisa room call. Off until you turn it on.', alarm: `${alList().filter(a => a.on).length} alarm${alList().filter(a => a.on).length === 1 ? '' : 's'} on. Each rings with a new roast.`})[k];
+  radar: '3 weeks and 1 week before a long-weekend deal, at 9:07 AM.', quiz: '12:30 PM: today’s gang question. 8 PM: a nudge if you haven’t voted. 9 PM: the verdict.', movies: 'Thursdays 7:03 PM: what releases this Friday. 8:03 AM on your hero’s release day.', game: 'Fridays at 8 PM: an Exploding Banisa room call. Off until you turn it on.', alarm: `${alList().filter(a => a.on).length} alarm${alList().filter(a => a.on).length === 1 ? '' : 's'} on. Each rings with a new roast.`})[k];
 const nice12 = hm => { const [h, m] = hm.split(':').map(Number); return `${(h % 12) || 12}:${pad2(m)} ${h < 12 ? 'AM' : 'PM'}`; };
 async function notifSheet() {
   const ln = LN(); let perm = 'web', exact = true;
   if (ln) { try { perm = (await ln.checkPermissions()).display; } catch (e) { perm = 'prompt'; } exact = await nExactOK(); }
-  const on = NLIST.filter(([k]) => k !== 'alarm' && nIsOn(k)).length;
+  const on = NLIST.filter(([k]) => k !== 'alarm' && nIsOn(k)).length, total = NLIST.length - 1;
   openSheet(`<div class="shd"><h2 id="sht">🔔 Notifications<span class="te">నోటిఫికేషన్స్</span></h2><button class="x" aria-label="Close">×</button></div>
-   <p class="sub">${ln ? `Each kind has its own sound, so you know it’s GOLA (and which GOLA) before you look. ${on} of 5 on.` : 'Real notifications come with the GOLA phone app, even when it’s closed. Here, tap Test to see and hear each one.'}</p>
+   <p class="sub">${ln ? `Each kind has its own sound, so you know it’s GOLA (and which GOLA) before you look. ${on} of ${total} on.` : 'Real notifications come with the GOLA phone app, even when it’s closed. Here, tap Test to see and hear each one.'}</p>
    ${ln && perm !== 'granted' ? '<button class="btn dark eb-wide" data-nperm>🔔 Turn on notifications</button>' : ''}
    ${ln && !exact ? '<div class="blk"><b>⏱ Alarms on the dot</b><p class="sub" style="margin:4px 0 8px">Android can run alarms a few minutes late. Allow exact alarms and they ring on time.</p><button class="btn" data-nexact>Allow exact alarms</button></div>' : ''}
    ${NLIST.map(([k, e]) => `<div class="blk nrow"><div class="nh"><span class="ne">${e}</span><b>${esc(NKIND[k][0])}</b>${k === 'alarm' ? '' : `<button class="nsw" data-ntoggle="${k}" aria-pressed="${nIsOn(k)}" aria-label="${esc(NKIND[k][0])}"><i></i></button>`}</div>
@@ -3341,7 +3468,7 @@ async function notifSheet() {
 }
 if (NATIVE) setTimeout(() => { radarSync(false); dailySync(); extraSync(); }, 3000);
 window.__gola = {uiSoundFor, notifSheet, closeSheet: () => closeSheet(), sfx: () => Object.keys(SFX),   // test hooks
-  gang: {devId, gangNewCode, gangIdOf, gangKeyOf, gSeal, gOpen, gAdminNew, gSign, gVerify, gangsList, gangsSave, gState, gStateSave, gMerge, cardOf, gangPeople, people: () => people(), bdayMembers: () => bdayMembers(), GS, startGang, joinGang, gangLeave, gangRemove, mqtt: mqttConn, gangsSheet: n => gangsSheet(n), cdLabel, countdown: () => countdown(), wishSheet: n => wishSheet(n), bdayNotifs, extraSync: () => extraSync()}};
+  gang: {devId, gangNewCode, gangIdOf, gangKeyOf, gSeal, gOpen, gAdminNew, gSign, gVerify, gangsList, gangsSave, gState, gStateSave, gMerge, cardOf, gangPeople, people: () => people(), bdayMembers: () => bdayMembers(), GS, startGang, joinGang, gangLeave, gangRemove, mqtt: mqttConn, gangsSheet: n => gangsSheet(n), cdLabel, countdown: () => countdown(), wishSheet: n => wishSheet(n), bdayNotifs, extraSync: () => extraSync(), quizFor, quizVotes: (g, d) => quizVotes(g, d), quizSheet: g => quizSheet(g), quizStreak: () => quizStreak(), releasesSheet: () => releasesSheet(), renderNow: () => render()}};
 if (NATIVE) setTimeout(async () => { const ln = LN(); if (!ln || store.get('nAsked', false) || document.querySelector('.sheet.on') || document.getElementById('intro') || document.getElementById('bdto')) return;
   try { if ((await ln.checkPermissions()).display === 'granted') return store.set('nAsked', true); } catch (e) { return; } store.set('nAsked', true); notifSheet(); }, 9000);
 
