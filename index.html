@@ -556,8 +556,10 @@ body{background:var(--bg)}
 #intro .rays{position:absolute;width:220vmax;aspect-ratio:1;background:repeating-conic-gradient(from 0deg,#F7B733 0 9deg,#EE9A1C 9deg 18deg);animation:spin 22s linear infinite}
 #intro .rays::after{content:'';position:absolute;inset:0;background:radial-gradient(circle,rgba(255,250,232,.97) 0,rgba(255,240,196,.9) 11%,rgba(255,226,150,.35) 19%,transparent 27%),radial-gradient(circle,transparent 30%,rgba(179,18,28,.75) 46%)}
 #intro .lg{position:relative;display:grid;justify-items:center;gap:6px;margin-top:-4vh}
-#intro .lg .llw{width:min(94vw,440px);opacity:0;filter:drop-shadow(0 12px 20px rgba(0,0,0,.5))}
-#intro.mass .lg .llw{animation:crash .55s cubic-bezier(.2,1.5,.35,1) .05s forwards}
+#intro .lg .llw{width:min(94vw,440px);opacity:0}
+#intro.mass .lg .llw{animation:llcrash .55s cubic-bezier(.2,1.5,.35,1) .05s forwards}
+/* zoom and fade only: a CSS filter (blur, drop-shadow) on the WebGL logo stays stuck blurred in iPhone Safari */
+@keyframes llcrash{0%{transform:scale(4) rotate(-8deg);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
 #intro .lg em{font:400 22px/1 GolaHand,Bangers,Impact,sans-serif;font-style:normal;letter-spacing:.06em;background:#111;color:#FFD23F;padding:7px 14px;border-radius:8px;opacity:0}
 #intro.mass .lg em{animation:up .35s ease-out 1.1s forwards}
 #intro .paper{position:absolute;inset:0;overflow:hidden;pointer-events:none}
