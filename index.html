@@ -7,6 +7,7 @@
 <meta name="claude:search" content="GOLA 2027 is a hand-drawn Telugu cinema meme calendar for a group of friends, with a caricature and a joke for each month and date. People flip through months, open date cards, set reminders, play small games such as the Exploding Banisa card game, and print a desk calendar. It looks like a hand-inked desk calendar with bright month colours and comic lettering.">
 <meta name="theme-color" content="#D62828">
 <meta name="description" content="Telugu meme desk calendar for 2027: festivals, NRI life, leave hacks and excuses.">
+<link rel="preload" href="calendar-2027.json" as="fetch" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
@@ -29,7 +30,7 @@
 /* Display fonts ship with the app (SIL Open Font License, see fonts/OFL.txt) so posters and cards render offline. */
 @font-face{font-family:Bangers;src:url(fonts/bangers.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Bebas Neue";src:url(fonts/bebas-neue.woff2) format("woff2");font-display:swap}
-@font-face{font-family:Ramabhadra;src:url(fonts/ramabhadra.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Ramabhadra;src:url(fonts/ramabhadra.woff2) format("woff2");unicode-range:U+0C00-0C7F,U+200C-200D,U+25CC;font-display:swap}
 </style>
 <style>
 /* VOICE: loud, comic, affectionate; a meme calendar your gang actually opens.
@@ -1137,6 +1138,9 @@ html.print .grid .tile,html.print .grid .tile .tart,html.print .mfigs,html.print
 .eb-yt b{font:400 clamp(30px,10vw,44px)/1 GolaMark,Bangers,sans-serif;letter-spacing:.04em}.eb-yt small{font:800 13px GolaSans,sans-serif}
 .eb-yt.pic{padding-top:4px}.eb-yt .ytart{display:block;width:min(40vw,156px);height:auto;margin:-104px 0 -2px;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 6px 0 #0006)}
 #eb .eb-pass .passart{display:block;width:min(44vw,170px);height:auto;margin:0 auto 6px;filter:drop-shadow(0 6px 0 #0004)}
+#eb .eb-rot{display:none}
+@media (orientation:landscape) and (max-height:500px){#eb .eb-rot{position:fixed;inset:0;z-index:95;display:grid;place-content:center;justify-items:center;gap:6px;text-align:center;padding:20px;background:radial-gradient(circle at 50% 40%,#3b1f63,#0b0816 75%);color:#fff}#eb .eb-rot i{font-style:normal;font-size:56px;line-height:1;display:block;animation:ebrot 1.8s ease-in-out infinite}#eb .eb-rot b{font:400 30px/1.05 GolaMark,Bangers,sans-serif;letter-spacing:.03em;color:#FFD23F}#eb .eb-rot p{margin:0;font-size:14px;opacity:.85}}
+@keyframes ebrot{0%,25%{rotate:-90deg}60%,100%{rotate:0deg}}@media (prefers-reduced-motion:reduce){#eb .eb-rot i{animation:none}}
 .eb-fx.ivl .ivlart{display:block;width:min(54vw,230px);height:auto;margin:0 auto 6px;animation:ebpop .45s cubic-bezier(.2,1.6,.4,1);filter:drop-shadow(0 8px 0 #0006)}.eb-fx.ivl .ivlart+.stamp{margin-bottom:12px}
 #eb .eb-lobby .waitart{display:block;height:min(20vh,150px);width:auto;margin:-4px auto 2px;filter:drop-shadow(0 5px 0 #0004)}
 #shb .castart{display:block;height:min(24vh,170px);width:auto;margin:-6px auto 4px}
@@ -5888,8 +5892,8 @@ const EB = (() => {
   function game() {
     const s = G.s, vp = viewer(), me = P(s, vp), curP = s.P[s.cur], ch = s.ch, myTurn = curP.pid === vp && !s.pend && !s.dfz && !s.pick && !ch && s.ph === 'play';
     const turnMine = !!me && !me.out && curP.pid === vp && s.ph === 'play';   // the turn is yours (even while a card of yours resolves)
-    if (turnMine && G.mode !== 'pass' && !G.ytOn) { G.ytOn = 1; clearTimeout(G.ytT); G.ytT = setTimeout(() => yourTurn(s.turns), 450); }
-    else if (!turnMine && G.ytOn) { G.ytOn = 0; clearTimeout(G.ytT); if (animNode) animNode.querySelectorAll('.eb-yt').forEach(x => x.remove()); }   // the turn moved on: the stamp goes too   // pass-and-play has its own hand-over screen
+    if (turnMine && G.mode !== 'pass' && !G.ytOn) { G.ytOn = 1; clearTimeout(G.ytT); G.ytT = setTimeout(() => yourTurn(s.turns), 450); bgTurn(); }
+    else if (!turnMine && G.ytOn) { G.ytOn = 0; clearTimeout(G.ytT); bgClear(); if (animNode) animNode.querySelectorAll('.eb-yt').forEach(x => x.remove()); }   // the turn moved on: the stamp goes too   // pass-and-play has its own hand-over screen
     if (G.mode === 'pass' && s.ph === 'play' && G.shown !== vp) return passCover(me);
     if (G.sel.length && G.selFor !== vp + ':' + (me ? me.h : '')) G.sel = [];
     const gone = G.mode === 'online' && !G.host && (!G.hostHere || G.lostAt) ? '<p class="eb-warn">📶 The host’s phone went quiet. The room moves to the next phone in a few seconds…</p>' : '';
@@ -5972,7 +5976,7 @@ const EB = (() => {
     const over = s.ph === 'over' ? (() => { const w = P(s, s.win); return `<div class="eb-over win"><div class="eb-card">${XOK.win ? `<div class="eb-trophy pic"><img class="winart" src="${XOK.win}" alt=""><span class="wav">${avHTML(w)}</span></div>` : `<div class="eb-trophy">${avHTML(w)}<i class="cr">👑</i></div>`}<h3>🏆 ${esc(w.name)}: last banisa standing!</h3><p class="eb-say">“${esc(say('win', s.fx.n))}”</p>
       <div class="eb-row"><a class="btn" href="${esc(wa(`🏆 ${w.name} won Exploding Banisa on GOLA 2027! ${s.P.filter(p => p.out).map(p => p.name).join(', ')} exploded 💥${inClaude() ? '' : ' Play: ' + location.origin + location.pathname + '#banisa'}`))}" target="_blank" rel="noopener">Share</a>${G.host ? '<button class="btn dark" data-ebagain>Play again</button>' : ''}<button class="btn" data-ebmenu>Menu</button></div></div></div>`; })() : '';
     const timer = G.mode === 'online' && s.ph === 'play' && !s.pend && !s.dfz && !s.pick ? `<span class="eb-timer" id="ebtimer"></span>` : '';
-    return `<main class="eb-game${myTurn ? ' myturn' : ''}${G.drag ? ' dragging' : ''}"><section class="eb-seatsr${side ? ' u' : ''}" data-k="${k}"><div class="eb-opps">${top.map(seat).join('')}</div>
+    return `<main class="eb-game${myTurn ? ' myturn' : ''}${G.drag ? ' dragging' : ''}"><div class="eb-rot" role="status"><i aria-hidden="true">📱</i><b>Turn your phone upright</b><p>Exploding Banisa plays best standing tall.</p></div><section class="eb-seatsr${side ? ' u' : ''}" data-k="${k}"><div class="eb-opps">${top.map(seat).join('')}</div>
       ${side ? `<div class="eb-side l">${left.map(seat).join('')}</div>` : ''}<section class="eb-table" data-drop="table"><div class="eb-deckwrap"><button class="eb-deck${myTurn && !(me && me.bl && false) ? ' live' : ''}${s.deck[0] === 'i' ? ' faceup' : ''}" data-ebdraw ${myTurn ? '' : 'disabled'} aria-label="Draw a card, ${L} left${s.deck[0] === 'i' ? '. The Disaster is face up on top!' : ''}">${s.deck[0] === 'i' ? `<div class="ebk up">${cardHTML('i', {cls: 'sm danger'})}<em>${L}</em></div>` : back(L)}</button>${odds ? `<span class="eb-odds ${risk}" title="Chance the next card is a Flop">💣 1 in ${odds}</span>` : ''}${DIR(s) < 0 ? '<span class="eb-dirn" title="Turn order is flipped">⏪ reversed</span>' : ''}</div>
         <div class="eb-disc">${tc ? cardHTML(tc, {cls: 'sm'}) : '<div class="ebk empty">discard</div>'}</div>${s.hv != null ? (() => { const hp = s.P.find(q => q.h.includes('o')); return `<div class="eb-hvs" aria-label="Beside the deck">${s.hv.includes('o') ? cardHTML('o', {cls: 'xs'}) : `<span class="hvw" title="Holds the Hero">🦸 ${esc(hp ? (hp.pid === vp ? 'You' : hp.name.replace(/ Banisa$/, '')) : '…')}</span>`}${s.hv.includes('x') ? cardHTML('x', {cls: 'xs'}) : '<span class="hvw">😈 …</span>'}</div>`; })() : ''}</section>
       ${side ? `<div class="eb-side r">${right.map(seat).join('')}</div>` : ''}</section>
@@ -6099,6 +6103,25 @@ const EB = (() => {
   // YOUR TURN: a stamp across the table, its own sound and a buzz, once each time the turn reaches you. Never blocks a tap.
   function yourTurn(n) { if (!el || !animNode) return; au('yourturn'); buzz(70); animNode.querySelectorAll('.eb-yt').forEach(x => x.remove());
     const b = document.createElement('div'); b.className = 'eb-yt' + (XOK.yt ? ' pic' : ''); b.innerHTML = `${XOK.yt ? `<img class="ytart" src="${XOK.yt}" alt="">` : ''}<b>YOUR TURN</b><small>${n > 1 ? `×${n} turns` : 'play cards, then draw'}</small>`; animNode.appendChild(b); setTimeout(() => b.remove(), 1800); }
+  // the turn reaches you while GOLA is in the background (you went to WhatsApp mid-game): a phone notification, the tab title, a buzz
+  let bgTitle = null; const EB_TURN_N = 3000001;   // one fixed id, so a new turn replaces the old alert
+  const swReady = () => navigator.serviceWorker && navigator.serviceWorker.controller ? navigator.serviceWorker.ready : Promise.reject();
+  function bgTurn() {
+    if (!document.hidden || !G || G.mode !== 'online') return;
+    buzz([120, 60, 120]);
+    if (bgTitle == null) bgTitle = document.title;
+    document.title = '▶ YOUR TURN · Exploding Banisa';
+    const ln = NATIVE && LN();
+    if (ln) { try { nChannels(); ln.schedule({notifications: [{id: EB_TURN_N, title: '▶ Your turn in Exploding Banisa', body: `Room ${G.code || ''}: play cards, then draw.`, ...nOpts('game'), extra: {game: 1}}]}).catch(() => {}); } catch (e) {} return; }
+    try { if ('Notification' in window && Notification.permission === 'granted') swReady().then(r => r.showNotification('▶ Your turn in Exploding Banisa', {body: `Room ${G.code || ''}: play cards, then draw.`, icon: 'icon-192.png', tag: 'eb-turn', renotify: true, data: {u: '#banisa'}})).catch(() => {}); } catch (e) {}
+  }
+  function bgClear() {
+    if (bgTitle != null) { document.title = bgTitle; bgTitle = null; }
+    const ln = NATIVE && LN();
+    if (ln) { try { ln.cancel({notifications: [{id: EB_TURN_N}]}).catch(() => {}); ln.removeDeliveredNotifications({notifications: [{id: EB_TURN_N, title: '', body: ''}]}).catch(() => {}); } catch (e) {} return; }
+    try { swReady().then(r => r.getNotifications({tag: 'eb-turn'})).then(ns => (ns || []).forEach(n => n.close())).catch(() => {}); } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) bgClear(); });
   function fxShow(cls, html, ms) { const box = fxNode; if (!box) return; box.className = 'eb-fx on ' + cls; box.innerHTML = html; clearTimeout(animateFx.t); animateFx.t = setTimeout(() => { box.className = 'eb-fx'; box.innerHTML = ''; }, ms); }
   function entryTitles(s) {   // a fresh game opens like a release: tonight's cast walks in to drums and whistles
     G.entry = s.g0; au('entry');
