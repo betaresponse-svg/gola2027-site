@@ -4798,9 +4798,11 @@ const EB = (() => {
     classic: {n: 'Classic', v: 1, note: 'The original 60 cards, renamed', c: {N: 5, A: 4, S: 4, F: 4, R: 4, T: 5, U: 4, ...CATS}},
     party: {n: 'Party', v: 2, note: '+27 new tricks · up to 10 players', dis: 1, fixed: 'Zbs', c: {N: 5, A: 3, S: 3, F: 3, R: 3, T: 3, U: 3, t: 3, M: 2, H: 1, Q: 3, g: 1, P: 2, V: 1, E: 2, G: 1, e: 1, O: 2, W: 2, X: 1, L: 2, C: 1, Y: 1, v: 1, c: 1, K: 2, k: 2, d: 1, m: 1, J: 3, Z: 1, b: 2, s: 1, ...CATS}},
     hv: {n: 'Hero vs Villain', v: 4, note: 'The Hero plays as any card · Pralayam hands out the Villain', hvd: 1, c: {N: 5, A: 4, S: 4, F: 4, R: 4, T: 5, U: 4, a: 2, C: 2, V: 2, J: 3, t: 3, ...CATS}},
+    all: {n: 'Everything', v: 5, note: 'Every power at once · Zombie rules · Hero and Villain', zom: 1, hvd: 1, dis: 1, fixed: 'Zbs', extra: n => 'D' + 'z'.repeat(n <= 3 ? 1 : n <= 7 ? 2 : 3),
+      c: {N: 3, A: 2, S: 2, F: 2, R: 2, T: 2, U: 2, t: 2, M: 1, H: 1, Q: 2, g: 1, P: 1, V: 1, E: 1, G: 1, e: 1, O: 1, W: 1, X: 1, L: 1, C: 1, Y: 1, v: 1, c: 1, K: 1, k: 1, d: 1, m: 1, J: 2, Z: 1, b: 2, s: 1, h: 2, f: 1, r: 1, j: 1, a: 2, 1: 3, 2: 3, 3: 3, 4: 3, 5: 3}},
     zombie: {n: 'Zombie', v: 3, note: 'Out players keep their cards · a Sequel brings them back', zom: 1, save: 'z', c: {N: 5, A: 3, S: 3, H: 2, F: 3, g: 2, T: 3, Y: 2, m: 2, h: 2, f: 2, r: 2, j: 2, ...CATS}}
   };
-  const VOK = v => v >= 1 && v <= 4 && v === Math.floor(v);   // game versions this phone can play
+  const VOK = v => v >= 1 && v <= 5 && v === Math.floor(v);   // game versions this phone can play
   const recipe = (dk, n) => {
     const D = DECKS[dk];
     if (dk === 'classic') return ('NNNNNAAAASSSSFFFFRRRRTTTTTUUUU' + '11112222333344445555').repeat(n > 5 ? 2 : 1);   // 6–10 players: two sets, like the Party Pack
@@ -4809,7 +4811,7 @@ const EB = (() => {
     return out;
   };
   const heroAs = s => [...deckCodes(s.dk)].filter(x => PLAYS.includes(x) && !'oamN'.includes(x));   // what the Hero can play as
-  const deckCodes = dk => { const D = DECKS[dk] || DECKS.classic; return 'B' + (D.save || 'D') + (D.dis ? 'I' : '') + Object.keys(D.c).join(''); };
+  const deckCodes = dk => { const D = DECKS[dk] || DECKS.classic; return 'B' + (D.save || 'D') + (D.extra ? 'z' : '') + (D.dis ? 'I' : '') + (D.hvd ? 'ox' : '') + Object.keys(D.c).join(''); };
 
   function newGame(ps, seed, online, dk) {
     dk = DECKS[dk] ? dk : 'classic';
@@ -4821,7 +4823,7 @@ const EB = (() => {
     const sv = DECKS[dk].save || 'D';   // the saver: PR, or Sequel in the Zombie deck
     for (const p of s.P) { p.h = shuf(s, sv + pile.slice(0, 7)); pile = pile.slice(7); if (p.bot) { s.kn[p.pid] = ''; s.kb[p.pid] = ''; } }
     const dis = DECKS[dk].dis && n >= 3 ? 1 : 0, flops = n - 1 + (bg ? 1 : 0);   // Bodyguard: one Flop per player, like Streaking Kittens
-    s.deck = shuf(s, pile + sv.repeat(dk === 'classic' && n === 5 || DECKS[dk].zom ? 1 : 2) + 'B'.repeat(flops - dis) + 'I'.repeat(dis)); s.d0 = s.deck.length;
+    s.deck = shuf(s, pile + (DECKS[dk].extra ? DECKS[dk].extra(n) : sv.repeat(dk === 'classic' && n === 5 || DECKS[dk].zom ? 1 : 2)) + 'B'.repeat(flops - dis) + 'I'.repeat(dis)); s.d0 = s.deck.length;
     if (DECKS[dk].hvd) s.hv = 'ox';   // Hero and Villain start beside the deck
     s.cur = Math.floor(rnd(s) * n);
     log(s, `${s.P[s.cur].name} ${vb(s.P[s.cur].name, 'goes', 'go')} first. ${flops} Flop${flops > 1 ? 's hide' : ' hides'} in the deck.`);
@@ -4850,6 +4852,7 @@ const EB = (() => {
   function flopOut(s, p, now, card) {
     const wasCur = s.P[s.cur].pid === p.pid;
     p.out = 1; delete p.mk; delete p.bl;
+    if (p.h.includes('o')) { take(p, 'o'); s.hv = (s.hv || '') + 'o'; }   // the Hero goes back beside the deck, never out of the game
     if (ZOM(s)) { p.ot = ++s.pn; if (card) p.fl = card; } else { p.h = ''; s.disc += card || ''; }   // Zombie: out players keep their cards; the Flop stays with them
     if (p.tw) { s.disc += p.tw; delete p.tw; } if (p.cl) { s.disc += 'b'; delete p.cl; }
     delete s.kn[p.pid]; if (s.kb) delete s.kb[p.pid];
@@ -4891,7 +4894,13 @@ const EB = (() => {
     s.pick = {k: 'give', by: p.pid, from: p.pid, to: o.pid, n: p.h.length, until: now + PICK_MS, v: 'K'}; log(s, `✋ KABZA: ${p.name} must hand ${o.name} a card`);
   }
   function draw(s, p, now, from) {   // from: undefined = the top, 'b' = the bottom, 1 = the second card
-    if (!s.deck.length) { if (!s.disc.length) { endTurn(s, now); return; } s.deck = shuf(s, s.disc); s.disc = ''; knReset(s); log(s, '♻️ The deck ran out: the discard pile is the new deck'); from = undefined; }
+    if (!s.deck.length) {   // refill from the discard pile; Zombie rules: the out players' Flops come back too, so a game can always end
+      let back = s.disc, fl = 0;
+      if (ZOM(s)) for (const q of s.P) if (q.out) { if (q.fl) { back += q.fl; delete q.fl; fl++; } while (take(q, 'B')) { back += 'B'; fl++; } }
+      if (!back.length) { s.dry = (s.dry || 0) + 1; if (s.dry > alive(s).length * 3) { dryEnd(s); return; } endTurn(s, now); return; }
+      s.deck = shuf(s, back); s.disc = ''; knReset(s); log(s, fl ? `♻️ The deck ran out: the discard pile and ${fl} Flop${fl > 1 ? 's' : ''} from the out players are the new deck` : '♻️ The deck ran out: the discard pile is the new deck'); from = undefined;
+    }
+    s.dry = 0;
     if (from === 1 && s.deck.length < 2) from = undefined;
     let c;
     if (from === 'b') { c = s.deck.slice(-1); s.deck = s.deck.slice(0, -1); knTrim(s); }
@@ -4903,6 +4912,10 @@ const EB = (() => {
     if (c === 'I') { s.dfz = {pid: p.pid, until: now + 25000, c: 'i', end: 1}; s.peek = null; log(s, `☢️ ${p.name} drew a DISASTER… it goes back in, face up`); fx(s, 'imp', p.pid, 'I'); return; }
     if (c !== 'B' || (p.h.includes('s') && !p.h.includes('B'))) { p.h += c; log(s, `${p.name} drew a card${how}`); fx(s, 'draw', p.pid, c, '', from === 'b' ? 'U' : ''); endTurn(s, now); kabza(s, p, now); return; }
     flopHit(s, p, now, {end: 1});
+  }
+  function dryEnd(s) {   // three rounds with nothing at all to draw: the most cards wins
+    const w = alive(s).sort((a, b) => b.h.length - a.h.length)[0]; s.ph = 'over'; s.win = w.pid; s.pend = s.pick = s.ch = s.dfz = null;
+    log(s, `🏁 Nothing left to draw! ${w.name} ${vb(w.name, 'wins', 'win')} with the most cards`); s.fx.w = s.win;
   }
   function shuffleDeck(s) { s.deck = shuf(s, s.deck); knReset(s); s.peek = null; s.jt = null; }
   function playCard(s, p, c, to, now, asArg) {
@@ -5189,6 +5202,7 @@ const EB = (() => {
     if (has('F') && opp && opp.h.length && r < .3) return {t: 'play', c: 'F', to: opp.pid};
     const bombs = alive(s).length - 1, risk = bombs / Math.max(1, s.deck.length);
     if (has('M') && kn.length >= 3 && ![...kn.slice(0, 3)].some(c => c === '?' || BOMB(c))) return {t: 'play', c: 'M'};
+    if (has('M') && saver && risk < .15 && r < .2) return {t: 'play', c: 'M'};   // a safe-looking deck and a saver in hand: chew through it
     if (has('X') && risk > .25 && r < .4) return {t: 'play', c: 'X'};
     if (has('a') && (s.hv || '').includes('o') && s.hv.includes('x') && opp && (has('D') || r < .1) && r < .45) return {t: 'play', c: 'a', to: opp.pid};
     if (has('r') && dead.some(q => q.h.length) && (risk > .25 || r < .15)) return {t: 'play', c: 'r'};
@@ -5683,7 +5697,12 @@ const EB = (() => {
     r: ['Grave Robber', 'More cards in the deck means fewer Flops per draw.'], j: ['Clairvoyance', 'Keep it for a Sequel: then you know exactly where the Flop is.'],
     N: ['Nope', 'Save it for a Godava or a steal aimed at you.'], 1: ['Cat cards', 'Collect a pair, then steal. Three of a kind? Ask for their PR.'], J: ['Feral Cat', 'Turns any single theatre card into a pair.']};
   const GROUPS = [['Danger', 'BIb'], ['Savers', 'Dzs'], ['Hero and Villain (beside the deck)', 'oxa'], ['Dodge the draw (on your turn)', 'SHAhtMQUXLCY'], ['Peek and rearrange (on your turn)', 'TPVEGO'], ['Mix up the deck (on your turn)', 'RWvcr'], ['Mess with hands (on your turn)', 'FKkdmZ'], ['Any time, even on someone else’s turn', 'Ngefj'], ['Pair cards', '1J']];
-  function deckCount(dk, n) {   // how many of each card a game of n players gets
+  function deckCount(dk, n) {   // how many of each card a game of n players gets: counted from a real deal, so the guide can't disagree with the game
+    const g = newGame(Array.from({length: n}, (_, i) => ({pid: 'g' + i, name: 'G'})), 1, false, dk), out = {};
+    for (const c of g.deck + g.P.map(p => p.h).join('') + (g.stash || '') + (g.hv || '')) out[c] = (out[c] || 0) + 1;
+    return out;
+  }
+  function deckCountOld(dk, n) {
     const out = {}; for (const c of recipe(dk, n)) out[c] = (out[c] || 0) + 1;
     const bg = (out.s || 0) > 0, dis = DECKS[dk].dis && n >= 3 ? 1 : 0;
     out[DECKS[dk].save || 'D'] = n + (dk === 'classic' && n === 5 || DECKS[dk].zom ? 1 : 2); out.B = n - 1 + (bg ? 1 : 0) - dis; if (dis) out.I = dis; if (DECKS[dk].hvd) { out.o = 1; out.x = 1; } return out;
@@ -5691,11 +5710,12 @@ const EB = (() => {
   function guideHTML() {
     const dk = G && G.s ? (G.s.dk || 'classic') : myDeck(), n = G && G.s ? G.s.P.length : 5, cnt = deckCount(dk, n), tot = Object.values(cnt).reduce((a, b) => a + b, 0);
     const sum = dk === 'classic' ? `<b>${tot} cards</b> for ${n} players: the 56 of Exploding Kittens, card for card, plus 4 Climax (Draw from the Bottom, from the Imploding Kittens expansion). Fewer players means fewer Flops and PR, like the real rules.`
+      : dk === 'all' ? `<b>${tot} cards</b> for ${n} players: every power at once. Party’s tricks, the Zombie cards with Zombie rules, and the Hero and the Villain beside the deck. Savers: a PR each, plus Sequels in the deck.`
       : dk === 'hv' ? `<b>${tot} cards</b> for ${n} players, from Good vs Evil: Classic plus Pralayam, Comeback, Trailer, Jalsa and Troll, with the Hero and the Villain beside the deck.`
       : dk === 'zombie' ? `<b>${tot} cards</b> for ${n} players, from Zombie Kittens: no PR. Everyone starts with a Sequel instead, and the deck has the cards that only work once someone is out.`
       : `<b>${tot} cards</b> for ${n} players: Classic plus ${Object.keys(DECKS.party.c).filter(c => !(c in DECKS.classic.c)).length} tricks from the Exploding Kittens expansions (Imploding, Streaking, Barking) and the Party Pack.${cnt.Z ? ' 6 more sit in the Kireetam stash.' : ''} With a Bodyguard in the deck there’s one Flop per player.`;
     const row = c => { const ek = EK[c] || ['', '']; return `<div class="eb-gc">${c === '1' ? `<div class="eb-gcats">${[...'12345'].map(k => cardHTML(k, {cls: 'sm'})).join('')}</div>` : cardHTML(c, {cls: 'sm'})}<div><b>${c === '1' ? 'Theatre cards' : esc(C[c].n)}</b><span class="cnt">×${c === '1' ? [...'12345'].reduce((t, k) => t + (cnt[k] || 0), 0) : cnt[c] || 0}</span><span class="ek">Exploding Kittens: ${esc(ek[0])}</span><p>${esc(c === '1' ? 'Abhishekam, Confetti, Whistle, Patakulu, Samosa: no power alone. 2 of the same: take one of a player’s cards, face down, at random. 3 of the same: name a card, and if they have it, it’s yours.' : (c === 'B' && DECKS[dk].zom ? 'Draw it and your banisa flops: you’re out, unless you have a Sequel. Out players keep their cards.' : C[c].t))}</p><p class="use">💡 ${esc(ek[1])}</p></div></div>`; };
-    const rules = DECKS[dk].hvd ? `<div class="eb-grules hv"><b>🦸 Hero vs Villain</b><p>The Hero and the Villain start beside the deck. Play <b>Pralayam</b> on a player: you each get one face down, and they can swap. The Hero goes into its holder’s hand, and everyone sees who has it. The Villain needs a PR, or its holder is out; then it goes back beside the deck. Play the Hero as any card here except Cut, or let it save you from a Flop: either way it goes back beside the deck.</p></div>` : DECKS[dk].zom ? `<div class="eb-grules"><b>🧟 Zombie rules</b><p>When you’re out, you keep your cards. You can still Cut, and out players chip in for Donga and get Dhaanam. Nobody can steal from you or target you. When someone plays a Sequel, whoever has been out longest comes back. The last banisa standing wins.</p></div>` : '';
+    const rules = (DECKS[dk].zom ? `<div class="eb-grules"><b>🧟 Zombie rules</b><p>When you’re out, you keep your cards. You can still Cut, and out players chip in for Donga and get Dhaanam. Nobody can steal from you or target you. When someone plays a Sequel, whoever has been out longest comes back. The last banisa standing wins.</p></div>` : '') + (DECKS[dk].hvd ? `<div class="eb-grules hv"><b>🦸 Hero vs Villain</b><p>The Hero and the Villain start beside the deck. Play <b>Pralayam</b> on a player: you each get one face down, and they can swap. The Hero goes into its holder’s hand, and everyone sees who has it. The Villain needs a PR, or its holder is out; then it goes back beside the deck. Play the Hero as any card here except Cut, or let it save you from a Flop: either way it goes back beside the deck.</p></div>` : '');
     return `<section class="eb-guide"><h2>All the cards</h2>${G && G.s ? '' : deckPick(dk, true)}<p class="eb-gsum">${sum}</p>${rules}
       ${GROUPS.map(([h, cs]) => { const here = [...cs].filter(c => cnt[c]); return here.length ? `<h3 class="eb-gsec">${esc(h)}</h3>${here.map(row).join('')}` : ''; }).join('')}</section>`;
   }
@@ -5721,7 +5741,7 @@ const EB = (() => {
       <section class="eb-box"><h3>Pass the phone</h3><p>2 to 10 friends, one phone. Hands stay hidden between turns.</p><button class="btn dark" data-ebpass>Set up players</button></section>
       <button class="btn eb-wide" data-ebhelp>How to play &amp; all cards</button></main>`;
   }
-  const deckPick = (cur, can) => `<div class="eb-decks" role="group" aria-label="Deck">${Object.entries(DECKS).map(([k, d]) => `<button class="eb-chip${k === cur ? ' on' : ''}" ${can ? `data-ebdeck="${k}"` : 'disabled'} aria-pressed="${k === cur}">${esc(d.n)}</button>`).join('')}</div><p class="eb-dnote">${esc(DECKS[cur].note)}</p>`;
+  const deckPick = (cur, can) => `<div class="eb-decks" role="group" aria-label="Deck">${['classic', 'party', 'zombie', 'hv', 'all'].map(k => [k, DECKS[k]]).map(([k, d]) => `<button class="eb-chip${k === cur ? ' on' : ''}" ${can ? `data-ebdeck="${k}"` : 'disabled'} aria-pressed="${k === cur}">${esc(d.n)}</button>`).join('')}</div><p class="eb-dnote">${esc(DECKS[cur].note)}</p>`;
   function youBox() {   // your banisa: a cartoon you build from parts, plus your fan club. Only this short code goes online, never a photo.
     const av = myAv(), h = myHero(), me = {pid: myPid, name: myName(), av, hero: h};
     return `<section class="eb-box eb-you"><div class="eb-yrow">${avHTML(me, 'eb-avbig')}<div class="eb-youc">
@@ -5822,7 +5842,7 @@ const EB = (() => {
     else if (ch && !chMine(s, vp)) { const w = P(s, chWho(s)); bar = `<p class="eb-msg">${ch.k === 'order' ? `✂️ <b>${esc(w ? w.name : '')}</b> is putting the next ${ch.n} cards in order…` : ch.k === 'heck' || ch.k === 'dig' ? `<b>${esc(w ? w.name : '')}</b> is deciding about a card…` : ch.k === 'hv' ? `💥 Pralayam: <b>${esc(w ? w.name : '')}</b> is deciding whether to swap…` : ch.k === 'pot' ? `🍛 Vindu: waiting for <b>${esc(w ? w.name : '')}</b> to put a card on top…` : `${ch.k === 'fd' ? '🍚 Dhaanam' : ch.rob ? '🦹 Donga' : '🪣 Chanda'}: ${ch.wait.filter(x => !(x in ch.got)).length} still choosing…`}</p>`; }
     else if (pk && pk.by !== vp) bar = `<p class="eb-msg"><b>${pk.k === 'steal' ? '🫳' : '🎫'} ${esc(pkBy.name)}</b> ${pk.k === 'steal' ? `${vb(pkBy.name, 'is', 'are')} picking one of ${pk.from === vp ? '<b>your</b>' : esc(pkFrom.name) + '’s'} cards, face down…` : `${vb(pkBy.name, 'is', 'are')} choosing a card to hand ${pk.to === vp ? 'you' : esc(pkTo.name)}…`}</p>`;
     else bar = `<p class="eb-msg${myTurn ? ' mine' : ''}">${coachOn ? '<span class="coach">💡</span> ' + esc(coach(s, me, vp)) : myTurn ? `<b>Your turn${s.turns > 1 ? ` · draw ${s.turns}×` : ''}.</b> Play cards, or tap the deck to draw.` : s.dfz ? (s.dfz.pid === vp && s.dfz.pos != null ? '🧟 Hiding the Flop… (a moment for anyone with Jathakam)' : `${esc(P(s, s.dfz.pid).name)} is hiding the Flop…`) : `${esc(curP.name)}’s turn`}</p>${s.dfz && s.dfz.z && me && !me.out && s.dfz.pid !== vp && me.h.includes('j') && !(s.dfz.w || []).includes(vp) ? '<button class="btn dark eb-wide" data-ebjt>🔮 Play Jathakam: see where it goes</button>' : ''}`;
-    const askUI = G.ask && me && P(s, G.ask.to) ? `<div class="eb-over eb-pick"><div class="eb-card"><h3>🎯 Ask ${esc(P(s, G.ask.to).name)} for a card</h3><p>Name it. If they have one, it’s yours. If not, you get nothing.</p><div class="eb-backs give eb-want">${[...ORDER].filter(c => !BOMB(c) && deckCodes(s.dk).includes(c)).filter((c, i, a) => a.indexOf(c) === i).map(c => `<button class="eb-bk" data-ebwant="${c}" aria-label="Ask for ${esc(C[c].n)}">${cardHTML(c, {cls: 'sm'})}</button>`).join('')}</div><button class="btn" data-ebaskx>Cancel</button></div></div>` : '';
+    const askUI = G.ask && me && P(s, G.ask.to) ? `<div class="eb-over eb-pick"><div class="eb-card"><h3>🎯 Ask ${esc(P(s, G.ask.to).name)} for a card</h3><p>Name it. If they have one, it’s yours. If not, you get nothing.</p><div class="eb-backs give eb-want">${[...ORDER].filter(c => !BOMB(c) && c !== 'x' && deckCodes(s.dk).includes(c)).filter((c, i, a) => a.indexOf(c) === i).map(c => `<button class="eb-bk" data-ebwant="${c}" aria-label="Ask for ${esc(C[c].n)}">${cardHTML(c, {cls: 'sm'})}</button>`).join('')}</div><button class="btn" data-ebaskx>Cancel</button></div></div>` : '';
     // picking: steal = their cards face down, pick one blind; Adjust = you choose what to hand over
     const pickUI = pk && pk.by === vp && me && !me.out && pkFrom ? (pk.k === 'steal'
       ? `<div class="eb-over eb-pick"><div class="eb-card"><h3>🫳 Pick one of ${esc(pkFrom.name)}’s ${pkFrom.h.length} cards</h3><p>Face down, and shuffled again the moment you tap, so there’s no pattern.${pkFrom.mk ? ' The leaked card is face up: take it if you want it.' : ' One of them might be their PR…'}</p><div class="eb-backs shuf">${[...(pkFrom.mk || '')].map((c, i) => `<button class="eb-bk" data-ebpickmk="${c}" style="--i:${i}" aria-label="Take the leaked ${esc(C[c].n)}">${cardHTML(c, {cls: 'sm'})}</button>`).join('')}${Array.from({length: pkFrom.h.length - (pkFrom.mk || '').length}, (_, i) => `<button class="eb-bk" data-ebpick="${i}" style="--i:${i}" aria-label="Card ${i + 1}">${back()}</button>`).join('')}</div><i class="bar" style="--ms:${Math.max(0, pk.until - Date.now())}ms"></i></div></div>`
@@ -5842,7 +5862,7 @@ const EB = (() => {
       <div class="eb-row"><button class="btn" data-ebplace="0">Top 😈</button><button class="btn" data-ebplace="-1">Random</button><button class="btn" data-ebplace="${L}">Bottom</button></div><button class="btn dark eb-wide" data-ebplace="slider">${dc === 'B' ? 'Hide it here' : 'Put it here'}</button></div></div>` : '';
     const myT = s.P[s.cur].pid === vp && !s.pend && !s.dfz && !s.pick && !ch && s.ph === 'play';
     if (G.heroPick && !(myT && me && me.h.includes('o'))) { G.heroPick = 0; G.heroAs = ''; }
-    const heroUI = !G.heroPick ? '' : G.heroAs ? `<div class="eb-over eb-pick"><div class="eb-card"><h3>🦸 Hero as ${esc(C[G.heroAs].n)}: on who?</h3><div class="eb-row eb-wrap">${s.P.filter(q => !q.out && q.pid !== vp && (!'Fk'.includes(G.heroAs) || q.h.length) && (G.heroAs !== 'K' || !(s.kz || {})[q.pid])).map(q => `<button class="btn" data-ebherato="${esc(q.pid)}">${esc(q.name)}</button>`).join('')}</div><button class="btn" data-ebherox>Cancel</button></div></div>`
+    const heroUI = !G.heroPick ? '' : G.heroAs ? `<div class="eb-over eb-pick"><div class="eb-card"><h3>🦸 Hero as ${esc(C[G.heroAs].n)}: on who?</h3><div class="eb-row eb-wrap">${s.P.filter(q => G.heroAs === 'f' ? q.out : !q.out && q.pid !== vp && (!'Fk'.includes(G.heroAs) || q.h.length) && (G.heroAs !== 'K' || !(s.kz || {})[q.pid])).map(q => `<button class="btn" data-ebherato="${esc(q.pid)}">${esc(q.name)}</button>`).join('')}</div><button class="btn" data-ebherox>Cancel</button></div></div>`
       : `<div class="eb-over eb-pick"><div class="eb-card"><h3>🦸 Play the Hero as…</h3><p>Any card in this deck except Cut. Then the Hero goes back beside the deck.</p><div class="eb-backs give">${heroAs(s).sort((x, y) => ORDER.indexOf(x) - ORDER.indexOf(y)).map(x => `<button class="eb-bk" data-ebheroas="${x}" aria-label="As ${esc(C[x].n)}">${cardHTML(x, {cls: 'sm'})}</button>`).join('')}</div><button class="btn" data-ebherox>Cancel</button></div></div>`;
     const jt = s.jt && me && s.jt.w.includes(vp) && G.jtSeen !== s.jt.n ? `<div class="eb-over"><div class="eb-card"><h3>🔮 Jathakam</h3><p>${s.jt.at.length > 1 ? 'The two Flops went in at' : 'The Flop went in at'} ${[...s.jt.at].sort((a, b) => a - b).map(i => i === 0 ? '<b>the top</b>' : `<b>spot ${i + 1}</b> from the top`).join(' and ')} (of ${s.jt.L} cards, when it was hidden).</p><p class="dim">Only you know. Cards drawn since then move it closer to the top.</p><button class="btn dark" data-ebjtok>Got it, keep it secret</button></div></div>` : '';
     const over = s.ph === 'over' ? (() => { const w = P(s, s.win); return `<div class="eb-over win"><div class="eb-card"><div class="eb-trophy">${avHTML(w)}<i class="cr">👑</i></div><h3>🏆 ${esc(w.name)}: last banisa standing!</h3><p class="eb-say">“${esc(say('win', s.fx.n))}”</p>
@@ -6105,7 +6125,7 @@ const EB = (() => {
     if (d.ebplace) { const v = d.ebplace === 'slider' ? +(el.querySelector('#ebpos') || {}).value || 0 : +d.ebplace; G.pos = 0; return act({t: 'place', pos: v}); }
   }
   document.addEventListener('input', e => { if (e.target && e.target.id === 'ebpos' && G && G.s) { G.pos = +e.target.value; const l = el && el.querySelector('#ebposl'); if (l) l.textContent = posLabel(G.pos, G.s.deck.length); } });
-  return {open, join: code => { open(); return online(code, false); }, icon: k => k === 'bomb' ? FLAT.B : ICON(k), _t: {newGame, apply, tick, bot, C, DECKS, can, cue, g: () => G, paint: () => paint()}};
+  return {open, join: code => { open(); return online(code, false); }, icon: k => k === 'bomb' ? FLAT.B : ICON(k), _t: {newGame, apply, tick, bot, C, DECKS, deckCount, can, cue, g: () => G, paint: () => paint()}};
 })();
 window.__eb = EB._t;
 
