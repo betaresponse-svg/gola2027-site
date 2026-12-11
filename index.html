@@ -1073,7 +1073,7 @@ html.print .grid .tile,html.print .grid .tile .tart,html.print .mfigs,html.print
 .eb-backs.give .eb-bk{margin-left:-10px}.eb-backs.give .ebc.sm{width:66px;height:94px}.eb-backs.give .ebc.sm b{font-size:9.5px}.eb-backs.give .ebc.sm em{display:none}
 .eb-pick .bar{position:absolute;left:0;bottom:0;height:5px;background:#E0301E;width:100%;transform-origin:left;animation:ebbar var(--ms) linear forwards}
 .eb-reveal{display:grid;place-items:center;margin:8px 0}.eb-reveal .ebc{animation:ebflip .5s ease-out}@keyframes ebflip{from{transform:perspective(500px) rotateY(90deg)}}
-@media (max-height:640px){.eb-table{min-height:104px!important}.eb-deck .ebk{width:68px!important;height:96px!important}.eb-disc .ebc.sm,.eb-disc .ebk{width:64px!important;height:92px!important}.eb-deckwrap{gap:8px}.eb-me{display:none}.eb-rx{padding-top:2px}.eb-log{margin-top:2px;font-size:12.5px}.eb-opps{padding-bottom:4px}.eb-opp{padding:4px 8px 4px 4px}.eb-opp .av{width:28px;height:28px}}
+@media (max-height:640px){.eb-seatsr{flex:1 1 auto;min-height:0;grid-template-rows:auto minmax(104px,1fr)}.eb-table{min-height:104px!important}.eb-deck .ebk{width:68px!important;height:96px!important}.eb-disc .ebc.sm,.eb-disc .ebk{width:64px!important;height:92px!important}.eb-deckwrap{gap:8px}.eb-me{display:none}.eb-rx{padding-top:2px}.eb-log{margin-top:2px;font-size:12.5px}.eb-opps{padding-bottom:4px}.eb-opp{padding:4px 8px 4px 4px}.eb-opp .av{width:28px;height:28px}}
 @keyframes ebpick{to{box-shadow:0 0 0 4px #FFD23F}}
 .eb-table{flex:1;min-height:150px;display:flex;justify-content:center;align-items:center;gap:30px;margin:2px 12px;border-radius:18px;border:2.5px dashed transparent;transition:background .15s,border-color .15s}
 .eb-game.dragging .eb-table{border-color:#FFD23F99;background:#FFD23F10}
@@ -1155,8 +1155,26 @@ html.print .grid .tile,html.print .grid .tile .tart,html.print .mfigs,html.print
 .gamegrid .game.eb-feat{grid-column:1/-1;background:#141225;color:#fff;border-color:#1b1b1b}
 .gamegrid .game.eb-feat b{font-family:GolaMark,sans-serif;font-size:20px;color:#FFD23F}
 .gamegrid .game.eb-feat i .doo-i,.gamegrid .game.eb-feat i svg{width:40px;height:40px;color:#FFD23F}
-@media (max-height:700px){.eb-table{min-height:120px}.eb-deck .ebk{width:84px;height:118px}.eb-disc .ebc.sm,.eb-disc .ebk{width:80px;height:114px}.eb-rx{padding-top:3px}.eb-rx button{padding:2px 8px}.eb-log{font-size:13px}}
+@media (max-height:700px){.eb-seatsr{flex:1 1 auto;min-height:0;grid-template-rows:auto minmax(120px,1fr)}.eb-table{min-height:120px}.eb-deck .ebk{width:84px;height:118px}.eb-disc .ebc.sm,.eb-disc .ebk{width:80px;height:114px}.eb-rx{padding-top:3px}.eb-rx button{padding:2px 8px}.eb-log{font-size:13px}}
+/* v48: short phones (and a pending move) — the bar goes to one row and the hand shrinks a little, so the table never overlaps */
+@media (max-height:700px){.eb-pend{grid-template-columns:auto 1fr auto;padding:6px 10px 9px;gap:2px 8px}.eb-pend .pc .ebc.xs{width:40px;height:58px}.eb-pend .pt b{font-size:14px}.eb-cuts{grid-column:auto;margin:0}.eb-cuts .eb-cut{padding:8px 14px}.eb-pend:has(.eb-cut + .eb-cut) .eb-cuts{grid-column:1/-1}.eb-fan{height:calc(min(104px, 25vw, calc(13vh + 4px)) * 1.45 + 40px)}.eb-fan .ebc{--cw:min(104px, 25vw, calc(13vh + 4px));bottom:22px}.eb-me{min-height:0;padding-top:2px;padding-bottom:2px}.eb-opp.mini{padding:4px 2px 3px}.eb-opp.mini .av{width:30px;height:30px}.eb-opp.mini b{-webkit-line-clamp:1;min-height:1.15em;font-size:10.5px}.eb-opp.mini small:not(.away){display:none}.eb-side{gap:4px}.eb-opp.mini .nc{width:16px;height:21px;font-size:11px}}
 @media (prefers-reduced-motion:reduce){#eb *{animation:none!important;transition:none!important}}
+
+/* Part 3a: seat markers, my markers, the face-up Disaster, turn direction, blind hand, leaked cards, choices, the deck picker */
+.eb-opp .marks{position:absolute;left:2px;top:2px;display:flex;flex-wrap:wrap;gap:2px;max-width:46px;pointer-events:none;z-index:2}
+.eb-opp .marks i{font-style:normal;font-size:11px;line-height:1;background:#0009;border-radius:6px;padding:2px 3px;color:#fff}
+.eb-opp .marks .mkc{width:16px;height:16px;padding:2px;background:var(--c);box-shadow:0 0 0 1.5px #fff;color:#fff}.eb-opp .marks .mkc svg{width:100%;height:100%;display:block}
+.eb-mym{display:inline-block;margin-left:6px;font-size:11.5px;padding:2px 8px;border-radius:999px;background:#ffffff1f;border:0;color:inherit;font-family:inherit}
+button.eb-mym{background:#FFD23F;color:#1b1410;font-weight:700}
+.eb-deck.faceup .ebk.up{position:relative;display:block}.eb-deck.faceup .ebk.up em{position:absolute;right:-8px;bottom:-8px}
+.eb-dirn{font-size:11.5px;padding:2px 8px;border-radius:999px;background:#6366F1;color:#fff}
+.eb-blindc{border:0;padding:0;background:none}.eb-blindc .ebk{width:100%;height:100%}
+.ebc.leak{box-shadow:inset 0 0 0 3px #fff,0 0 0 3px #A855F7,3px 5px 0 rgba(0,0,0,.42)}
+.eb-peekrow.five{gap:4px}.eb-peekrow.five .ebc.xs{width:58px;height:82px}
+.eb-ord .eb-bk{border:0;background:none;padding:2px;display:flex;flex-direction:column;align-items:center;gap:2px;color:inherit;border-radius:12px}
+.eb-ord .eb-bk.on{outline:3px solid #FFD23F;outline-offset:2px}
+.eb-decks{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.eb-decks .eb-chip.on{background:#FFD23F;color:#1b1410}.eb-decks .eb-chip[disabled]{opacity:.55}
+.eb-dnote{font-size:12.5px;opacity:.8;margin:2px 0 6px}
 </style>
 
 <!--INK:START-->
@@ -4213,7 +4231,7 @@ function extraNotifs(now = Date.now(), quizDays = 2) {
     if (nIsOn('movies')) out.push(...relNotifs(now));
     const nyeT = new Date(2026, 11, 31, 23, 55);
     if (nIsOn('month') && nyeT.getTime() > soon && store.get('nye', 0) !== 1) out.push({id: 2000500, title: '🎆 5 minutes to 2027!', body: 'GOLA lo countdown start ayyindi. Open chesi gang tho kalisi count cheyyi 🎇', schedule: {at: nyeT, allowWhileIdle: true}, extra: {nye: 1}, ...nOpts('month')});
-    if (nIsOn('game')) out.push({id: 2000200, title: '💣 Friday game night', body: 'Exploding Banisa room ready. Evaru Disaster Talk ni tappinchukuntaro chuddam 😈', schedule: {on: {weekday: 6, hour: 20, minute: 0}, allowWhileIdle: true}, extra: {game: 1}, ...nOpts('game')});
+    if (nIsOn('game')) out.push({id: 2000200, title: '💣 Friday game night', body: 'Exploding Banisa room ready. Evaru Flop ni tappinchukuntaro chuddam 😈', schedule: {on: {weekday: 6, hour: 20, minute: 0}, allowWhileIdle: true}, extra: {game: 1}, ...nOpts('game')});
     return out;
 }
 async function extraSync() {
@@ -4249,7 +4267,7 @@ function nSample(k) {
     return p ? {title: `🎉 Happy birthday ${String(p.nick).toUpperCase()}! 🎂`, body: roastFor(p), extra: {bday: 1, nick: p.nick, iso: '2027-' + p.birthday}} : {title: '🎉 Happy birthday BANISA! 🎂', body: 'Cake fund ready cheyyandi. Roast loading… 🎤', extra: {}}; }
   if (k === 'month') { const mi = (cur + 1) % 12, m = D.months[mi]; return {title: `🗓️ ${m.name.en} 2027 is here · ${m.hero.season}`, body: m.hero.caption.teLatn, extra: {month: mi}}; }
   if (k === 'radar') { const r = radarReminders()[0]; return r ? {title: pick(RADAR[r.kind + 'T'], r.x.take), body: fill(pick(RADAR[r.kind + 'B'], r.x.take + r.kind), radarVars(r.x)), extra: {radar: 1, iso: r.x.take}} : {title: '🏖 Long weekend loading…', body: 'Okka PTO pettu, 4 rojulu free. Manager ki cousin pelli story ready.', extra: {}}; }
-  if (k === 'game') return {title: '💣 Friday game night', body: 'Exploding Banisa room ready. Evaru Disaster Talk ni tappinchukuntaro chuddam 😈', extra: {game: 1}};
+  if (k === 'game') return {title: '💣 Friday game night', body: 'Exploding Banisa room ready. Evaru Flop ni tappinchukuntaro chuddam 😈', extra: {game: 1}};
   const a = alList()[0]; return a ? {title: `${alPre(a.cat).emoji} ${alName(a)}`, body: alLine(a, TODAY), extra: {}} : {title: '💊 Vitamins', body: 'Hero entry ki muscles kavali. Tablet veskondi, interval lo samosa tarvata.', extra: {}};
 }
 // on the web: a banner that looks like the phone notification, with its real sound
@@ -4619,24 +4637,53 @@ function mqttConn(url, o) {
   });
 }
 const EB = (() => {
+  const CAT_T = 'No power alone. Pair: take a random card from a player. Three of a kind: name a card, get it if they have it.';
   const C = {
-    B: {n: 'Disaster Talk', t: 'Day-1 talk says DISASTER. Your banisa explodes, unless you post a Fake Collections Poster.', c: '#16131F', i: 'bomb'},
-    D: {n: 'Fake Collections', t: '“₹500 Cr gross, Day 1!” Survive a Disaster Talk, then slip it back into the deck anywhere.', c: '#FFC21A', i: 'poster'},
-    N: {n: 'Censor Cut', t: 'Cut any move (not Disaster Talk or Fake Collections). A cut can be cut too.', c: '#E5322D', i: 'cut'},
-    A: {n: 'Fan War', t: 'End your turn without drawing. The next banisa plays 2 turns. If you were under attack, they take your turns + 2 (4, then 6…).', c: '#FF7A1A', i: 'war'},
-    S: {n: 'Benefit Show', t: 'End one turn without drawing. You were at the 1 AM show anyway.', c: '#13A8B8', i: 'ticket'},
-    F: {n: 'Ticket Adjust', t: 'Pick a banisa. They choose a card and hand it to you.', c: '#7C3AED', i: 'swap'},
-    R: {n: 'Re-release', t: 'Shuffle the deck. Same story, new hope.', c: '#2563EB', i: 'shuffle'},
-    T: {n: 'Inside Talk', t: 'Peek at the top 3 cards. Spoilers stay with you.', c: '#16A34A', i: 'eye'},
-    U: {n: 'Climax First', t: 'Watch the ending first: end your turn by drawing the BOTTOM card of the deck, not the top.', c: '#0F766E', i: 'climax'},
-    1: {n: 'Paalabhishekam', t: 'No power alone. 2 of a kind: pick a face-down card from a banisa. 3 of a kind: name a card and get it if they have it.', c: '#E0368C', i: 'milk'},
-    2: {n: 'Paper Rain', t: 'No power alone. 2 of a kind: pick a face-down card from a banisa. 3 of a kind: name a card and get it if they have it.', c: '#E0368C', i: 'paper'},
-    3: {n: 'Whistle Podu', t: 'No power alone. 2 of a kind: pick a face-down card from a banisa. 3 of a kind: name a card and get it if they have it.', c: '#E0368C', i: 'whistle'},
-    4: {n: 'Patakulu', t: 'No power alone. 2 of a kind: pick a face-down card from a banisa. 3 of a kind: name a card and get it if they have it.', c: '#E0368C', i: 'cracker'},
-    5: {n: 'Interval Samosa', t: 'No power alone. 2 of a kind: pick a face-down card from a banisa. 3 of a kind: name a card and get it if they have it.', c: '#E0368C', i: 'samosa'}
+    B: {n: 'Flop', t: 'Draw it and your banisa flops: you’re out, unless you have PR.', c: '#16131F', i: 'bomb'},
+    D: {n: 'PR', t: '“₹500 Cr gross, Day 1!” Saves you from a Flop. Then hide the Flop back in the deck, anywhere.', c: '#FFC21A', i: 'poster'},
+    N: {n: 'Cut', t: 'Any time: cancel the card someone just played. A Cut can be Cut. Can’t stop a Flop, PR, Disaster or Clash.', c: '#E5322D', i: 'cut'},
+    A: {n: 'Godava', t: 'End your turn without drawing. The next player takes 2 turns. Under attack? They take your turns + 2.', c: '#FF7A1A', i: 'war'},
+    t: {n: 'Troll', t: 'End your turn without drawing. You pick who takes 2 turns.', c: '#F97316', i: 'troll'},
+    M: {n: 'Marathon', t: 'You take 3 turns in a row: this one and 2 more.', c: '#EA580C', i: 'run'},
+    S: {n: 'Bunk', t: 'End one turn without drawing.', c: '#13A8B8', i: 'ticket'},
+    H: {n: 'Holiday', t: 'End every turn you owe, without drawing.', c: '#0EA5E9', i: 'beach'},
+    Q: {n: 'Flashback', t: 'Turn order flips. End one turn without drawing. (2 players: a Bunk.)', c: '#6366F1', i: 'rewind'},
+    U: {n: 'Climax', t: 'End your turn by drawing the BOTTOM card of the deck, not the top.', c: '#0F766E', i: 'climax'},
+    F: {n: 'Adjust', t: 'Pick a player. They choose a card and hand it to you.', c: '#7C3AED', i: 'swap'},
+    R: {n: 'Remix', t: 'Shuffle the deck.', c: '#2563EB', i: 'shuffle'},
+    g: {n: 'Golmaal', t: 'Any time, even on someone else’s turn: shuffle the deck.', c: '#1D4ED8', i: 'swirl'},
+    T: {n: 'Spoiler', t: 'Peek at the top 3 cards. Only you see them.', c: '#16A34A', i: 'eye'},
+    P: {n: 'Preview', t: 'Peek at the top 5 cards. Only you see them.', c: '#15803D', i: 'eye5'},
+    V: {n: 'Trailer', t: 'Everyone sees the top 3 cards.', c: '#65A30D', i: 'film'},
+    E: {n: 'Edit', t: 'See the top 3 cards and put them back in any order.', c: '#059669', i: 'clap'},
+    G: {n: 'Recut', t: 'See the top 5 cards and put them back in any order.', c: '#047857', i: 'clap5'},
+    e: {n: 'Reshoot', t: 'Any time: see the top 3 cards and put them back in any order.', c: '#10B981', i: 'clapnow'},
+    O: {n: 'Gossip', t: 'Rearrange the top 3 cards, then the next player sees them too.', c: '#84CC16', i: 'gossip'},
+    W: {n: 'Ulta', t: 'Swap the top and bottom cards of the deck, unseen.', c: '#3B82F6', i: 'ulta'},
+    X: {n: 'Washout', t: 'Every Flop in the deck goes to the top. End your turn without drawing.', c: '#1E3A8A', i: 'wave'},
+    L: {n: 'Shelve', t: 'Draw a card, look at it, and hide it back anywhere in the deck. That’s your draw.', c: '#475569', i: 'shelf'},
+    C: {n: 'Comeback', t: 'Look at the bottom card: keep it (that’s your draw), or put it on top. Ends your turn.', c: '#0891B2', i: 'up'},
+    Y: {n: 'Retake', t: 'Look at the top card: keep it (that’s your draw), or take the next card instead.', c: '#0284C7', i: 'retake'},
+    v: {n: 'Vindu', t: 'From you, round the table, everyone puts a card of their choice on top of the deck.', c: '#CA8A04', i: 'plate'},
+    c: {n: 'Chanda', t: 'Everyone with cards secretly puts one into the deck. Then it’s shuffled.', c: '#A16207', i: 'bucket'},
+    K: {n: 'Kabza', t: 'Put it on a player: the next time they draw, they hand you a card of their choice.', c: '#9333EA', i: 'hand'},
+    k: {n: 'Leak', t: 'One random card of a player’s is shown to everyone, until it’s played or taken.', c: '#A855F7', i: 'camera'},
+    d: {n: 'Drishti', t: 'A player plays blind, their own cards face down, until they draw.', c: '#6D28D9', i: 'nazar'},
+    m: {n: 'Remake', t: 'Plays as the card on top of the discard pile.', c: '#C026D3', i: 'copy'},
+    J: {n: 'Jalsa', t: 'Counts as any theatre card in a pair or a three of a kind.', c: '#DB2777', i: 'popper'},
+    Z: {n: 'Kireetam', t: 'Wear the crown and its stash. Anyone stealing from you takes from the stash, blind. Your turn: keep one stash card, shuffle the rest into the deck.', c: '#B7791F', i: 'crown'},
+    b: {n: 'Clash', t: 'Two in the deck. Play yours: whoever holds the other is out unless they have PR. Nobody? Yours waits in front of you. Hold both: hit anyone. Can’t be Cut.', c: '#B91C1C', i: 'bolt'},
+    I: {n: 'Disaster', t: 'Drawn face down: it goes back face up, no PR used. Draw it face up and you’re out, PR or not.', c: '#4A0D14', i: 'rad'},
+    i: {n: 'Disaster', t: 'Face up. Whoever draws it is out, PR or not.', c: '#4A0D14', i: 'rad'},
+    s: {n: 'Bodyguard', t: 'While it’s in your hand, you can quietly hold one Flop. Lose the Bodyguard and that Flop goes off.', c: '#1F2937', i: 'shades'},
+    1: {n: 'Abhishekam', t: CAT_T, c: '#E0368C', i: 'milk'},
+    2: {n: 'Confetti', t: CAT_T, c: '#E0368C', i: 'paper'},
+    3: {n: 'Whistle', t: CAT_T, c: '#E0368C', i: 'whistle'},
+    4: {n: 'Patakulu', t: CAT_T, c: '#E0368C', i: 'cracker'},
+    5: {n: 'Samosa', t: CAT_T, c: '#E0368C', i: 'samosa'}
   };
-  const VAL = {D: 10, N: 7, A: 6, S: 6, T: 5, U: 5, R: 4, F: 4, 1: 2, 2: 2, 3: 2, 4: 2, 5: 2};
-  const ORDER = 'DNASFRTU12345B', WIN = 4000, TURN_MS = 45000, PICK_MS = 15000, MAXP = 10;
+  const VAL = {B: -1, D: 10, s: 8, N: 7, H: 7, A: 6, S: 6, t: 6, L: 6, E: 6, G: 6, e: 6, Z: 6, T: 5, P: 5, U: 5, Q: 5, X: 5, C: 5, Y: 5, O: 5, g: 5, R: 4, F: 4, K: 4, V: 4, W: 4, m: 4, k: 3, d: 3, b: 3, J: 3, v: 2, c: 2, 1: 2, 2: 2, 3: 2, 4: 2, 5: 2};
+  const ORDER = 'DsNASHtQUXLCYMWTPVEGeORgFKkdmZbvcJ12345B', WIN = 4000, TURN_MS = 45000, PICK_MS = 15000, MAXP = 10;
   const BOTS = [['Darling', 'Prabhas'], ['Icon Star', 'Allu Arjun'], ['Superstar', 'Mahesh Babu'], ['Power Star', 'Pawan Kalyan'], ['Young Tiger', 'Jr NTR'], ['Megastar', 'Chiranjeevi'], ['Balayya', 'Balakrishna'], ['Mass Maharaja', 'Ravi Teja'], ['Mega Power Star', 'Ram Charan'], ['Natural Star', 'Nani'], ['Rowdy', 'Vijay Deverakonda']];
   // ---- your banisa: an original caricature built from parts. Only this short code travels, never a photo. ----
   const SKIN = ['#F2C9A0', '#D9A06F', '#B97A4B', '#8A5532'], SHIRT = ['#FFD23F', '#E5322D', '#13A8B8', '#7C3AED', '#16A34A', '#FF7A1A', '#2563EB', '#F4F1EA'];
@@ -4687,10 +4734,10 @@ const EB = (() => {
   // theatres: one per game, picked from the game seed so every phone shows the same one
   const BGS = [['classic', '💜 Classic night show'], ['hall', '🎭 Single screen'], ['night', '🌙 1 AM benefit show'], ['tent', '🎪 Touring tent'], ['plex', '🍿 Multiplex'], ['fest', '🌼 Festival release'], ['rain', '🌧️ Rainy matinee']];
   const SAY = {
-    war: ['FAN WAR! Mee hero poster kanna maa cut-out double size!', 'Trending lo maa hashtag eh number one, mama.', 'Rendu turns aadu ra. Fan war ante ide.'],
+    war: ['GODAVA! Mee hero poster kanna maa cut-out double size!', 'Trending lo maa hashtag eh number one, mama.', 'Rendu turns aadu ra. Fan war ante ide.'],
     nope: ['CENSOR CUT! Ee scene release avvadhu.', 'Board ki kuda maa hero ante bhayam.', 'Cut! Re-shoot cheyyi.'],
     defuse: ['Fake collections poster ready, mama 😎', 'Day 1 ₹500 Cr. Proof adagakandi.', 'Disaster aa? Mundu maa records chudu.'],
-    boom: ['Disaster talk aa?! Re-release lo chuskundam…', 'Ayyo! Theatre lo whistles aagipoyayi.', 'Hero flop kaadu, naa luck flop.'],
+    boom: ['Flop talk aa?! Re-release lo chuskundam…', 'Ayyo! Theatre lo whistles aagipoyayi.', 'Hero flop kaadu, naa luck flop.'],
     steal: ['Ticket adjust ayyindi, thanks ra!', 'Nee card ippudu naadi. Thaggedhe le!', 'Free ga vachindi, thank you!'],
     win: ['Last banisa standing! Industry hit!', 'Blockbuster! Collections real, poster kuda real.', '100 days centre lo maa banner eh.']
   };
@@ -4702,103 +4749,284 @@ const EB = (() => {
   const fair = (s, n) => { try { const u = new Uint32Array(1); crypto.getRandomValues(u); return u[0] % n; } catch (e) { return Math.floor(rnd(s) * n); } };
   const fairShuf = (s, str) => { const a = str.split(''); for (let i = a.length - 1; i > 0; i--) { const j = fair(s, i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a.join(''); };
   const P = (s, pid) => s.P.find(p => p.pid === pid);
+  const idxOf = (s, pid) => s.P.findIndex(p => p.pid === pid);
   const alive = s => s.P.filter(p => !p.out);
-  const nextIdx = (s, i) => { for (let k = 1; k <= s.P.length; k++) { const j = (i + k) % s.P.length; if (!s.P[j].out) return j; } return i; };
-  const take = (p, c) => { const i = p.h.indexOf(c); if (i < 0) return false; p.h = p.h.slice(0, i) + p.h.slice(i + 1); return true; };
+  const DIR = s => s.dir || 1;
+  const nextIdx = (s, i) => { const n = s.P.length, d = DIR(s); for (let k = 1; k <= n; k++) { const j = ((i + d * k) % n + n) % n; if (!s.P[j].out) return j; } return i; };
   const count = (h, c) => h.split(c).length - 1;
+  // a card leaving a hand stops being leaked once there are fewer copies than leaks
+  const take = (p, c) => { const i = p.h.indexOf(c); if (i < 0) return false; p.h = p.h.slice(0, i) + p.h.slice(i + 1); if (p.mk && count(p.mk, c) > count(p.h, c)) { const j = p.mk.indexOf(c); p.mk = p.mk.slice(0, j) + p.mk.slice(j + 1); if (!p.mk) delete p.mk; } return true; };
   const log = (s, m) => { s.log = [...s.log.slice(-4), m]; };
   const isU = n => n === 'You', poss = n => isU(n) ? 'Your' : n + '’s', vb = (n, a, b) => isU(n) ? b : a;
   const fx = (s, k, pid, c, x, v) => { s.fx = {n: s.fx.n + 1, k, pid, c: c || '', x: x || ''}; if (v) s.fx.v = v; };
+  const BOMB = c => c === 'B' || c === 'I' || c === 'i';
+  const low = h => [...h].sort((a, b) => (VAL[a] ?? 3) - (VAL[b] ?? 3))[0];
+  // what bots know: s.kn = the top of the deck (up to 8 cards, '?' = unknown), s.kb = the bottom card ('' = unknown)
+  const KN = 8;
   const knShift = s => { for (const k in s.kn) s.kn[k] = s.kn[k].slice(1); };
-  const knReset = s => { for (const k in s.kn) s.kn[k] = ''; };
+  const knReset = s => { for (const k in s.kn) s.kn[k] = ''; for (const k in (s.kb || {})) s.kb[k] = ''; };
+  const knTrim = s => { for (const k in s.kn) if (s.kn[k].length > s.deck.length) s.kn[k] = s.kn[k].slice(0, s.deck.length); for (const k in (s.kb || {})) s.kb[k] = ''; };
+  const knInsert = (s, pos, by, c = 'B') => {   // after a card went into the deck at pos
+    const L = s.deck.length;
+    for (const k in s.kn) { const a = s.kn[k]; if (pos < KN) s.kn[k] = (a.length >= pos ? a.slice(0, pos) + (k === by ? c : '?') + a.slice(pos) : k === by ? a.padEnd(pos, '?') + c : a).slice(0, KN); }
+    if (pos >= L - 1) for (const k in (s.kb || {})) s.kb[k] = k === by ? c : '';
+  };
   const cue = (f, vp) => f.c !== 'D' && !f.t3 ? null : f.x === vp ? 'ooh' : f.pid === vp || f.t3 ? 'cheer' : null;
-  const knTrim = s => { for (const k in s.kn) if (s.kn[k].length > s.deck.length) s.kn[k] = s.kn[k].slice(0, s.deck.length); };
-  const knInsert = (s, pos, by) => { for (const k in s.kn) { const a = s.kn[k]; s.kn[k] = a.length >= pos ? a.slice(0, pos) + (k === by ? 'B' : '?') + a.slice(pos) : (k === by ? a.padEnd(pos, '?') + 'B' : a); } };
+  const PLAYS = 'ASFRTUtMHQgPVEGeOWXLCYvcKkdmZ', TARGET = 'FtKkd', ANYTIME = 'ge', COPY = 'ASFRTUtMHQgPVEGeOWXLCYvcKkd';
+  const needsTo = (s, c) => TARGET.includes(c) || (c === 'm' && TARGET.includes(s.disc.slice(-1)));
+  const comboUse = (p, c, n) => {   // the cards a combo of n × c uses: c first, then Jalsa standing in for a theatre card
+    if (!c || BOMB(c) || c === 'b' || !C[c]) return null;
+    const have = count(p.h, c), j = '12345'.includes(c) ? count(p.h, 'J') : 0;
+    return have >= n ? c.repeat(n) : have >= 1 && have + j >= n ? c.repeat(have) + 'J'.repeat(n - have) : null;
+  };
 
-  function newGame(ps, seed, online) {
-    const s = {v: 1, ver: 0, r: (seed >>> 0) || 7, ph: 'play', on: online ? 1 : 0, P: ps.slice(0, MAXP).map(p => ({pid: String(p.pid), name: String(p.name || 'Banisa').slice(0, 22), bot: p.bot ? 1 : 0, hero: String(p.hero || '').slice(0, 24), av: avOK(p.av), h: '', out: 0})),
-      deck: '', disc: '', cur: 0, turns: 1, ak: 0, pend: null, dfz: null, pick: null, peek: null, fx: {n: 0}, log: [], win: null, kn: {}, tt: Date.now(), pn: 0, g0: (seed >>> 0) || 7, bg: ((seed >>> 0) || 7) % BGS.length, ivl: 0};
+  // ---------- decks: recipes of card counts for 4–7 players ----------
+  const CATS = {1: 4, 2: 4, 3: 4, 4: 4, 5: 4};
+  const DECKS = {
+    classic: {n: 'Classic', note: 'The original 60 cards, renamed', c: {N: 5, A: 4, S: 4, F: 4, R: 4, T: 5, U: 4, ...CATS}},
+    party: {n: 'Party', note: '+27 new tricks · up to 10 players', dis: 1, fixed: 'Zbs', c: {N: 5, A: 3, S: 3, F: 3, R: 3, T: 3, U: 3, t: 3, M: 2, H: 1, Q: 3, g: 1, P: 2, V: 1, E: 2, G: 1, e: 1, O: 2, W: 2, X: 1, L: 2, C: 1, Y: 1, v: 1, c: 1, K: 2, k: 2, d: 1, m: 1, J: 3, Z: 1, b: 2, s: 1, ...CATS}}
+  };
+  const recipe = (dk, n) => {
+    const D = DECKS[dk];
+    if (dk === 'classic') return ('NNNNNAAAASSSSFFFFRRRRTTTTTUUUU' + '11112222333344445555').repeat(n > 5 ? 2 : 1);   // 6–10 players: two sets, like the Party Pack
+    const f = n <= 3 ? .5 : n <= 7 ? 1 : 1.5; let out = '';
+    for (const [c, k] of Object.entries(D.c)) out += c.repeat((D.fixed || '').includes(c) ? k : Math.max(1, Math.round(k * f)));
+    return out;
+  };
+  const deckCodes = dk => { const D = DECKS[dk] || DECKS.classic; return 'BD' + (D.dis ? 'I' : '') + Object.keys(D.c).join(''); };
+
+  function newGame(ps, seed, online, dk) {
+    dk = DECKS[dk] ? dk : 'classic';
+    const s = {v: dk === 'classic' ? 1 : 2, dk, ver: 0, r: (seed >>> 0) || 7, ph: 'play', on: online ? 1 : 0, P: ps.slice(0, MAXP).map(p => ({pid: String(p.pid), name: String(p.name || 'Banisa').slice(0, 22), bot: p.bot ? 1 : 0, hero: String(p.hero || '').slice(0, 24), av: avOK(p.av), h: '', out: 0})),
+      deck: '', disc: '', cur: 0, turns: 1, ak: 0, dir: 1, pend: null, dfz: null, pick: null, ch: null, peek: null, fx: {n: 0}, log: [], win: null, kn: {}, kb: {}, kz: {}, tt: Date.now(), pn: 0, g0: (seed >>> 0) || 7, bg: ((seed >>> 0) || 7) % BGS.length, ivl: 0};
     const n = s.P.length;
-    let pile = shuf(s, ('NNNNNAAAASSSSFFFFRRRRTTTTTUUUU' + '11112222333344445555').repeat(n > 5 ? 2 : 1));   // 6–10 players: two sets, like the Party Pack
-    for (const p of s.P) { p.h = shuf(s, 'D' + pile.slice(0, 7)); pile = pile.slice(7); if (p.bot) s.kn[p.pid] = ''; }
-    s.deck = shuf(s, pile + 'D'.repeat(n === 5 ? 1 : 2) + 'B'.repeat(n - 1)); s.d0 = s.deck.length;
+    let pile = shuf(s, recipe(dk, n)); const bg = pile.includes('s');
+    if (pile.includes('Z')) { let st = '', rest = ''; for (const ch of pile) { if (st.length < 6 && ch !== 'Z') st += ch; else rest += ch; } s.stash = st; pile = rest; }   // Kireetam's stash
+    for (const p of s.P) { p.h = shuf(s, 'D' + pile.slice(0, 7)); pile = pile.slice(7); if (p.bot) { s.kn[p.pid] = ''; s.kb[p.pid] = ''; } }
+    const dis = DECKS[dk].dis && n >= 3 ? 1 : 0, flops = n - 1 + (bg ? 1 : 0);   // Bodyguard: one Flop per player, like Streaking Kittens
+    s.deck = shuf(s, pile + 'D'.repeat(dk === 'classic' && n === 5 ? 1 : 2) + 'B'.repeat(flops - dis) + 'I'.repeat(dis)); s.d0 = s.deck.length;
     s.cur = Math.floor(rnd(s) * n);
-    log(s, `${s.P[s.cur].name} ${vb(s.P[s.cur].name, 'goes', 'go')} first. ${n - 1} Disaster Talk${n > 2 ? 's hide' : ' hides'} in the deck.`);
+    log(s, `${s.P[s.cur].name} ${vb(s.P[s.cur].name, 'goes', 'go')} first. ${flops} Flop${flops > 1 ? 's hide' : ' hides'} in the deck.`);
     return s;
   }
-  function endTurn(s, now) { s.peek = null; if (s.turns > 1) s.turns--; else { s.cur = nextIdx(s, s.cur); s.turns = 1; s.ak = 0; } s.tt = now; }
-  function draw(s, p, now, bottom) {
-    const c = bottom ? s.deck[s.deck.length - 1] : s.deck[0]; s.deck = bottom ? s.deck.slice(0, -1) : s.deck.slice(1); if (bottom) knTrim(s); else knShift(s);
-    if (c !== 'B') { p.h += c; log(s, `${p.name} drew a card${bottom ? ' from the bottom 🎬' : ''}`); fx(s, 'draw', p.pid, c, '', bottom ? 'U' : ''); endTurn(s, now); return; }
-    if (take(p, 'D')) { s.disc += 'D'; s.dfz = {pid: p.pid, until: now + 25000}; s.peek = null; log(s, `${p.name} drew DISASTER TALK… and posted Fake Collections!`); fx(s, 'defuse', p.pid, 'D'); return; }
-    p.out = 1; p.h = ''; s.disc += 'B'; delete s.kn[p.pid]; s.peek = null;
-    log(s, `💥 ${poss(p.name)} banisa EXPLODED. Disaster talk.`); fx(s, 'boom', p.pid, 'B');
+  function endTurn(s, now) {
+    if (s.turns > 1) s.turns--; else { s.cur = nextIdx(s, s.cur); s.turns = 1; s.ak = 0; }
+    if (!(s.peek && s.peek.from && s.peek.pid === s.P[s.cur].pid)) s.peek = null;   // Gossip: the next player keeps what they were shown
+    s.tt = now;
+  }
+  // a Flop hits p (drawn, received, or a Clash): PR saves; then hide the Flop back in the deck (unless o.noHide); otherwise out
+  function flopHit(s, p, now, o = {}) {
+    if (take(p, 'D')) {
+      s.disc += 'D'; s.peek = null;
+      if (o.noHide) { log(s, `${p.name} survived with PR! 🛡️`); fx(s, 'defuse', p.pid, 'D'); return; }
+      s.dfz = {pid: p.pid, until: now + 25000, c: 'B', end: o.end ? 1 : 0}; log(s, `${p.name} got a FLOP… and the PR team saved it!`); fx(s, 'defuse', p.pid, 'D'); return;
+    }
+    flopOut(s, p, now, o.noHide ? '' : 'B');
+  }
+  function flopOut(s, p, now, card) {
+    const wasCur = s.P[s.cur].pid === p.pid;
+    p.out = 1; p.h = ''; s.disc += card || ''; delete p.mk; delete p.bl;
+    if (p.tw) { s.disc += p.tw; delete p.tw; } if (p.cl) { s.disc += 'b'; delete p.cl; }
+    delete s.kn[p.pid]; if (s.kb) delete s.kb[p.pid];
+    if (s.kz) { delete s.kz[p.pid]; for (const k in s.kz) if (s.kz[k] === p.pid) delete s.kz[k]; }
+    s.peek = null;
+    log(s, card === 'i' ? `☢️ ${poss(p.name)} banisa hit the face-up DISASTER. Out.` : `💥 ${poss(p.name)} banisa FLOPPED. Out.`); fx(s, 'boom', p.pid, card === 'i' ? 'I' : 'B');
     const al = alive(s);
-    if (al.length === 1) { s.ph = 'over'; s.win = al[0].pid; log(s, `🏆 ${al[0].name} ${vb(al[0].name, 'is', 'are')} the last banisa standing!`); s.fx.w = s.win; return; }
-    s.turns = 1; s.ak = 0; s.cur = nextIdx(s, s.cur); s.tt = now;
+    if (al.length === 1) { s.ph = 'over'; s.win = al[0].pid; s.pend = s.pick = s.ch = s.dfz = null; log(s, `🏆 ${al[0].name} ${vb(al[0].name, 'is', 'are')} the last banisa standing!`); s.fx.w = s.win; return; }
+    if (s.pick && [s.pick.by, s.pick.from, s.pick.to].includes(p.pid)) s.pick = null;
+    if (s.dfz && s.dfz.pid === p.pid) s.dfz = null;
+    if (s.ch) chDrop(s, p.pid, now);
+    if (wasCur) { s.turns = 1; s.ak = 0; s.cur = nextIdx(s, s.cur); s.tt = now; }
+  }
+  // a card moved from one player to another: a held Flop (Bodyguard) goes off in its new hands; losing the Bodyguard sets off yours
+  function xfer(s, from, to, c, now) {
+    if (c === 'B' && !to.out) { take(to, 'B'); flopHit(s, to, now); }
+    if (c === 's' && !from.out && from.h.includes('B')) { take(from, 'B'); flopHit(s, from, now); }
+  }
+  function lost(s, p, c, now) { if (c === 's' && !p.out && p.h.includes('B')) { take(p, 'B'); flopHit(s, p, now); } }
+  function kabza(s, p, now) {   // the next time they draw, they hand a card over
+    const o = s.kz && s.kz[p.pid] && P(s, s.kz[p.pid]); if (!s.kz || !s.kz[p.pid]) return; delete s.kz[p.pid];
+    if (!o || o.out || p.out || !p.h.length) return;
+    s.pick = {k: 'give', by: p.pid, from: p.pid, to: o.pid, n: p.h.length, until: now + PICK_MS, v: 'K'}; log(s, `✋ KABZA: ${p.name} must hand ${o.name} a card`);
+  }
+  function draw(s, p, now, from) {   // from: undefined = the top, 'b' = the bottom, 1 = the second card
+    if (!s.deck.length) { if (!s.disc.length) { endTurn(s, now); return; } s.deck = shuf(s, s.disc); s.disc = ''; knReset(s); log(s, '♻️ The deck ran out: the discard pile is the new deck'); from = undefined; }
+    if (from === 1 && s.deck.length < 2) from = undefined;
+    let c;
+    if (from === 'b') { c = s.deck.slice(-1); s.deck = s.deck.slice(0, -1); knTrim(s); }
+    else if (from === 1) { c = s.deck[1]; s.deck = s.deck[0] + s.deck.slice(2); for (const k in s.kn) s.kn[k] = s.kn[k].slice(0, 1) + s.kn[k].slice(2); }
+    else { c = s.deck[0]; s.deck = s.deck.slice(1); knShift(s); if (!s.deck.length) for (const k in (s.kb || {})) s.kb[k] = ''; }
+    delete p.bl;
+    const how = from === 'b' ? ' from the bottom 🎬' : '';
+    if (c === 'i') { flopOut(s, p, now, 'i'); return; }
+    if (c === 'I') { s.dfz = {pid: p.pid, until: now + 25000, c: 'i', end: 1}; s.peek = null; log(s, `☢️ ${p.name} drew a DISASTER… it goes back in, face up`); fx(s, 'imp', p.pid, 'I'); return; }
+    if (c !== 'B' || (p.h.includes('s') && !p.h.includes('B'))) { p.h += c; log(s, `${p.name} drew a card${how}`); fx(s, 'draw', p.pid, c, '', from === 'b' ? 'U' : ''); endTurn(s, now); kabza(s, p, now); return; }
+    flopHit(s, p, now, {end: 1});
+  }
+  function shuffleDeck(s) { s.deck = shuf(s, s.deck); knReset(s); s.peek = null; }
+  function playCard(s, p, c, to, now) {
+    if (!PLAYS.includes(c) || !p.h.includes(c)) return false;
+    const L = s.deck.length;
+    const tgtOK = (k, q) => q && !q.out && q.pid !== p.pid && (k !== 'F' && k !== 'k' || q.h.length) && (k !== 'K' || !(s.kz || {})[q.pid]);
+    let as = '', tgt = null;
+    if (c === 'm') { as = s.disc.slice(-1); if (!COPY.includes(as)) return false; }
+    const eff = as || c;
+    if (TARGET.includes(eff)) { const q = P(s, String(to)); if (!tgtOK(eff, q)) return false; tgt = q.pid; }
+    if (eff === 'K' && (s.kz || {})[p.pid]) return false;
+    if (eff === 'Z' && (!s.stash || p.tw)) return false;
+    if ('CYLUW'.includes(eff) && L < 1) return false;
+    take(p, c); s.disc += c; lost(s, p, c, now);
+    s.pend = {c, by: p.pid, to: tgt, nopes: [], until: now + WIN, seen: {}, id: ++s.pn}; if (as) s.pend.as = as;
+    log(s, `${p.name} played ${C[c].n.toUpperCase()}${as ? ' as ' + C[as].n.toUpperCase() : ''}${tgt ? ' on ' + P(s, tgt).name : ''}`); fx(s, 'play', p.pid, c); return true;
+  }
+  function clash(s, p, a, now) {   // Clash: can't be Cut, your turn goes on
+    const n = count(p.h, 'b'); if (!n) return false;
+    const hit = q => { log(s, `⚡ CLASH! ${p.name} vs ${q.name}`); fx(s, 'clash', p.pid, 'b', q.pid); flopHit(s, q, now, {noHide: 1}); };
+    if (n >= 2) { const q = P(s, String(a.to)); if (!q || q.out || q.pid === p.pid) return false; take(p, 'b'); take(p, 'b'); s.disc += 'bb'; hit(q); return true; }
+    take(p, 'b');
+    const h = s.P.find(q => q.pid !== p.pid && !q.out && q.h.includes('b')), f = s.P.find(q => q.pid !== p.pid && !q.out && q.cl);
+    if (h) { take(h, 'b'); s.disc += 'bb'; hit(h); return true; }
+    if (f) { delete f.cl; s.disc += 'bb'; hit(f); return true; }
+    p.cl = 1; log(s, `⚡ ${p.name} played a CLASH. Nobody has the other one… yet`); fx(s, 'play', p.pid, 'b'); return true;
+  }
+  function gcFinish(s, now) { const ch = s.ch; s.deck = shuf(s, s.deck + Object.values(ch.got).join('')); knReset(s); s.ch = null; log(s, `🪣 Chanda collected: ${Object.keys(ch.got).length} cards went into the deck`); fx(s, 'shuffle', ch.by, 'c'); }
+  function chDrop(s, pid, now) {   // someone went out while a choice was open
+    const ch = s.ch;
+    if (ch.by === pid && (ch.k === 'order' || ch.k === 'heck' || ch.k === 'dig')) { s.ch = null; return; }
+    if (ch.q) { ch.q = ch.q.filter(x => x !== pid); if (!ch.q.length) s.ch = null; }
+    if (ch.wait) { ch.wait = ch.wait.filter(x => x !== pid); delete ch.got[pid]; if (ch.wait.every(x => x in ch.got)) gcFinish(s, now); }
+  }
+  function answer(s, p, a, now) {   // someone answers the open choice
+    const ch = s.ch; if (!ch) return false;
+    if (ch.k === 'order' && a.t === 'order' && ch.by === p.pid) {
+      const n = ch.n, o = String(a.o == null ? '' : a.o); if (o.length !== n || [...o].sort().join('') !== '0123456789'.slice(0, n)) return false;
+      const top = s.deck.slice(0, n), nt = [...o].map(i => top[+i]).join(''); s.deck = nt + s.deck.slice(n);
+      for (const k in s.kn) s.kn[k] = (k === p.pid ? nt + s.kn[k].slice(n) : '?'.repeat(n) + s.kn[k].slice(n)).slice(0, KN);
+      s.ch = null; log(s, `✂️ ${p.name} ${vb(p.name, 'edited', 'edited')} the next ${n} cards`);
+      if (ch.sh) { const q = s.P[nextIdx(s, idxOf(s, p.pid))]; if (q && q.pid !== p.pid) { s.peek = {pid: q.pid, cards: nt, n: ++s.pn, from: p.pid}; if (s.kn[q.pid] != null) s.kn[q.pid] = (nt + s.kn[q.pid].slice(n)).slice(0, KN); log(s, `🗣️ ${p.name} gossiped the next ${n} cards to ${q.name}`); } }
+      return true;
+    }
+    if ((ch.k === 'heck' || ch.k === 'dig') && a.t === 'keep' && ch.by === p.pid) {
+      const keep = !!+a.v; s.ch = null;
+      if (ch.k === 'dig') { draw(s, p, now, keep || s.deck.length < 2 ? undefined : 1); return true; }
+      if (keep) { draw(s, p, now, 'b'); return true; }
+      const c = s.deck.slice(-1); s.deck = c + s.deck.slice(0, -1); knTrim(s); for (const k in s.kn) s.kn[k] = ((k === p.pid ? c : '?') + s.kn[k]).slice(0, KN);
+      log(s, `🔁 ${p.name} put the bottom card on top`); endTurn(s, now); return true;
+    }
+    if (ch.k === 'pot' && a.t === 'put' && ch.q[0] === p.pid) {
+      const c = String(a.c || ''); if (c.length !== 1 || !p.h.includes(c)) return false;
+      take(p, c); s.deck = c + s.deck; for (const k in s.kn) s.kn[k] = ((k === p.pid ? c : '?') + s.kn[k]).slice(0, KN); lost(s, p, c, now);
+      ch.q = ch.q.slice(1).filter(x => { const q = P(s, x); return q && !q.out && q.h.length; });
+      if (!ch.q.length) { if (s.ch === ch) s.ch = null; log(s, '🍛 Vindu served: the next cards came off everyone’s plates'); } else ch.until = now + PICK_MS;
+      return true;
+    }
+    if (ch.k === 'gc' && a.t === 'put' && ch.wait.includes(p.pid) && !(p.pid in ch.got)) {
+      const c = String(a.c || ''); if (c.length !== 1 || !p.h.includes(c)) return false;
+      take(p, c); ch.got[p.pid] = c; lost(s, p, c, now);
+      if (s.ch === ch && ch.wait.every(x => x in ch.got)) gcFinish(s, now);
+      return true;
+    }
+    return false;
   }
   function apply(s, pid, a, now = Date.now()) {
     if (!s || s.ph !== 'play' || !a || typeof a !== 'object') return false;
     const p = P(s, String(pid)); if (!p || p.out) return false;
     if (a.t === 'nope') {
-      if (!s.pend || now >= s.pend.until) return false;
+      if (!s.pend || now >= s.pend.until || p.bl) return false;
       const last = s.pend.nopes.length ? s.pend.nopes[s.pend.nopes.length - 1] : s.pend.by;
       if (last === p.pid || !take(p, 'N')) return false;
       s.disc += 'N'; s.pend.nopes.push(p.pid); s.pend.until = now + WIN; s.pend.seen = {};
-      log(s, `${p.name}: CENSOR CUT! ✂️${s.pend.nopes.length % 2 ? '' : ' (cut the cut)'}`); fx(s, 'nope', p.pid, 'N'); return true;
+      log(s, `${p.name}: CUT! ✂️${s.pend.nopes.length % 2 ? '' : ' (cut the cut)'}`); fx(s, 'nope', p.pid, 'N'); return true;
     }
     if (a.t === 'place') {
       if (!s.dfz || s.dfz.pid !== p.pid) return false;
-      const L = s.deck.length, n = Number(a.pos), pos = Number.isFinite(n) && n >= 0 && n <= L ? Math.floor(n) : Math.floor(rnd(s) * (L + 1));
-      s.deck = s.deck.slice(0, pos) + 'B' + s.deck.slice(pos); knInsert(s, pos, p.pid); s.dfz = null;
-      log(s, `${p.name} slipped the Disaster Talk back into the deck 🤫`); endTurn(s, now); return true;
+      const c = s.dfz.c || 'B', L = s.deck.length, n = Number(a.pos), pos = Number.isFinite(n) && n >= 0 && n <= L ? Math.floor(n) : Math.floor(rnd(s) * (L + 1));
+      const end = s.dfz.end !== 0; s.deck = s.deck.slice(0, pos) + c + s.deck.slice(pos); knInsert(s, pos, p.pid, c); s.dfz = null;
+      log(s, c === 'i' ? `${p.name} put the DISASTER back, face up ☢️` : c === 'B' ? `${p.name} hid the Flop back in the deck 🤫` : `${p.name} shelved a card back into the deck 🗄️`);
+      if (end && s.P[s.cur].pid === p.pid) endTurn(s, now);
+      if (end) kabza(s, p, now);
+      return true;
     }
-    if (a.t === 'pick') {   // a steal picks blind from face-down cards; a Ticket Adjust victim chooses what to hand over
+    if (a.t === 'pick') {   // a steal picks blind from face-down cards (or the leaked one, face up); an Adjust / Kabza victim chooses
       const k = s.pick; if (!k || k.by !== p.pid) return false;
       const q = P(s, k.from), r = P(s, k.to); if (!q || !r || q.out || r.out || !q.h.length) { s.pick = null; s.tt = now; return true; }
       let g;
-      if (k.k === 'steal') { const i = Math.floor(Number(a.i)), face = fairShuf(s, q.h); g = face[Number.isFinite(i) && i >= 0 && i < face.length ? i : fair(s, face.length)]; }
-      else { g = String(a.c || ''); if (g.length !== 1 || !q.h.includes(g)) return false; }
+      if (k.k === 'steal') {
+        if (a.mk && q.mk && q.mk.includes(a.mk) && q.h.includes(a.mk)) g = String(a.mk);
+        else { let free = q.h; for (const m of (q.mk || '')) { const j = free.indexOf(m); if (j >= 0) free = free.slice(0, j) + free.slice(j + 1); } const face = fairShuf(s, free || q.h), i = Math.floor(Number(a.i)); g = face[Number.isFinite(i) && i >= 0 && i < face.length ? i : fair(s, face.length)]; }
+      } else { g = String(a.c || ''); if (g.length !== 1 || !q.h.includes(g)) return false; }
       s.pick = null; s.tt = now; take(q, g); r.h += g; if (k.k === 'steal') q.h = fairShuf(s, q.h);
-      log(s, k.k === 'give' ? `${q.name} handed ${r.name} a card 🎫` : `${r.name} picked a card from ${q.name}!`); fx(s, k.k, r.pid, g, q.pid, k.v); return true;
+      log(s, k.k === 'give' ? `${q.name} handed ${r.name} a card ${k.v === 'K' ? '✋' : '🎫'}` : `${r.name} picked a card from ${q.name}!`); fx(s, k.k, r.pid, g, q.pid, k.v);
+      xfer(s, q, r, g, now); return true;
     }
-    if (s.P[s.cur].pid !== p.pid || s.pend || s.dfz || s.pick) return false;
+    if (a.t === 'order' || a.t === 'keep' || a.t === 'put') return answer(s, p, a, now);
+    const mine = s.P[s.cur].pid === p.pid, busy = s.pend || s.dfz || s.pick || s.ch;
+    if (a.t === 'play' && ANYTIME.includes(String(a.c)) && !mine) { if (busy || p.bl) return false; return playCard(s, p, String(a.c), a.to, now); }   // any time: Golmaal, Reshoot
+    if (!mine || busy) return false;
     if (a.t === 'draw') { draw(s, p, now); return true; }
-    if (a.t === 'play') {
-      const c = String(a.c); if (c.length !== 1 || !'ASFRTU'.includes(c) || !p.h.includes(c)) return false;
-      let to = null;
-      if (c === 'F') { const q = P(s, String(a.to)); if (!q || q.out || q.pid === p.pid || !q.h.length) return false; to = q.pid; }
-      take(p, c); s.disc += c; s.pend = {c, by: p.pid, to, nopes: [], until: now + WIN, seen: {}, id: ++s.pn};
-      log(s, `${p.name} played ${C[c].n.toUpperCase()}${to ? ' on ' + P(s, to).name : ''}`); fx(s, 'play', p.pid, c); return true;
+    if (a.t === 'blind') {   // Drishti: a random face-down card; it plays if it can, otherwise it goes back
+      if (!p.bl || !p.h.length) return false;
+      const c = p.h[fair(s, p.h.length)]; let to = null;
+      if (needsTo(s, c) || (c === 'b' && count(p.h, 'b') > 1)) { const tg = s.P.filter(q => !q.out && q.pid !== p.pid && q.h.length); if (tg.length) to = tg[fair(s, tg.length)].pid; }
+      const played = c === 'b' ? clash(s, p, {to}, now) : playCard(s, p, c, to, now);
+      if (!played) { p.h = fairShuf(s, p.h); log(s, `🧿 ${p.name} tried a card blind… it can’t be played now`); fx(s, 'blind', p.pid, c); }
+      return true;
     }
-    if (a.t === 'trio') {   // 3 of a kind: name a card; if they have it, it's yours
-      const c = String(a.c), w = String(a.want || ''); if (c.length !== 1 || c === 'B' || !ORDER.includes(c) || count(p.h, c) < 3 || w.length !== 1 || w === 'B' || !ORDER.includes(w)) return false;
-      const q = P(s, String(a.to)); if (!q || q.out || q.pid === p.pid || !q.h.length) return false;
-      take(p, c); take(p, c); take(p, c); s.disc += c + c + c; s.pend = {c: c + c + c, by: p.pid, to: q.pid, want: w, nopes: [], until: now + WIN, seen: {}, id: ++s.pn};
-      log(s, `${p.name} played three ${C[c].n.toUpperCase()} and asked ${q.name} for ${C[w].n}`); fx(s, 'play', p.pid, c, '', 'trio'); return true;
-    }
-    if (a.t === 'pair') {   // any 2 of a kind (official rule): blind pick from their hand
-      const c = String(a.c); if (c.length !== 1 || c === 'B' || !ORDER.includes(c) || count(p.h, c) < 2) return false;
-      const q = P(s, String(a.to)); if (!q || q.out || q.pid === p.pid || !q.h.length) return false;
-      take(p, c); take(p, c); s.disc += c + c; s.pend = {c: c + c, by: p.pid, to: q.pid, nopes: [], until: now + WIN, seen: {}, id: ++s.pn};
-      log(s, `${p.name} played a ${C[c].n.toUpperCase()} pair on ${q.name}`); fx(s, 'play', p.pid, c, '', 'pair'); return true;
+    if (p.bl) return false;
+    if (a.t === 'tower') { if (!p.tw) return false; p.h += p.tw[0]; s.deck = shuf(s, s.deck + p.tw.slice(1)); delete p.tw; knReset(s); log(s, `👑 ${p.name} opened the Kireetam stash: one card kept, the rest shuffled into the deck`); fx(s, 'shuffle', p.pid, 'Z'); return true; }
+    if (a.t === 'clash') return clash(s, p, a, now);
+    if (a.t === 'play') return playCard(s, p, String(a.c), a.to, now);
+    if (a.t === 'trio' || a.t === 'pair') {   // 2 of a kind: a random card; 3 of a kind: name a card. Jalsa stands in for a theatre card.
+      const n = a.t === 'trio' ? 3 : 2, c = String(a.c), use = comboUse(p, c, n); if (!use) return false;
+      const w = String(a.want || ''); if (n === 3 && (w.length !== 1 || BOMB(w) || !C[w])) return false;
+      const q = P(s, String(a.to)); if (!q || q.out || q.pid === p.pid || !(q.h.length || q.tw)) return false;
+      for (const x of use) take(p, x); s.disc += use;
+      s.pend = {c: use, by: p.pid, to: q.pid, nopes: [], until: now + WIN, seen: {}, id: ++s.pn}; if (n === 3) s.pend.want = w;
+      log(s, n === 3 ? `${p.name} played three ${C[c].n.toUpperCase()} and asked ${q.name} for ${C[w].n}` : `${p.name} played a ${C[c].n.toUpperCase()} pair on ${q.name}`); fx(s, 'play', p.pid, c, '', n === 3 ? 'trio' : 'pair'); return true;
     }
     return false;
   }
   function effect(s, pe, now) {
-    const p = P(s, pe.by), c = pe.c[0];
-    if (c === 'A' && pe.c.length === 1) { const carry = s.ak ? s.turns : 0; s.peek = null; s.cur = nextIdx(s, s.cur); s.turns = carry + 2; s.ak = 1; s.tt = now; log(s, `FAN WAR! ${s.P[s.cur].name} ${vb(s.P[s.cur].name, 'plays', 'play')} ${s.turns} turns`); fx(s, 'war', s.P[s.cur].pid, 'A', p.pid); return; }
-    if (c === 'S' && pe.c.length === 1) { log(s, `${p.name} skipped a turn at the benefit show 🎟️`); fx(s, 'skip', pe.by, 'S'); endTurn(s, now); return; }
-    if (c === 'R' && pe.c.length === 1) { s.deck = shuf(s, s.deck); knReset(s); s.peek = null; log(s, 'RE-RELEASE! The deck got shuffled.'); fx(s, 'shuffle', pe.by, 'R'); return; }
-    if (c === 'U' && pe.c.length === 1) { log(s, `CLIMAX FIRST! ${p.name} ${vb(p.name, 'draws', 'draw')} from the bottom`); draw(s, p, now, true); return; }
-    if (c === 'T' && pe.c.length === 1) { const top = s.deck.slice(0, 3); s.peek = {pid: pe.by, cards: top, n: pe.id}; if (s.kn[pe.by] != null) s.kn[pe.by] = top + s.kn[pe.by].slice(top.length); log(s, `${p.name} heard some inside talk 👀`); fx(s, 'peek', pe.by, 'T'); return; }
-    const q = P(s, pe.to); if (!q || q.out || !q.h.length) { log(s, 'Nobody to take from.'); return; }
-    if (pe.c.length === 3) {
-      const w = pe.want; if (w && take(q, w)) { p.h += w; log(s, `${p.name} asked ${q.name} for ${C[w].n} and got it! 🎯`); fx(s, 'steal', p.pid, w, q.pid, c); s.fx.t3 = 1; }
-      else { log(s, `${p.name} asked ${q.name} for ${C[w] ? C[w].n : 'a card'}… they don’t have one`); fx(s, 'miss', p.pid, w, q.pid, c); }
+    const p = P(s, pe.by); if (!p || p.out) return;
+    const one = pe.c.length === 1, c = one ? (pe.as || pe.c) : pe.c[0], L = s.deck.length, q0 = pe.to && P(s, pe.to);
+    const peek = (k, all) => { const top = s.deck.slice(0, k); s.peek = {pid: all ? '*' : pe.by, cards: top, n: pe.id}; for (const x in s.kn) if (all || x === pe.by) s.kn[x] = (top + s.kn[x].slice(top.length)).slice(0, KN); };
+    if (one) {
+      if (c === 'A' || c === 't') {
+        const carry = s.ak ? s.turns : 0, to = c === 't' && q0 && !q0.out ? idxOf(s, q0.pid) : nextIdx(s, s.cur);
+        s.peek = null; s.cur = to; s.turns = carry + 2; s.ak = 1; s.tt = now; log(s, `${c === 't' ? 'TROLL! 😜' : 'GODAVA!'} ${s.P[s.cur].name} ${vb(s.P[s.cur].name, 'plays', 'play')} ${s.turns} turns`); fx(s, 'war', s.P[s.cur].pid, c, p.pid); return;
+      }
+      if (c === 'M') { s.turns += 2; s.ak = 1; log(s, `🏃 MARATHON! ${p.name} ${vb(p.name, 'takes', 'take')} ${s.turns} turns in a row`); fx(s, 'war', p.pid, 'M', p.pid); return; }
+      if (c === 'S') { log(s, `${p.name} bunked a turn 🎟️`); fx(s, 'skip', pe.by, 'S'); endTurn(s, now); return; }
+      if (c === 'H') { log(s, `🏖️ HOLIDAY! ${p.name} ${vb(p.name, 'skips', 'skip')} every turn ${vb(p.name, 'owes', 'owe')}`); fx(s, 'skip', pe.by, 'H'); s.turns = 1; endTurn(s, now); return; }
+      if (c === 'Q') { if (alive(s).length > 2) { s.dir = -DIR(s); log(s, '⏪ FLASHBACK! Turn order flipped'); } else log(s, `${p.name} played Flashback: a Bunk with 2 players`); fx(s, 'skip', pe.by, 'Q'); endTurn(s, now); return; }
+      if (c === 'U') { log(s, `CLIMAX! ${p.name} ${vb(p.name, 'draws', 'draw')} from the bottom`); draw(s, p, now, 'b'); return; }
+      if (c === 'R' || c === 'g') { shuffleDeck(s); log(s, c === 'g' ? '🌀 GOLMAAL! The deck got shuffled' : 'REMIX! The deck got shuffled'); fx(s, 'shuffle', pe.by, c); return; }
+      if (c === 'T') { peek(3); log(s, `${p.name} got a spoiler 👀`); fx(s, 'peek', pe.by, 'T'); return; }
+      if (c === 'P') { peek(5); log(s, `${p.name} watched a preview 👀`); fx(s, 'peek', pe.by, 'P'); return; }
+      if (c === 'V') { peek(3, true); log(s, '🎞️ TRAILER! Everyone sees the next 3 cards'); fx(s, 'peek', pe.by, 'V'); return; }
+      if ('EGeO'.includes(c)) { const n = Math.min(c === 'G' ? 5 : 3, L); if (n >= 2) { s.ch = {k: 'order', by: p.pid, n, sh: c === 'O' ? 1 : 0, until: now + PICK_MS, id: ++s.pn}; log(s, `${p.name} ${vb(p.name, 'is', 'are')} editing the next ${n} cards ✂️`); } return; }
+      if (c === 'W') { if (L >= 2) { s.deck = s.deck.slice(-1) + s.deck.slice(1, -1) + s.deck[0]; for (const k in s.kn) { const t = s.kn[k][0], b = (s.kb || {})[k]; s.kn[k] = ((b || '?') + s.kn[k].slice(1)).slice(0, KN); if (s.kb) s.kb[k] = t && t !== '?' ? t : ''; } } log(s, '🔃 ULTA! Top and bottom swapped'); fx(s, 'shuffle', pe.by, 'W'); return; }
+      if (c === 'X') { const k = count(s.deck, 'B'); s.deck = 'B'.repeat(k) + shuf(s, s.deck.replace(/B/g, '')); for (const x in s.kn) s.kn[x] = 'B'.repeat(Math.min(k, KN)); for (const x in (s.kb || {})) s.kb[x] = ''; log(s, `🌊 WASHOUT! All ${k} Flop${k === 1 ? '' : 's'} went to the top`); fx(s, 'shuffle', pe.by, 'X'); endTurn(s, now); return; }
+      if (c === 'L') { const d = s.deck[0]; s.deck = s.deck.slice(1); knShift(s); delete p.bl; s.dfz = {pid: p.pid, until: now + 25000, c: d, end: 1}; s.peek = null; log(s, `🗄️ ${p.name} ${vb(p.name, 'is', 'are')} shelving a card…`); fx(s, 'draw', p.pid, d, '', 'L'); return; }
+      if (c === 'C') { s.ch = {k: 'heck', by: p.pid, c: s.deck.slice(-1), until: now + PICK_MS, id: ++s.pn}; return; }
+      if (c === 'Y') { if (L < 2) { draw(s, p, now); return; } s.ch = {k: 'dig', by: p.pid, c: s.deck[0], until: now + PICK_MS, id: ++s.pn}; return; }
+      if (c === 'v') { const q = []; let i = idxOf(s, p.pid); for (let k = 0; k < s.P.length; k++) { const x = s.P[i]; if (!x.out && x.h.length && !q.includes(x.pid)) q.push(x.pid); i = nextIdx(s, i); } if (q.length) { s.ch = {k: 'pot', by: p.pid, q, until: now + PICK_MS, id: ++s.pn}; log(s, '🍛 VINDU! Everyone puts a card on top, from ' + p.name + ' round the table'); } return; }
+      if (c === 'c') { const wait = alive(s).filter(x => x.h.length).map(x => x.pid); if (wait.length) { s.ch = {k: 'gc', by: p.pid, wait, got: {}, until: now + PICK_MS, id: ++s.pn}; log(s, '🪣 CHANDA! Everyone puts one card into the deck'); } return; }
+      if (c === 'F') { const q = q0; if (!q || q.out || !q.h.length) { log(s, 'Nobody to take from.'); return; } s.pick = {k: 'give', by: q.pid, from: q.pid, to: p.pid, n: q.h.length, until: now + PICK_MS, v: 'F'}; log(s, `${q.name} ${vb(q.name, 'is', 'are')} choosing a card to hand ${p.name} 🎫`); return; }
+      if (c === 'K') { if (q0 && !q0.out) { s.kz = s.kz || {}; s.kz[q0.pid] = p.pid; log(s, `✋ KABZA on ${q0.name}: their next draw, they hand ${p.name} a card`); } return; }
+      if (c === 'k') { const q = q0; if (!q || q.out || !q.h.length) return; let free = q.h; for (const m of (q.mk || '')) { const j = free.indexOf(m); if (j >= 0) free = free.slice(0, j) + free.slice(j + 1); } if (!free) return; const x = free[fair(s, free.length)]; q.mk = (q.mk || '') + x; log(s, `📸 LEAK! ${poss(q.name)} ${C[x].n} is out for everyone to see`); fx(s, 'leak', q.pid, x, p.pid); return; }
+      if (c === 'd') { if (q0 && !q0.out) { q0.bl = 1; log(s, `🧿 DRISHTI on ${q0.name}: they play blind until they draw`); fx(s, 'blind', q0.pid, 'd', p.pid); } return; }
+      if (c === 'Z') { if (s.stash) { p.tw = s.stash; s.stash = ''; log(s, `👑 ${p.name} ${vb(p.name, 'wears', 'wear')} the Kireetam: steals now come from its stash`); fx(s, 'peek', p.pid, 'Z'); } return; }
       return;
     }
-    if (c === 'F' && pe.c.length === 1) { s.pick = {k: 'give', by: q.pid, from: q.pid, to: p.pid, n: q.h.length, until: now + PICK_MS, v: 'F'}; log(s, `${q.name} ${vb(q.name, 'is', 'are')} choosing a card to hand ${p.name} 🎫`); return; }
+    const q = q0; if (!q || q.out || !(q.h.length || q.tw)) { log(s, 'Nobody to take from.'); return; }
+    if (pe.c.length === 3) {
+      const w = pe.want;
+      if (q.tw && q.tw.includes(w)) { const j = q.tw.indexOf(w); q.tw = q.tw.slice(0, j) + q.tw.slice(j + 1); if (!q.tw) delete q.tw; p.h += w; log(s, `${p.name} asked ${q.name} for ${C[w].n} and found it in the crown! 🎯`); fx(s, 'steal', p.pid, w, q.pid, c); s.fx.t3 = 1; return; }
+      if (!q.tw && w && take(q, w)) { p.h += w; log(s, `${p.name} asked ${q.name} for ${C[w].n} and got it! 🎯`); fx(s, 'steal', p.pid, w, q.pid, c); s.fx.t3 = 1; xfer(s, q, p, w, now); return; }
+      log(s, `${p.name} asked ${q.name} for ${C[w] ? C[w].n : 'a card'}… ${q.tw ? 'not in the crown' : 'they don’t have one'}`); fx(s, 'miss', p.pid, w, q.pid, c); return;
+    }
+    if (q.tw) { const g = q.tw[0]; q.tw = q.tw.slice(1); if (!q.tw) delete q.tw; p.h += g; log(s, `${p.name} took a card from ${poss(q.name)} Kireetam 👑`); fx(s, 'steal', p.pid, g, q.pid, c); return; }
     q.h = fairShuf(s, q.h); s.pick = {k: 'steal', by: p.pid, from: q.pid, to: p.pid, n: q.h.length, until: now + PICK_MS, v: c};
     log(s, `${p.name} ${vb(p.name, 'is', 'are')} picking a card from ${q.name}…`);
   }
@@ -4806,39 +5034,78 @@ const EB = (() => {
     if (!s || s.ph !== 'play') return false;
     if (s.pend && now >= s.pend.until) { const pe = s.pend; s.pend = null; if (pe.nopes.length % 2) log(s, `${C[pe.c[0]].n} got cut. Nothing happens.`); else effect(s, pe, now); return true; }
     if (s.dfz && now >= s.dfz.until) return apply(s, s.dfz.pid, {t: 'place', pos: -1}, now);
-    if (s.pick && now >= s.pick.until) { const k = s.pick, q = P(s, k.from), low = q && q.h.length ? [...q.h].sort((a, b) => VAL[a] - VAL[b])[0] : ''; if (!apply(s, k.by, k.k === 'steal' ? {t: 'pick', i: -1} : {t: 'pick', c: low}, now)) s.pick = null; return true; }
-    if (s.on && !s.pend && !s.dfz && !s.pick && now - s.tt > TURN_MS) { const p = s.P[s.cur]; log(s, `${p.name} took too long, so the deck drew for them`); draw(s, p, now); return true; }
+    if (s.pick && now >= s.pick.until) { const k = s.pick, q = P(s, k.from); if (!apply(s, k.by, k.k === 'steal' ? {t: 'pick', i: -1} : {t: 'pick', c: q && q.h.length ? low(q.h) : ''}, now)) s.pick = null; return true; }
+    if (s.ch && now >= s.ch.until) {   // nobody answered: the sensible default
+      const ch = s.ch;
+      if (ch.k === 'order') apply(s, ch.by, {t: 'order', o: '0123456789'.slice(0, ch.n)}, now);
+      else if (ch.k === 'heck' || ch.k === 'dig') apply(s, ch.by, {t: 'keep', v: BOMB(ch.c) ? 0 : 1}, now);
+      else if (ch.k === 'pot') { const q = P(s, ch.q[0]); if (!q || !apply(s, q.pid, {t: 'put', c: low(q.h)}, now)) { ch.q = ch.q.slice(1); if (!ch.q.length) s.ch = null; else ch.until = now + PICK_MS; } }
+      else if (ch.k === 'gc') { for (const x of ch.wait) if (!(x in ch.got)) { const q = P(s, x); if (q && !q.out && q.h.length) apply(s, x, {t: 'put', c: low(q.h)}, now); else ch.got[x] = ''; } if (s.ch === ch) gcFinish(s, now); }
+      if (s.ch === ch) s.ch = null;
+      return true;
+    }
+    if (s.on && !s.pend && !s.dfz && !s.pick && !s.ch && now - s.tt > TURN_MS) { const p = s.P[s.cur]; log(s, `${p.name} took too long, so the deck drew for them`); draw(s, p, now); return true; }
     return false;
   }
   function bot(s, pid, now = Date.now(), auto) {   // auto: the bot brain plays for an away human (autopilot)
     const p = P(s, pid); if (!p || p.out || (!p.bot && !auto) || s.ph !== 'play') return null;
     const has = c => p.h.includes(c);
     if (s.pend) {
-      if (auto) return null;   // autopilot never spends their Censor Cut
-      if (s.pend.seen[pid] || !has('N')) return null;
+      if (auto) return null;   // autopilot never spends their Cut
+      if (s.pend.seen[pid] || !has('N') || p.bl) return null;
       s.pend.seen[pid] = 1;
       const last = s.pend.nopes.length ? s.pend.nopes[s.pend.nopes.length - 1] : s.pend.by; if (last === pid) return null;
       const live = s.pend.nopes.length % 2 === 0, mine = s.pend.by === pid;
-      const hits = s.pend.to === pid || (s.pend.c === 'A' && s.P[nextIdx(s, s.cur)].pid === pid);
+      const hits = s.pend.to === pid || ((s.pend.c === 'A' || s.pend.c === 'X') && s.P[nextIdx(s, s.cur)].pid === pid);
       const want = live && hits ? .6 : !live && mine ? .5 : live ? .05 : 0;
       return rnd(s) < want ? {t: 'nope'} : null;
     }
-    if (s.pick) { if (s.pick.by !== pid) return null; const q = P(s, s.pick.from); if (!q || !q.h.length) return null; return s.pick.k === 'steal' ? {t: 'pick', i: Math.floor(rnd(s) * q.h.length)} : {t: 'pick', c: [...q.h].sort((a, b) => VAL[a] - VAL[b])[0]}; }
-    if (s.dfz) return s.dfz.pid === pid ? {t: 'place', pos: rnd(s) < .55 ? 0 : rnd(s) < .5 ? Math.min(1, s.deck.length) : -1} : null;
+    if (s.ch) {
+      const ch = s.ch;
+      if (ch.k === 'order' && ch.by === pid) return {t: 'order', o: [...s.deck.slice(0, ch.n)].map((c, i) => [c, i]).sort((x, y) => BOMB(x[0]) - BOMB(y[0])).map(x => x[1]).join('')};   // Flops to the back
+      if ((ch.k === 'heck' || ch.k === 'dig') && ch.by === pid) return {t: 'keep', v: BOMB(ch.c) ? 0 : 1};
+      if (ch.k === 'pot' && ch.q[0] === pid) return {t: 'put', c: low(p.h)};
+      if (ch.k === 'gc' && ch.wait.includes(pid) && !(pid in ch.got)) return {t: 'put', c: low(p.h)};
+      return null;
+    }
+    if (s.pick) { if (s.pick.by !== pid) return null; const q = P(s, s.pick.from); if (!q || !q.h.length) return null; return s.pick.k === 'steal' ? (q.mk && q.mk.includes('D') ? {t: 'pick', mk: 'D'} : {t: 'pick', i: Math.floor(rnd(s) * q.h.length)}) : {t: 'pick', c: low(q.h)}; }
+    if (s.dfz) return s.dfz.pid === pid ? {t: 'place', pos: BOMB(s.dfz.c || 'B') ? (rnd(s) < .55 ? 0 : rnd(s) < .5 ? Math.min(1, s.deck.length) : -1) : -1} : null;
     if (s.P[s.cur].pid !== pid) return null;
-    if (auto) return {t: 'draw'};   // autopilot just draws: it doesn't spend an away player's cards
-    const kn = s.kn[pid] || '', r = rnd(s);
-    const opp = alive(s).filter(q => q.pid !== pid && q.h.length).sort((a, b) => b.h.length - a.h.length)[0];
-    const botB = kn.length >= s.deck.length && kn[s.deck.length - 1] === 'B';
-    if (kn[0] === 'B') { for (const c of 'SAUR') if (has(c) && !(c === 'U' && botB)) return {t: 'play', c}; if (has('F') && opp) return {t: 'play', c: 'F', to: opp.pid}; }
-    if (kn[0] && kn[0] !== '?' && kn[0] !== 'B') return {t: 'draw'};
-    if (has('T') && s.deck.length > 3 && r < .45) return {t: 'play', c: 'T'};
-    if (opp) for (const c of '12345') if (count(p.h, c) >= 3 && r < .5) return {t: 'trio', c, to: opp.pid, want: 'D'};
-    if (opp) for (const c of '12345') if (count(p.h, c) >= 2 && r < .55) return {t: 'pair', c, to: opp.pid};
-    if (has('F') && opp && r < .3) return {t: 'play', c: 'F', to: opp.pid};
-    const bombs = s.P.length - 1 - s.P.filter(q => q.out).length, risk = bombs / Math.max(1, s.deck.length);
-    if (has('A') && (r < .1 || (risk > .3 && !has('D')))) return {t: 'play', c: 'A'};
-    if (has('S') && risk > .3 && !has('D')) return {t: 'play', c: 'S'};
+    if (auto || !s.deck.length) return {t: 'draw'};   // autopilot just draws: it doesn't spend an away player's cards
+    if (p.bl) return p.h.length && rnd(s) < .35 ? {t: 'blind'} : {t: 'draw'};
+    const kn = s.kn[pid] || '', kb = (s.kb || {})[pid] || '', r = rnd(s), top = s.deck[0] === 'i' ? 'i' : kn[0];
+    const opps = alive(s).filter(q => q.pid !== pid && (q.h.length || q.tw)).sort((a, b) => b.h.length - a.h.length), opp = opps[0], nxt = s.P[nextIdx(s, s.cur)];
+    if (has('Z') && s.stash && !p.tw) return {t: 'play', c: 'Z'};
+    if (p.tw && r < .08) return {t: 'tower'};
+    if (BOMB(top)) {   // a Flop on top: dodge it
+      for (const c of 'LSHAtQXWUCYRgEeG') { if (!has(c)) continue; if ('UWC'.includes(c) && BOMB(kb)) continue; if (c === 't') { if (opp) return {t: 'play', c, to: opp.pid}; continue; } return {t: 'play', c}; }
+      if (has('m') && 'SHAQLX'.includes(s.disc.slice(-1))) return {t: 'play', c: 'm'};
+      if (has('F') && opp && opp.h.length) return {t: 'play', c: 'F', to: opp.pid};
+    }
+    if (top && top !== '?' && !BOMB(top)) return {t: 'draw'};
+    if ((has('T') || has('P')) && s.deck.length > 3 && r < .45) return {t: 'play', c: has('T') ? 'T' : 'P'};
+    if (has('V') && s.deck.length > 3 && r < .3) return {t: 'play', c: 'V'};
+    if ((has('E') || has('G') || has('O')) && s.deck.length > 3 && r < .25) return {t: 'play', c: has('E') ? 'E' : has('G') ? 'G' : 'O'};
+    if (has('Y') && s.deck.length > 1 && r < .3) return {t: 'play', c: 'Y'};
+    if (has('C') && r < .2) return {t: 'play', c: 'C'};
+    const tk = opps.find(q => q.h.length && !(s.kz || {})[q.pid]);
+    if (has('K') && tk && !(s.kz || {})[pid] && r < .3) return {t: 'play', c: 'K', to: tk.pid};
+    if (has('k') && opp && opp.h.length && r < .25) return {t: 'play', c: 'k', to: opp.pid};
+    if (has('d') && nxt && nxt.pid !== pid && !nxt.bl && r < .25) return {t: 'play', c: 'd', to: nxt.pid};
+    if (count(p.h, 'b') >= 2 && opp) return {t: 'clash', to: opp.pid};
+    if (has('b') && r < .35) return {t: 'clash'};
+    if ((has('v') || has('c')) && r < .2) return {t: 'play', c: has('v') ? 'v' : 'c'};
+    if ((has('W') || has('g')) && r < .1) return {t: 'play', c: has('W') ? 'W' : 'g'};
+    if (opp) for (const c of '12345J') { if (comboUse(p, c, 3) && r < .5) return {t: 'trio', c, to: opp.pid, want: 'D'}; }
+    if (opp) for (const c of '12345J') { if (comboUse(p, c, 2) && r < .55) return {t: 'pair', c, to: opp.pid}; }
+    if (has('F') && opp && opp.h.length && r < .3) return {t: 'play', c: 'F', to: opp.pid};
+    const bombs = alive(s).length - 1, risk = bombs / Math.max(1, s.deck.length);
+    if (has('M') && kn.length >= 3 && ![...kn.slice(0, 3)].some(c => c === '?' || BOMB(c))) return {t: 'play', c: 'M'};
+    if (has('X') && risk > .25 && r < .4) return {t: 'play', c: 'X'};
+    if ((has('A') || has('t')) && (r < .1 || (risk > .3 && !has('D')))) return has('A') ? {t: 'play', c: 'A'} : opp ? {t: 'play', c: 't', to: opp.pid} : {t: 'draw'};
+    if ((has('S') || has('H') || has('Q')) && risk > .3 && !has('D')) return {t: 'play', c: has('S') ? 'S' : has('Q') ? 'Q' : 'H'};
+    if (has('H') && s.turns > 1 && risk > .2) return {t: 'play', c: 'H'};
+    if (has('m') && risk > .3 && 'SHAQ'.includes(s.disc.slice(-1))) return {t: 'play', c: 'm'};
     return {t: 'draw'};
   }
 
@@ -4848,42 +5115,70 @@ const EB = (() => {
     const spark = (x, y, r, col = '#FFD23F') => `<path d="M${x} ${y - r}L${x + r * .28} ${y - r * .28}L${x + r} ${y}L${x + r * .28} ${y + r * .28}L${x} ${y + r}L${x - r * .28} ${y + r * .28}L${x - r} ${y}L${x - r * .28} ${y - r * .28}Z" fill="${col}"/>`;
     const svg = b => `<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">${b}</svg>`;
     return {
-      // Disaster Talk: the bomb, lit
+      // Flop: the bomb, lit
       B: svg(`<circle cx="44" cy="61" r="28" ${W}/><path d="M44 33a28 28 0 0 1 0 56a20 28 0 0 0 0-56z" fill="#000" opacity=".16"/><circle cx="33" cy="51" r="6" fill="#fff" opacity=".55"/>
         <rect x="55" y="27" width="17" height="13" rx="3" transform="rotate(42 63 33)" ${W}/><path d="M68 25c3-9 9-12 15-9" ${STR(4.5)}/>${spark(86, 14, 11)}${spark(78, 6, 4, '#FF7A1A')}`),
-      // Fake Collections: the rupee, shining
+      // PR: the rupee, shining
       D: svg(`<path d="M28 22h46M28 37h46" ${STR(9)}/><path d="M38 22c27 0 27 32 0 32h-5l35 30" ${STR(9)}/>${spark(82, 60, 7, 'currentColor')}${spark(18, 66, 5, 'currentColor')}`),
-      // Censor Cut: scissors
+      // Cut: scissors
       N: svg(`<g transform="rotate(-38 50 50)"><path d="M47 56L41 6c4 1 8 5 9 12l3 36z" ${W}/><path d="M53 56L59 6c-4 1-8 5-9 12l-3 36z" ${W} opacity=".82"/>
         <circle cx="38" cy="72" r="12" ${STR(7)}/><circle cx="62" cy="72" r="12" ${STR(7)}/><circle cx="50" cy="52" r="3.4" ${CUT}/></g>`),
-      // Fan War: two flags, crossed
+      // Godava: two flags, crossed
       A: svg(`<path d="M24 88L62 12" ${STR(5)}/><path d="M76 88L38 12" ${STR(5)}/><path d="M62 12l26 8-8 10 10 10-32-6z" ${W}/><path d="M38 12l-26 8 8 10-10 10 32-6z" ${W} opacity=".85"/>${spark(50, 60, 10, 'currentColor')}`),
-      // Benefit Show: moon, fast asleep
+      // Bunk: moon, fast asleep
       S: svg(`<path d="M58 16a34 34 0 1 0 28 50a28 28 0 1 1-28-50z" ${W}/><path d="M64 22h13l-13 15h13" ${STR(4.5)}/><path d="M82 8h8l-8 9h8" ${STR(3.5)}/>`),
-      // Ticket Adjust: ticket, handed over
+      // Adjust: ticket, handed over
       F: svg(`<g transform="rotate(-14 50 46)"><path d="M14 30h72v12a7 7 0 0 0 0 14v12H14V56a7 7 0 0 0 0-14z" ${W}/><path d="M38 33v32" fill="none" style="stroke:var(--c)" stroke-width="3.5" stroke-dasharray="5 5"/><circle cx="62" cy="49" r="7" ${CUT}/></g>
         <path d="M24 80q26 16 50 0" ${STR(5.5)}/><path d="M66 73l9 7-10 6" ${STR(5.5)}/>`),
-      // Re-release: the reel goes round again
+      // Remix: the reel goes round again
       R: svg(`<path d="M20 48a30 30 0 0 1 52-20" ${STR(7)}/><path d="M74 16v14H60" ${STR(7)}/><path d="M80 52a30 30 0 0 1-52 20" ${STR(7)}/><path d="M26 84V70h14" ${STR(7)}/>
         <circle cx="50" cy="50" r="13" ${W}/><circle cx="50" cy="43" r="3" ${CUT}/><circle cx="56.6" cy="52" r="3" ${CUT}/><circle cx="43.4" cy="52" r="3" ${CUT}/>`),
-      // Inside Talk: the eye
+      // Spoiler: the eye
       T: svg(`<path d="M6 50Q50 10 94 50Q50 90 6 50z" ${W}/><circle cx="50" cy="50" r="18" ${CUT}/><circle cx="50" cy="50" r="8" ${W}/><circle cx="57" cy="43" r="3.6" ${W}/>`),
-      // Climax First: the bottom card of the deck slides out first (THE END)
+      // Climax: the bottom card of the deck slides out first (THE END)
       U: svg(`<rect x="16" y="10" width="54" height="34" rx="6" ${W} opacity=".4"/><rect x="16" y="21" width="54" height="34" rx="6" ${W} opacity=".62"/><rect x="16" y="32" width="54" height="34" rx="6" ${W} opacity=".85"/>
         <g transform="rotate(-9 60 72)"><rect x="30" y="54" width="60" height="36" rx="6" ${W}/><text x="60" y="77" text-anchor="middle" font-family="GolaMark,sans-serif" font-size="13" style="fill:var(--c)">THE END</text></g>`),
-      // Paalabhishekam: the milk drop
+      // Abhishekam: the milk drop
       1: svg(`<path d="M46 10s-28 34-28 52a28 28 0 0 0 56 0C74 44 46 10 46 10z" ${W}/><path d="M32 62a14 14 0 0 0 10 14" fill="none" style="stroke:var(--c)" stroke-width="5" stroke-linecap="round" opacity=".55"/><path d="M80 18s-8 10-8 15a8 8 0 0 0 16 0c0-5-8-15-8-15z" ${W}/>`),
-      // Paper Rain: falling paper
+      // Confetti: falling paper
       2: svg(`<rect x="12" y="18" width="28" height="36" rx="4" transform="rotate(-18 26 36)" ${W}/><rect x="58" y="10" width="26" height="32" rx="4" transform="rotate(16 71 26)" ${W} opacity=".85"/><rect x="36" y="50" width="30" height="38" rx="4" transform="rotate(6 51 69)" ${W}/>
         <path d="M44 62h16M44 70h16M44 78h10" fill="none" style="stroke:var(--c)" stroke-width="3" stroke-linecap="round" transform="rotate(6 51 69)"/>`),
-      // Whistle Podu: the whistle
+      // Whistle: the whistle
       3: svg(`<circle cx="38" cy="62" r="24" ${W}/><path d="M38 38h44a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H56z" ${W}/><circle cx="38" cy="62" r="9" ${CUT}/><path d="M66 30l5-12M78 33l10-9M56 28l-1-12" ${STR(4.5)}/>`),
       // Patakulu: the cracker, lit
       4: svg(`<g transform="rotate(-22 46 60)"><rect x="32" y="36" width="28" height="52" rx="7" ${W}/><path d="M32 52h28M32 72h28" fill="none" style="stroke:var(--c)" stroke-width="5"/></g>
         <path d="M52 34c2-10 10-16 18-14" ${STR(4)}/>${spark(76, 18, 12)}${spark(88, 34, 5, '#FF7A1A')}`),
-      // Interval Samosa: the samosa
+      // Samosa: the samosa
       5: svg(`<path d="M50 14c3 0 5 2 7 5l30 54c3 6 0 11-7 11H20c-7 0-10-5-7-11l30-54c2-3 4-5 7-5z" ${W}/><path d="M50 22L50 82" fill="none" style="stroke:var(--c)" stroke-width="3" opacity=".35"/>
         <path d="M30 70l4 4M38 56l4 4M60 58l4-4M68 72l4-4" fill="none" style="stroke:var(--c)" stroke-width="3.5" stroke-linecap="round" opacity=".45"/>`),
+      // ---- Party deck ----
+      t: svg(`<circle cx="50" cy="50" r="32" ${STR(7)}/><circle cx="50" cy="50" r="12" ${W}/><path d="M50 6v22M50 72v22M6 50h22M72 50h22" ${STR(7)}/>`),
+      M: svg(`<text x="50" y="70" text-anchor="middle" font-family="GolaMark,sans-serif" font-size="56" ${W}>3×</text><path d="M14 84h72" ${STR(5)}/>`),
+      H: svg(`<path d="M12 52a38 38 0 0 1 76 0z" ${W}/><path d="M50 52v36M50 88q12 0 14-9" ${STR(6)}/><path d="M31 52q-2-18 19-38M69 52q2-18-19-38" fill="none" style="stroke:var(--c)" stroke-width="3.5"/>`),
+      Q: svg(`<path d="M50 28L18 50l32 22zM84 28L52 50l32 22z" ${W}/><path d="M12 84h76" ${STR(5)}/>`),
+      g: svg(`<path d="M50 50m-5 0a5 5 0 1 1 10 0a11 11 0 1 1-22 0a17 17 0 1 1 34 0a23 23 0 1 1-46 0a29 29 0 1 1 58 0a35 35 0 1 1-70 0" ${STR(6)}/>`),
+      P: svg(`<path d="M6 50Q50 10 94 50Q50 90 6 50z" ${W}/><circle cx="50" cy="50" r="19" ${CUT}/><text x="50" y="61" text-anchor="middle" font-family="GolaMark,sans-serif" font-size="30" ${W}>5</text>`),
+      V: svg(`<rect x="10" y="24" width="80" height="52" rx="6" ${W}/><path d="M16 31h6M30 31h6M44 31h6M58 31h6M72 31h6M16 69h6M30 69h6M44 69h6M58 69h6M72 69h6" fill="none" style="stroke:var(--c)" stroke-width="5"/><path d="M42 39l20 11-20 11z" ${CUT}/>`),
+      E: svg(`<rect x="14" y="42" width="72" height="42" rx="5" ${W}/><path d="M14 40l8-20 66 0-8 20z" ${W} opacity=".8"/><path d="M34 20l-8 20M52 20l-8 20M70 20l-8 20" fill="none" style="stroke:var(--c)" stroke-width="5"/>`),
+      G: svg(`<rect x="14" y="42" width="72" height="42" rx="5" ${W}/><path d="M14 40l8-20 66 0-8 20z" ${W} opacity=".8"/><path d="M34 20l-8 20M52 20l-8 20M70 20l-8 20" fill="none" style="stroke:var(--c)" stroke-width="5"/><text x="50" y="76" text-anchor="middle" font-family="GolaMark,sans-serif" font-size="30" style="fill:var(--c)">5</text>`),
+      e: svg(`<rect x="10" y="44" width="64" height="40" rx="5" ${W}/><path d="M10 42l7-18 58 0-7 18z" ${W} opacity=".8"/><path d="M28 24l-7 18M44 24l-7 18M60 24l-7 18" fill="none" style="stroke:var(--c)" stroke-width="5"/>${spark(80, 22, 14)}`),
+      O: svg(`<path d="M10 18h50a8 8 0 0 1 8 8v24a8 8 0 0 1-8 8H32l-14 13V58h-8a8 8 0 0 1-8-8V26a8 8 0 0 1 8-8z" ${W}/><path d="M52 50h34a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6h-4v11L70 80H52a6 6 0 0 1-6-6V56a6 6 0 0 1 6-6z" ${W} opacity=".72"/>`),
+      W: svg(`<path d="M32 18v62M16 34l16-16 16 16M68 82V20M52 66l16 16 16-16" ${STR(8)}/>`),
+      X: svg(`<path d="M6 64q11-18 22 0t22 0t22 0t22 0V94H6z" ${W}/><path d="M6 42q11-18 22 0t22 0t22 0t22 0" ${STR(6)}/><circle cx="50" cy="16" r="9" ${W}/>`),
+      L: svg(`<rect x="12" y="50" width="76" height="40" rx="4" ${W}/><path d="M12 50l10-12h56l10 12" ${W} opacity=".7"/><rect x="37" y="8" width="26" height="36" rx="3" ${W}/><path d="M50 44v14" ${STR(5)}/>`),
+      C: svg(`<path d="M50 74V18" ${STR(8)}/><path d="M28 38l22-22 22 22" ${STR(8)}/><rect x="18" y="80" width="64" height="12" rx="4" ${W}/>`),
+      Y: svg(`<path d="M80 50a30 30 0 1 1-9-21" ${STR(7)}/><path d="M74 12v19H55" ${STR(7)}/><rect x="38" y="36" width="24" height="30" rx="3" ${W}/>`),
+      v: svg(`<ellipse cx="50" cy="66" rx="42" ry="20" ${W}/><ellipse cx="50" cy="62" rx="28" ry="10" ${CUT} opacity=".55"/><path d="M34 40q5-9 0-18M50 38q5-9 0-18M66 40q5-9 0-18" ${STR(4)}/>`),
+      c: svg(`<path d="M20 38h60l-9 52H29z" ${W}/><rect x="38" y="30" width="24" height="7" rx="2" ${CUT}/><circle cx="50" cy="15" r="10" ${W}/><text x="50" y="19" text-anchor="middle" font-family="GolaMark,sans-serif" font-size="12" style="fill:var(--c)">₹</text>`),
+      K: svg(`<path d="M28 92V52q0-6 6-6t6 6V26q0-6 6-6t6 6v-6q0-6 6-6t6 6v8q0-6 6-6t6 6v40q0 24-26 24H46q-18 0-18-18z" ${W}/>`),
+      k: svg(`<rect x="10" y="30" width="80" height="54" rx="8" ${W}/><path d="M32 30l7-12h22l7 12" ${W}/><circle cx="50" cy="57" r="17" ${CUT}/><circle cx="50" cy="57" r="8" ${W}/>${spark(82, 18, 10)}`),
+      d: svg(`<circle cx="50" cy="50" r="42" ${W}/><circle cx="50" cy="50" r="30" fill="#fff"/><circle cx="50" cy="50" r="19" ${CUT}/><circle cx="50" cy="50" r="9" fill="#111"/><circle cx="45" cy="45" r="3" fill="#fff"/>`),
+      m: svg(`<rect x="12" y="18" width="42" height="58" rx="5" ${W} opacity=".55"/><rect x="44" y="24" width="42" height="58" rx="5" ${W}/><path d="M24 90q24 8 48 0" ${STR(5)}/><path d="M64 84l8 6-8 6" ${STR(5)}/>`),
+      J: svg(`<path d="M12 90l20-58 32 32z" ${W}/><path d="M48 40q8-18 26-14M58 52q16-6 26 6M42 32q-2-16 8-24" ${STR(4.5)}/>${spark(80, 16, 9)}${spark(88, 40, 6, '#FF7A1A')}`),
+      Z: svg(`<path d="M10 72l7-46 19 22 14-32 14 32 19-22 7 46z" ${W}/><rect x="10" y="76" width="80" height="12" rx="3" ${W}/><circle cx="50" cy="60" r="6" ${CUT}/>`),
+      b: svg(`<path d="M58 4L22 56h24l-10 40 42-58H54l12-34z" ${W}/>`),
+      I: svg(`<circle cx="50" cy="50" r="44" ${W}/><circle cx="50" cy="50" r="9" ${CUT}/><path d="M50 40L37 18a32 32 0 0 1 26 0zM58.7 55l25.4 0a32 32 0 0 1-13 22.5zM41.3 55L28.4 77.5a32 32 0 0 1-13-22.5z" ${CUT}/>`),
+      s: svg(`<path d="M6 36h88v9l-6 4c-2 15-10 22-23 22s-19-9-19-22h-4c0 13-6 22-19 22S11 64 11 49l-5-4z" ${W}/><path d="M24 44l8 0M66 44l8 0" fill="none" style="stroke:var(--c)" stroke-width="3" opacity=".6"/>`),
       // card back: the reel bomb
       back: svg(`<circle cx="46" cy="58" r="32" ${W}/>${[0, 72, 144, 216, 288].map(a => `<circle cx="${(46 + 17 * Math.sin(a * Math.PI / 180)).toFixed(1)}" cy="${(58 - 17 * Math.cos(a * Math.PI / 180)).toFixed(1)}" r="7.5" ${CUT}/>`).join('')}<circle cx="46" cy="58" r="5" ${CUT}/>
         <rect x="60" y="22" width="16" height="12" rx="3" transform="rotate(42 68 28)" ${W}/><path d="M72 20c3-8 8-11 13-8" ${STR(4)}/>${spark(88, 10, 9, '#fff')}`)
@@ -4924,28 +5219,28 @@ const EB = (() => {
       turn: a => { tone(a, {f: 784, d: .16, v: .09, type: 'triangle'}); tone(a, {f: 1175, t: .12, d: .3, v: .09, type: 'triangle'}); },
       win: a => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(a, {f, t: i * .11, d: .55, v: .1, type: 'triangle'})); [0, .25, .38, .62, .75, 1, 1.12, 1.25].forEach((t, i) => drum(a, t, i % 2 ? 150 : 90, .42)); roar(a, .3, 3.2, .1); claps(a, .4, 3.2, .16); [.5, .9, 1.4, 1.9, 2.5, 2.9].forEach((t, i) => wh(a, t, 2200 + (i * 337) % 900, .55, .07)); },
       clap: a => { for (let i = 0; i < 8; i++) hiss(a, {t: i * .09 + Math.random() * .03, d: .05, v: .2, f: 1500, q: .8}); },
-      // Disaster Talk: the blast
+      // Flop: the blast
       B: a => { hiss(a, {d: 1.3, v: .55, type: 'lowpass', f: 2500, f2: 90, q: .4}); tone(a, {f: 120, f2: 30, d: 1.1, v: .5}); tone(a, {f: 80, f2: 28, t: .05, d: 1.2, v: .3, type: 'triangle'}); },
-      // Fake Collections: ka-ching and coins
+      // PR: ka-ching and coins
       D: a => { [1319, 1760, 2637].forEach((f, i) => tone(a, {f, t: i * .07, d: .5, v: .12, type: 'triangle'})); for (let i = 0; i < 7; i++) tone(a, {f: 3000 + Math.random() * 2500, t: .2 + i * .05, d: .12, v: .04}); },
-      // Censor Cut: snip-snip
+      // Cut: snip-snip
       N: a => { [0, .13].forEach(t => { hiss(a, {t, d: .05, v: .38, type: 'highpass', f: 4200}); tone(a, {f: 2600, f2: 2200, t, d: .09, v: .05, type: 'triangle'}); }); },
-      // Fan War: the horn (the drums come when it lands)
+      // Godava: the horn (the drums come when it lands)
       A: a => { tone(a, {f: 196, f2: 262, type: 'sawtooth', d: .5, v: .07, a1: .05}); tone(a, {f: 294, f2: 392, type: 'sawtooth', t: .28, d: .5, v: .06, a1: .05}); },
       Aland: a => SFX.dhol(a),
-      // Benefit Show: a yawn of a lullaby, then the snore
+      // Bunk: a yawn of a lullaby, then the snore
       S: a => [659, 523, 392].forEach((f, i) => tone(a, {f, t: i * .2, d: .38, v: .1})),
       Sland: a => { hiss(a, {d: .7, v: .07, f: 260, f2: 180, q: 3}); hiss(a, {t: .9, d: .6, v: .05, f: 240, f2: 170, q: 3}); },
-      // Ticket Adjust: a swoosh, then the tear
+      // Adjust: a swoosh, then the tear
       F: a => hiss(a, {d: .3, v: .2, f: 3200, f2: 500, q: 1.4}),
       Fland: a => { hiss(a, {d: .16, v: .22, type: 'highpass', f: 2600, q: .7}); S.steal(a); },
-      // Re-release: the reel spins up, then the riffle
+      // Remix: the reel spins up, then the riffle
       R: a => { tone(a, {f: 160, f2: 900, type: 'sawtooth', d: .6, v: .05}); hiss(a, {d: .6, v: .07, f: 500, f2: 2600, q: 3}); },
       Rland: a => { for (let i = 0; i < 10; i++) hiss(a, {t: i * .035, d: .04, v: .12, f: 2500, q: 1.5}); },
-      // Inside Talk: shh, then the secret
+      // Spoiler: shh, then the secret
       T: a => hiss(a, {d: .45, v: .12, type: 'highpass', f: 5000}),
       Tland: a => [523, 659, 831, 988].forEach((f, i) => tone(a, {f, t: i * .09, d: .6, v: .07, type: 'triangle'})),
-      // Climax First: the reel runs backwards, then the climax hit
+      // Climax: the reel runs backwards, then the climax hit
       U: a => { tone(a, {f: 1400, f2: 200, type: 'sawtooth', d: .45, v: .045}); hiss(a, {d: .45, v: .08, f: 2600, f2: 400, q: 2}); },
       Uland: a => { tone(a, {f: 98, f2: 49, d: .5, v: .35}); [0, .12].forEach(t => tone(a, {f: 659, t: .05 + t, d: .3, v: .07, type: 'triangle'})); },
       // the theatre pairs
@@ -4955,6 +5250,7 @@ const EB = (() => {
       4: a => { for (let i = 0; i < 10; i++) { const t = i * .065 + Math.random() * .05; hiss(a, {t, d: .05, v: .32, type: 'highpass', f: 1500}); tone(a, {f: 220, f2: 60, t, d: .06, v: .12}); } },
       5: a => { [0, .1, .21].forEach(t => hiss(a, {t, d: .07, v: .26, type: 'highpass', f: 2400, q: .7})); tone(a, {f: 330, f2: 520, t: .32, d: .1, v: .06}); }
     };
+    Object.assign(S, {t: S.A, M: S.A, H: S.S, Q: S.S, g: S.R, W: S.R, X: S.R, c: S.R, L: S.flip, Y: S.flip, C: S.U, P: S.T, V: S.T, E: S.T, G: S.T, e: S.T, O: S.T, K: S.F, k: S.F, d: S.N, m: S.pop, v: S.pop, J: S[1], Z: S.D, b: S.B, I: S.B, s: S.pop});   // Part 4 gives every card its own
     return k => { if (!sfxOn || !S[k]) return; try { const a = actx(); if (a) S[k](a); } catch (e) {} };
   })();
   const ICON = (() => {
@@ -5049,10 +5345,11 @@ const EB = (() => {
   let G = null, el = null, tm = null;
   const myName = () => { const v = store.get('eb:name', ''); if (v) return v; try { const m = meGet(); if (m && m.nick) return String(m.nick).slice(0, 16); } catch (e) {} return 'You'; };
   const meSeat = () => ({pid: myPid, name: myName(), av: myAv(), hero: myHero()});
-  const viewer = () => { if (!G || !G.s) return myPid; const s = G.s; if (G.mode !== 'pass') return G.me; if (s.dfz) return s.dfz.pid; if (s.pick) return s.pick.by; return s.P[s.cur].pid; };
+  const viewer = () => { if (!G || !G.s) return myPid; const s = G.s; if (G.mode !== 'pass') return G.me; if (s.dfz) return s.dfz.pid; if (s.pick) return s.pick.by; if (s.ch && chWho(s)) return chWho(s); return s.P[s.cur].pid; };
+  const myDeck = () => { const d = store.get('eb:deck', 'classic'); return DECKS[d] ? d : 'classic'; };
   const say = (k, n) => { const a = SAY[k] || ['']; return a[n % a.length]; };
-  function startLocal(mode, people) {
-    G = {mode, host: true, me: myPid, s: newGame(people, (Math.random() * 4294967296) >>> 0, false), sel: [], seenFx: 0, shown: null, peekSeen: 0, botAt: Date.now() + 2800};
+  function startLocal(mode, people, dk) {
+    G = {mode, host: true, me: myPid, s: newGame(people, (Math.random() * 4294967296) >>> 0, false, dk || myDeck()), sel: [], seenFx: 0, shown: null, peekSeen: 0, botAt: Date.now() + 2800};
     loop(); paint();
   }
   function loop() { clearInterval(tm); tm = setInterval(step, 200); }
@@ -5093,7 +5390,8 @@ const EB = (() => {
   }
   function autopilot(now) {   // host: play an away player's decision after a short wait
     const s = G.s; if (s.ph !== 'play' || now < (G.botAt || 0)) return false;
-    const who = s.dfz ? s.dfz.pid : s.pick ? s.pick.by : !s.pend ? s.P[s.cur].pid : null, p = who && P(s, who);
+    if (s.ch && s.ch.k === 'gc') { for (const x of s.ch.wait) { const q = P(s, x); if (q && q.aw && !(x in s.ch.got) && now >= (G.autoAt || 0)) { const a = bot(s, x, now, true); if (a && apply(s, x, a, now)) return true; } } }
+    const who = s.dfz ? s.dfz.pid : s.pick ? s.pick.by : s.ch ? chWho(s) : !s.pend ? s.P[s.cur].pid : null, p = who && P(s, who);
     if (!p || !p.aw || p.bot) { G.autoKey = ''; return false; }
     const key = who + ':' + s.ver; if (G.autoKey !== key) { G.autoKey = key; G.autoAt = now + AUTO_MS; return false; }
     if (now < G.autoAt) return false;
@@ -5113,7 +5411,7 @@ const EB = (() => {
     if (G.hold) { G.hold = 0; G.s.tt = now; }
     const s = G.s; let ch = G.mode === 'online' && awayCheck(now);
     ch = tick(s, now) || ch;
-    if (!ch && now >= G.botAt) for (const p of s.P) { if (!p.bot || p.out) continue; const a = bot(s, p.pid, now); if (a && apply(s, p.pid, a, now)) { ch = true; G.botAt = now + (a.t === 'nope' ? 500 : a.t === 'pick' ? 1300 : 1500); break; } }
+    if (!ch && now >= G.botAt) for (const p of s.P) { if (!p.bot || p.out) continue; const a = bot(s, p.pid, now); if (a && (apply(s, p.pid, a, now) || (s.P[s.cur].pid === p.pid && !s.pend && !s.dfz && !s.pick && !s.ch && apply(s, p.pid, {t: 'draw'}, now)))) { ch = true; G.botAt = now + (a.t === 'nope' ? 500 : a.t === 'pick' ? 1300 : 1500); break; } }
     if (!ch && G.mode === 'online' && autopilot(now)) { ch = true; G.botAt = now + 1200; }
     if (ch) commit(); else paintTimers();
   }
@@ -5137,7 +5435,7 @@ const EB = (() => {
   function publish(a) {
     if (!G || !G.net) return;
     const o = {eb: 1, pid: myPid, name: G.myName, av: G.myAv, hero: G.myHero, host: G.host ? 1 : 0, code: G.code, hb: G.hb || 0};
-    if (G.host) { o.seats = G.seats; if (G.s) o.st = G.s; }
+    if (G.host) { o.seats = G.seats; o.dk = G.dk || myDeck(); if (G.s) o.st = G.s; }
     if (a) G.lastAct = a; if (G.lastAct) o.act = G.lastAct;
     if (G.rx) o.rx = G.rx;
     G.net.publish(o);
@@ -5152,7 +5450,7 @@ const EB = (() => {
     if (rxNew.length) setTimeout(() => rxNew.forEach(([pid, k]) => showRx(pid, k)), 0);
     const now = Date.now(); G.live = G.live || {};
     for (const v of list) { const d = roomOf(v); if (!d || v.me || d.pid === myPid) continue; const L = G.live[d.pid]; if (!L || L.hb !== d.hb) G.live[d.pid] = {hb: d.hb, at: now}; }
-    if (G.host && G.s) { const r = bestHost(list); if (r && r.d.st && r.d.st.v === 1 && better(hostKey(r.d), hostKey({st: G.s, pid: myPid}))) demote(r); }
+    if (G.host && G.s) { const r = bestHost(list); if (r && r.d.st && (r.d.st.v === 1 || r.d.st.v === 2) && better(hostKey(r.d), hostKey({st: G.s, pid: myPid}))) demote(r); }
     if (G.host) {
       let ch = false;
       for (const v of list) {
@@ -5166,7 +5464,7 @@ const EB = (() => {
     }
     const h = bestHost(list);
     G.hostHere = !!h;
-    if (h) { G.seats = Array.isArray(h.d.seats) ? h.d.seats : []; const st = h.d.st; if (st && st.v === 1 && Array.isArray(st.P) && (!G.s || (st.hx || 0) > (G.s.hx || 0) || ((st.hx || 0) === (G.s.hx || 0) && (st.ver !== G.s.ver || st.fx.n !== G.s.fx.n)))) { G.s = st; if (G.pendingAct && st.ver > (G.pendVer || -1)) G.pendingAct = 0; G.pendVer = st.ver; } }
+    if (h) { G.seats = Array.isArray(h.d.seats) ? h.d.seats : []; G.dk = DECKS[h.d.dk] ? h.d.dk : G.dk; const st = h.d.st; if (st && (st.v === 1 || st.v === 2) && Array.isArray(st.P) && (!G.s || (st.hx || 0) > (G.s.hx || 0) || ((st.hx || 0) === (G.s.hx || 0) && (st.ver !== G.s.ver || st.fx.n !== G.s.fx.n)))) { G.s = st; if (G.pendingAct && st.ver > (G.pendVer || -1)) G.pendingAct = 0; G.pendVer = st.ver; } }
     paint();
   }
   function syncSeen() { G.seen = {}; for (const x of G.seats || []) G.seen[x.pid] = 0; for (const v of G.peers || []) { const d = v.d || {}; if (d.eb === 1 && typeof d.pid === 'string' && d.act && typeof d.act.n === 'number') G.seen[d.pid] = d.act.n; } }
@@ -5181,27 +5479,43 @@ const EB = (() => {
   function leave() { clearInterval(tm); if (G && G.net) G.net.close(); G = null; if (el) { el.classList.remove('on'); setTimeout(() => { if (el && !G) { el.remove(); el = null; root = fxNode = animNode = null; } }, 300); } }
 
   // ---------- view (2.0: fanned hand, drag to play, clear cards, tutorial, coach, animations) ----------
-  const JOB = {B: 'You’re out!', D: 'Saves you once', N: 'Cancel a move', A: 'Next plays 2 turns', S: 'Skip your draw', F: 'Take a card', R: 'Shuffle the deck', T: 'See next 3 cards', U: 'Draw from the bottom', 1: 'Pair = steal', 2: 'Pair = steal', 3: 'Pair = steal', 4: 'Pair = steal', 5: 'Pair = steal'};
-  const CAT = {B: 'Danger', D: 'Saver', N: 'Blocker', A: 'Attack', S: 'Escape', F: 'Steal', R: 'Mix-up', T: 'Peek', U: 'Escape', 1: 'Pair card', 2: 'Pair card', 3: 'Pair card', 4: 'Pair card', 5: 'Pair card'};
+  const JOB = {B: 'You’re out!', D: 'Saves you once', N: 'Cancel a move', A: 'Next plays 2 turns', t: 'You pick: 2 turns', M: 'You take 3 turns', S: 'Skip your draw', H: 'Skip all your turns', Q: 'Flip turn order', U: 'Draw from the bottom', F: 'Take a card', R: 'Shuffle the deck', g: 'Shuffle, any time', T: 'See next 3 cards', P: 'See next 5 cards', V: 'Everyone sees 3', E: 'Reorder next 3', G: 'Reorder next 5', e: 'Reorder 3, any time', O: 'Reorder 3, tell next', W: 'Swap top & bottom', X: 'All Flops to the top', L: 'Draw, hide it back', C: 'Bottom: keep or top', Y: 'Top: keep or next', v: 'Everyone tops one', c: 'Everyone puts one in', K: 'Their next draw: yours', k: 'Show one of their cards', d: 'They play blind', m: 'Copy the last card', J: 'Any theatre card', Z: 'Wear the crown', b: 'Two meet: boom', I: 'PR can’t save you', i: 'PR can’t save you', s: 'Hold one Flop', 1: 'Pair = steal', 2: 'Pair = steal', 3: 'Pair = steal', 4: 'Pair = steal', 5: 'Pair = steal'};
+  const CAT = {B: 'Danger', I: 'Danger', i: 'Danger', b: 'Danger', D: 'Saver', s: 'Saver', N: 'Blocker', A: 'Attack', t: 'Attack', M: 'Attack', S: 'Escape', H: 'Escape', Q: 'Escape', U: 'Escape', X: 'Escape', L: 'Escape', C: 'Escape', Y: 'Escape', F: 'Steal', K: 'Steal', k: 'Steal', d: 'Curse', m: 'Copy', J: 'Pair card', Z: 'Crown', R: 'Mix-up', g: 'Mix-up', W: 'Mix-up', v: 'Mix-up', c: 'Mix-up', T: 'Peek', P: 'Peek', V: 'Peek', E: 'Edit', G: 'Edit', e: 'Edit', O: 'Edit', 1: 'Pair card', 2: 'Pair card', 3: 'Pair card', 4: 'Pair card', 5: 'Pair card'};
+  const pairCode = (me, c) => c === 'J' ? ([...'12345'].find(x => me.h.includes(x)) || 'J') : c;
+  const chWho = s => { const ch = s.ch; if (!ch) return null; if (ch.q) return ch.q[0]; if (ch.wait) return ch.wait.find(x => !(x in ch.got)) || null; return ch.by; };
+  const chMine = (s, vp) => { const ch = s.ch; return !!ch && (ch.q ? ch.q[0] === vp : ch.wait ? ch.wait.includes(vp) && !(vp in ch.got) : ch.by === vp); };
   const RX = ['😂', '🔥', '🫡', '💀', 'Thaggedhe le!', 'Mind block!', 'Jai Balayya!', 'Ayyo!'];
-  const cardHTML = (c, o = {}) => { const k = C[c]; return `<div class="ebc${o.cls ? ' ' + o.cls : ''}" style="--c:${k.c}${o.style ? ';' + o.style : ''}" data-cc="${c}"${o.i != null ? ` data-ebi="${o.i}" role="button" tabindex="0"` : ''} aria-label="${esc(k.n)}: ${esc(JOB[c])}"><i>${FLAT[c]}</i><span class="cx"><i>${FLAT[c]}</i><span>${esc(k.n)}</span></span><span class="cx2">${FLAT[c]}</span><b>${esc(k.n)}</b><em>${esc(JOB[c])}</em>${o.badge ? `<u>${o.badge}</u>` : ''}</div>`; };
+  const cardHTML = (c, o = {}) => { if (c === 'i') c = 'I'; const k = C[c] || C.B; return `<div class="ebc${o.cls ? ' ' + o.cls : ''}" style="--c:${k.c}${o.style ? ';' + o.style : ''}" data-cc="${c}"${o.i != null ? ` data-ebi="${o.i}" role="button" tabindex="0"` : ''} aria-label="${esc(k.n)}: ${esc(JOB[c])}"><i>${FLAT[c]}</i><span class="cx"><i>${FLAT[c]}</i><span>${esc(k.n)}</span></span><span class="cx2">${FLAT[c]}</span><b>${esc(k.n)}</b><em>${esc(JOB[c])}</em>${o.badge ? `<u>${o.badge}</u>` : ''}</div>`; };
   const back = n => `<div class="ebk"><i>${FLAT.back}</i><b>GOLA</b>${n != null ? `<em>${n}</em>` : ''}</div>`;
   const lastNoper = s => s.pend ? (s.pend.nopes.length ? s.pend.nopes[s.pend.nopes.length - 1] : s.pend.by) : null;
   // can this card be played right now, and if not, why (shown on the big preview)
-  const comboOK = (c, s, me, vp, n) => !!me && !me.out && s.ph === 'play' && s.P[s.cur].pid === vp && !s.pend && !s.dfz && !s.pick && c !== 'B' && count(me.h, c) >= n && s.P.some(q => !q.out && q.pid !== vp && q.h.length);
+  const comboOK = (c, s, me, vp, n) => !!me && !me.out && !me.bl && s.ph === 'play' && s.P[s.cur].pid === vp && !s.pend && !s.dfz && !s.pick && !s.ch && !!comboUse(me, pairCode(me, c), n) && s.P.some(q => !q.out && q.pid !== vp && (q.h.length || q.tw));
   function can(c, s, me, vp) {
     if (!me || me.out || s.ph !== 'play') return {why: ''};
+    if (me.bl) return {why: '🧿 Drishti: you’re playing blind. Tap a face-down card to play it, or draw.'};
+    if (s.ch) return {why: chMine(s, vp) ? 'Answer the card’s question first' : 'Wait: a card is still being played out'};
     if (s.pick) return {why: s.pick.by === vp ? 'Pick a card first' : 'Wait: someone is picking a card'};
     const myTurn = s.P[s.cur].pid === vp && !s.dfz;
-    if (s.pend) { if (c !== 'N') return {why: 'Wait: someone can Censor Cut the last move'}; return lastNoper(s) === vp ? {why: 'That move is yours. Others can cut it now.'} : {ok: 1, kind: 'nope'}; }
-    if (c === 'D') return {why: 'Plays itself when you draw a Disaster Talk. Keep it safe!'};
+    if (s.pend) { if (c !== 'N') return {why: 'Wait: someone can Cut the last move'}; return lastNoper(s) === vp ? {why: 'That move is yours. Others can cut it now.'} : {ok: 1, kind: 'nope'}; }
+    if (c === 'D') return {why: 'Plays itself when you draw a Flop. Keep it safe!'};
+    if (c === 's') return {why: 'Keep it: while it’s in your hand, you can hold one Flop safely.'};
+    if (c === 'B') return {why: 'A Flop your Bodyguard is holding. Lose the Bodyguard and it goes off!'};
     if (c === 'N') return {why: 'Keep it for when someone plays a card on you. Then cut it!'};
-    if (s.dfz) return {why: 'Wait: someone is hiding a Disaster Talk'};
-    if (!myTurn) return {why: 'Wait for your turn'};
-    if ('ASRTU'.includes(c)) return {ok: 1, kind: 'play'};
-    const tg = s.P.filter(q => !q.out && q.pid !== vp && q.h.length);
-    if (c === 'F') return tg.length ? {ok: 1, kind: 'target'} : {why: 'Nobody has cards to take'};
-    if ('12345'.includes(c)) return count(me.h, c) >= 2 ? (tg.length ? {ok: 1, kind: 'pair'} : {why: 'Nobody has cards to steal'}) : {why: `Find a second ${C[c].n} to make a pair`};
+    if (s.dfz) return {why: 'Wait: someone is hiding a card in the deck'};
+    if (!myTurn) return ANYTIME.includes(c) ? {ok: 1, kind: 'play'} : {why: 'Wait for your turn'};
+    const others = s.P.filter(q => !q.out && q.pid !== vp), tg = others.filter(q => q.h.length);
+    if (c === 'b') return count(me.h, 'b') >= 2 ? {ok: 1, kind: 'clash2'} : {ok: 1, kind: 'clash'};
+    if (c === 'Z') return s.stash && !me.tw ? {ok: 1, kind: 'play'} : {why: me.tw ? 'You’re already wearing the crown' : 'The crown is taken'};
+    const eff = c === 'm' ? s.disc.slice(-1) : c;
+    if (c === 'm' && !COPY.includes(eff)) return {why: C[eff] ? `Remake copies the top discard, and ${C[eff].n} can’t be copied` : 'Nothing to copy yet'};
+    if (TARGET.includes(eff)) {
+      if (eff === 'K' && (s.kz || {})[vp]) return {why: 'A Kabza is on you: wait till it’s used'};
+      const ok = eff === 'K' ? others.filter(q => !(s.kz || {})[q.pid]) : eff === 't' || eff === 'd' ? others : tg;
+      return ok.length ? {ok: 1, kind: 'target'} : {why: 'Nobody to play it on'};
+    }
+    if ('CYLUW'.includes(c) && !s.deck.length) return {why: 'The deck is empty'};
+    if (PLAYS.includes(c)) return {ok: 1, kind: 'play'};
+    if ('12345J'.includes(c)) return comboUse(me, pairCode(me, c), 2) ? (s.P.some(q => !q.out && q.pid !== vp && (q.h.length || q.tw)) ? {ok: 1, kind: 'pair'} : {why: 'Nobody has cards to steal'}) : {why: c === 'J' ? 'Pair it with any theatre card' : `Find a second ${C[c].n}, or a Jalsa, to make a pair`};
     return {why: ''};
   }
   function open() {
@@ -5234,10 +5548,10 @@ const EB = (() => {
   // ---- first-time intro: 5 swipeable slides ----
   const SLIDES = [
     {h: 'Fan wars. One deck. Hidden disasters.', p: 'On your turn, play any cards you like, then <b>draw one card</b>. Drawing ends your turn.', cards: 'AB'},
-    {h: 'Draw a Disaster Talk and you’re out 💥', p: 'Your banisa explodes. The last banisa standing wins.', cards: 'B'},
-    {h: '…unless you have Fake Collections', p: 'It saves you once. Then you secretly hide the Disaster Talk back in the deck. Put it on top to trap the next player 😈', cards: 'D'},
-    {h: 'Play cards to dodge before you draw', p: 'Peek with <b>Inside Talk</b>. Disaster next? Skip it, push it on with a <b>Fan War</b>, or draw from the bottom with <b>Climax First</b>. Drag a card up onto the table to play it.', cards: 'TSAU'},
-    {h: 'Mess with your friends', p: '<b>Censor Cut</b> cancels any move, even on someone else’s turn. Two matching cards: pick one of their cards. Three: name the card you want.', cards: 'NF11'}
+    {h: 'Draw a Flop and you’re out 💥', p: 'Your banisa explodes. The last banisa standing wins.', cards: 'B'},
+    {h: '…unless you have PR', p: 'It saves you once. Then you secretly hide the Flop back in the deck. Put it on top to trap the next player 😈', cards: 'D'},
+    {h: 'Play cards to dodge before you draw', p: 'Peek with <b>Spoiler</b>. Disaster next? Skip it, push it on with a <b>Godava</b>, or draw from the bottom with <b>Climax</b>. Drag a card up onto the table to play it.', cards: 'TSAU'},
+    {h: 'Mess with your friends', p: '<b>Cut</b> cancels any move, even on someone else’s turn. Two matching cards: pick one of their cards. Three: name the card you want.', cards: 'NF11'}
   ];
   function intro() {
     const i = G0.intro, sl = SLIDES[i], last = i === SLIDES.length - 1;
@@ -5246,50 +5560,54 @@ const EB = (() => {
       <div class="eb-row eb-introbtns">${i ? '<button class="btn" data-ebintro="-1">Back</button>' : '<button class="btn" data-ebskipintro>Skip</button>'}${last ? '<button class="btn" data-ebpractice>Practice with a coach</button><button class="btn dark" data-ebskipintro>Let’s play</button>' : '<button class="btn dark" data-ebintro="1">Next</button>'}</div></main>`;
   }
   // the card guide: every card, what it is in Exploding Kittens, how many are in this deck, what it does, when to use it
-  const GUIDE = [
-    ['Danger', [
-      ['B', 'Exploding Kitten', n => n - 1, 'Draw it and your banisa explodes. You’re out, unless you have Fake Collections.', 'Count the deck: the fewer cards left, the bigger the danger.'],
-      ['D', 'Defuse', n => n + (n <= 4 ? 2 : 1), 'Saves you once. It plays by itself when you draw a Disaster Talk, then you hide that Disaster Talk back in the deck, anywhere.', 'Never hand it over. Hide the Disaster Talk on top to trap the next player.']]],
-    ['Dodge the draw (on your turn)', [
-      ['S', 'Skip', () => 4, 'Ends your turn without drawing.', 'Inside Talk showed a Disaster Talk next? Skip it.'],
-      ['A', 'Attack (2x)', () => 4, 'Ends your turn without drawing. The next player takes 2 turns in a row.', 'Scared to draw? Make the next player draw twice.'],
-      ['U', 'Draw from the Bottom', () => 4, 'Ends your turn by drawing the bottom card of the deck instead of the top.', 'Disaster Talk on top? Draw from the bottom. Careful: someone may have hidden one there.'],
-      ['R', 'Shuffle', () => 4, 'Shuffles the deck.', 'Someone hid a Disaster Talk on top for you? Shuffle it away.']]],
-    ['Know more, take more (on your turn)', [
-      ['T', 'See the Future (3x)', () => 5, 'Peek at the next 3 cards. Only you see them.', 'Play it before you draw. If Disaster is next, dodge it.'],
-      ['F', 'Favor', () => 4, 'Pick a player. They choose one card to hand you.', 'Pick the player with the most cards.']]],
-    ['Any time, even on someone else’s turn', [
-      ['N', 'Nope', () => 5, 'Cancels the card someone just played. A Censor Cut can be cut too. Can’t stop a Disaster Talk or Fake Collections.', 'Save it for a Fan War or a steal aimed at you.']]],
-    ['Pair cards', [
-      ['1', 'Cat cards', () => 20, 'Paalabhishekam, Paper Rain, Whistle Podu, Patakulu, Interval Samosa: 4 of each, no power alone. 2 of the same: take one of a player’s cards, face down, at random. 3 of the same: name a card, and if they have it, it’s yours.', 'Collect a pair, then steal. Three of a kind? Ask for their Fake Collections.']]]
-  ];
+  // the card guide: every card of the chosen deck, what it is in Exploding Kittens, how many, what it does, when to use it
+  const EK = {B: ['Exploding Kitten', 'Count the deck: the fewer cards left, the bigger the danger.'], I: ['Imploding Kitten', 'Seen it face up on the deck? Dodge before you draw.'], b: ['Barking Kitten', 'Think someone holds the other one? Play yours first.'],
+    D: ['Defuse', 'Never hand it over. Hide the Flop on top to trap the next player.'], s: ['Streaking Kitten', 'Keep it hidden: lose it and the Flop you hold goes off.'],
+    S: ['Skip', 'Spoiler showed a Flop next? Bunk it.'], H: ['Super Skip', 'Hit by a Godava? One card ends every turn you owe.'], A: ['Attack (2x)', 'Scared to draw? Make the next player draw twice.'], t: ['Targeted Attack (2x)', 'Aim it at whoever has no PR left.'],
+    M: ['Personal Attack (3x)', 'Only when you know the next 3 cards are safe.'], Q: ['Reverse', 'Send the trouble the other way round the table.'], U: ['Draw from the Bottom', 'Flop on top? Draw from the bottom. Someone may have hidden one there.'],
+    X: ['Catomic Bomb', 'Play it just before your turn ends: the next player faces every Flop.'], L: ['Bury', 'A Flop on top? Shelve it back, deep down.'], C: ['Raising Heck', 'A Flop at the bottom? Put it on top for the next player.'], Y: ['Dig Deeper', 'Flop on top? Take the next card instead.'],
+    T: ['See the Future (3x)', 'Play it before you draw. If a Flop is next, dodge it.'], P: ['See the Future (5x)', 'Plan your next few turns.'], V: ['Reveal the Future (3x)', 'Everyone sees: great when the next player is in trouble.'],
+    E: ['Alter the Future (3x)', 'Push a Flop down, or line it up for the next player.'], G: ['Alter the Future (5x)', 'Bury a Flop 5 deep.'], e: ['Alter the Future NOW', 'Play it just before someone draws.'], O: ['Share the Future (3x)', 'Put a Flop next and watch them squirm.'],
+    R: ['Shuffle', 'Someone hid a Flop on top for you? Shuffle it away.'], g: ['Shuffle NOW', 'Any time: wreck someone’s plan right after they peek.'], W: ['Swap Top and Bottom', 'A Flop on top goes to the bottom.'], v: ['Potluck', 'Put your worst card on top for the next player.'], c: ['Garbage Collection', 'Dump your least useful card.'],
+    F: ['Favor', 'Pick the player with the most cards.'], K: ['I’ll Take That', 'Put it on someone about to draw.'], k: ['Mark', 'Leak their PR, then steal it.'], d: ['Curse of the Cat Butt', 'Curse the next player before a big turn.'], m: ['Clone', 'Copy a Bunk or a Godava someone just played.'], Z: ['Tower of Power', 'Play it early: thieves get the stash, not your PR.'],
+    N: ['Nope', 'Save it for a Godava or a steal aimed at you.'], 1: ['Cat cards', 'Collect a pair, then steal. Three of a kind? Ask for their PR.'], J: ['Feral Cat', 'Turns any single theatre card into a pair.']};
+  const GROUPS = [['Danger', 'BIb'], ['Savers', 'Ds'], ['Dodge the draw (on your turn)', 'SHAtMQUXLCY'], ['Peek and rearrange (on your turn)', 'TPVEGO'], ['Mix up the deck (on your turn)', 'RWvc'], ['Mess with hands (on your turn)', 'FKkdmZ'], ['Any time, even on someone else’s turn', 'Nge'], ['Pair cards', '1J']];
+  function deckCount(dk, n) {   // how many of each card a game of n players gets
+    const out = {}; for (const c of recipe(dk, n)) out[c] = (out[c] || 0) + 1;
+    const bg = (out.s || 0) > 0, dis = DECKS[dk].dis && n >= 3 ? 1 : 0;
+    out.D = n + (dk === 'classic' && n === 5 ? 1 : 2); out.B = n - 1 + (bg ? 1 : 0) - dis; if (dis) out.I = dis; return out;
+  }
   function guideHTML() {
-    const n = G && G.s ? G.s.P.length : 5, tot = GUIDE.reduce((t, [, rows]) => t + rows.reduce((u, r) => u + r[2](n), 0), 0);
-    return `<section class="eb-guide"><h2>All the cards</h2><p class="eb-gsum"><b>${tot} cards</b> for ${n} players: the 56 of Exploding Kittens, card for card, plus 4 Climax First (Draw from the Bottom, from the Imploding Kittens expansion). Fewer players means fewer Disaster Talks and Fake Collections, like the real rules.</p>
-      ${GUIDE.map(([h, rows]) => `<h3 class="eb-gsec">${esc(h)}</h3>${rows.map(([c, ek, cnt, what, use]) => `<div class="eb-gc">${c === '1' ? `<div class="eb-gcats">${[...'12345'].map(k => cardHTML(k, {cls: 'sm'})).join('')}</div>` : cardHTML(c, {cls: 'sm'})}<div><b>${c === '1' ? 'Theatre cards' : esc(C[c].n)}</b><span class="cnt">×${cnt(n)}</span><span class="ek">Exploding Kittens: ${esc(ek)}</span><p>${esc(what)}</p><p class="use">💡 ${esc(use)}</p></div></div>`).join('')}`).join('')}</section>`;
+    const dk = G && G.s ? (G.s.dk || 'classic') : myDeck(), n = G && G.s ? G.s.P.length : 5, cnt = deckCount(dk, n), tot = Object.values(cnt).reduce((a, b) => a + b, 0);
+    const sum = dk === 'classic' ? `<b>${tot} cards</b> for ${n} players: the 56 of Exploding Kittens, card for card, plus 4 Climax (Draw from the Bottom, from the Imploding Kittens expansion). Fewer players means fewer Flops and PR, like the real rules.`
+      : `<b>${tot} cards</b> for ${n} players: Classic plus ${Object.keys(DECKS.party.c).filter(c => !(c in DECKS.classic.c)).length} tricks from the Exploding Kittens expansions (Imploding, Streaking, Barking) and the Party Pack.${cnt.Z ? ' 6 more sit in the Kireetam stash.' : ''} With a Bodyguard in the deck there’s one Flop per player.`;
+    const row = c => { const ek = EK[c] || ['', '']; return `<div class="eb-gc">${c === '1' ? `<div class="eb-gcats">${[...'12345'].map(k => cardHTML(k, {cls: 'sm'})).join('')}</div>` : cardHTML(c, {cls: 'sm'})}<div><b>${c === '1' ? 'Theatre cards' : esc(C[c].n)}</b><span class="cnt">×${c === '1' ? [...'12345'].reduce((t, k) => t + (cnt[k] || 0), 0) : cnt[c] || 0}</span><span class="ek">Exploding Kittens: ${esc(ek[0])}</span><p>${esc(c === '1' ? 'Abhishekam, Confetti, Whistle, Patakulu, Samosa: no power alone. 2 of the same: take one of a player’s cards, face down, at random. 3 of the same: name a card, and if they have it, it’s yours.' : C[c].t)}</p><p class="use">💡 ${esc(ek[1])}</p></div></div>`; };
+    return `<section class="eb-guide"><h2>All the cards</h2>${G && G.s ? '' : deckPick(dk, true)}<p class="eb-gsum">${sum}</p>
+      ${GROUPS.map(([h, cs]) => { const here = [...cs].filter(c => cnt[c]); return here.length ? `<h3 class="eb-gsec">${esc(h)}</h3>${here.map(row).join('')}` : ''; }).join('')}</section>`;
   }
   function helpSheet() {
-    return `<main class="eb-menu eb-help">${guideHTML()}<h2>How to play</h2><ol class="eb-steps"><li>On your turn, play any cards you like, then <b>tap the deck to draw</b>. Drawing ends your turn.</li><li>Draw a <b>Disaster Talk</b> and you’re out, unless you have <b>Fake Collections</b>.</li><li>Last banisa standing wins.</li></ol>
-      <h3 class="eb-h3">Combos (any matching cards)</h3><ul class="eb-steps"><li><b>2 of a kind:</b> take one of a banisa’s cards, face down, at random. The cards are shuffled the moment you tap, so there’s no spot to remember.</li><li><b>3 of a kind:</b> name a card. If they have it, you get it.</li><li>Combos ignore the card’s own power, and they can be Censor Cut.</li></ul>
-      <h3 class="eb-h3">Rules that end arguments</h3><ul class="eb-steps"><li><b>Fan War stacks:</b> if you’re under attack and play Fan War, the next banisa takes your remaining turns + 2 (2 → 4 → 6).</li><li><b>Benefit Show</b> and <b>Climax First</b> end only one of your attacked turns.</li><li><b>Censor Cut</b> works any time, even on someone else’s turn, and a cut can be cut. Nobody can cut a Disaster Talk or Fake Collections.</li><li><b>Ticket Adjust:</b> they choose which card to give. No cards, nothing.</li><li>A stolen card is a secret: only the thief and the victim see it.</li><li>Empty hand? Keep drawing. Out? Your cards are gone.</li></ul>
-      <p class="dim">Play a card: drag it up onto the table (or onto a player for Ticket Adjust and pairs), or tap it and press Play.</p>
+    return `<main class="eb-menu eb-help">${guideHTML()}<h2>How to play</h2><ol class="eb-steps"><li>On your turn, play any cards you like, then <b>tap the deck to draw</b>. Drawing ends your turn.</li><li>Draw a <b>Flop</b> and you’re out, unless you have <b>PR</b>.</li><li>Last banisa standing wins.</li></ol>
+      <h3 class="eb-h3">Combos (any matching cards)</h3><ul class="eb-steps"><li><b>2 of a kind:</b> take one of a banisa’s cards, face down, at random. The cards are shuffled the moment you tap, so there’s no spot to remember.</li><li><b>3 of a kind:</b> name a card. If they have it, you get it.</li><li>Combos ignore the card’s own power, and they can be Cut.</li></ul>
+      <h3 class="eb-h3">Rules that end arguments</h3><ul class="eb-steps"><li><b>Godava stacks:</b> if you’re under attack and play Godava, the next banisa takes your remaining turns + 2 (2 → 4 → 6).</li><li><b>Bunk</b> and <b>Climax</b> end only one of your attacked turns.</li><li><b>Cut</b> works any time, even on someone else’s turn, and a cut can be cut. Nobody can cut a Flop or PR.</li><li><b>Adjust:</b> they choose which card to give. No cards, nothing.</li><li>A stolen card is a secret: only the thief and the victim see it.</li><li>Empty hand? Keep drawing. Out? Your cards are gone.</li></ul>
+      <p class="dim">Play a card: drag it up onto the table (or onto a player for Adjust and pairs), or tap it and press Play.</p>
       <div class="eb-row"><button class="btn dark" data-ebhelpclose>Got it</button>${!G ? '<button class="btn" data-ebreplayintro>Replay the intro</button>' : ''}</div></main>`;
   }
   function menu() {
     const last = store.get('eb:last', null), hostSave = store.get('eb:host', null), bots = store.get('eb:bots', 2);
     const resume = last && last.s && last.s.ph === 'play' && Date.now() - last.at < 864e5 ? `<button class="btn eb-wide" data-ebresume>Continue your last game</button>` : '';
     const rehost = hostSave && hostSave.s && hostSave.s.ph === 'play' && Date.now() - hostSave.at < 72e5 ? `<button class="btn eb-wide" data-ebrehost>Reopen room ${esc(hostSave.code)}</button>` : '';
-    return `<main class="eb-menu"><div class="eb-hero">${back()}<p>Draw cards. Dodge the <b>Disaster Talk</b>. Last banisa standing wins.</p></div>
+    return `<main class="eb-menu"><div class="eb-hero">${back()}<p>Draw cards. Dodge the <b>Flop</b>. Last banisa standing wins.</p></div>
       ${youBox()}
       ${resume}
-      <section class="eb-box"><h3>Vs bots</h3><p>Fan-club bots with opinions.</p><div class="eb-row"><button class="eb-step" data-ebbots="-1" aria-label="Fewer bots">−</button><b class="eb-n">${bots} bot${bots > 1 ? 's' : ''}</b><button class="eb-step" data-ebbots="1" aria-label="More bots">+</button><button class="btn dark" data-ebplay>Play</button></div><button class="btn eb-wide" data-ebpractice>New? Practice with a coach</button></section>
+      <section class="eb-box"><h3>Vs bots</h3><p>Fan-club bots with opinions.</p>${deckPick(myDeck(), true)}<div class="eb-row"><button class="eb-step" data-ebbots="-1" aria-label="Fewer bots">−</button><b class="eb-n">${bots} bot${bots > 1 ? 's' : ''}</b><button class="eb-step" data-ebbots="1" aria-label="More bots">+</button><button class="btn dark" data-ebplay>Play</button></div><button class="btn eb-wide" data-ebpractice>New? Practice with a coach</button></section>
       <section class="eb-box"><h3>Online room</h3>${inClaude() ? `<p>Online rooms run on the <b>GOLA web link</b>, so friends can join from any phone, no Claude account needed.</p>
         <div class="eb-row"><a class="btn dark" href="${WEB}#banisa" target="_blank" rel="noopener">Open GOLA web ↗</a><button class="btn" data-ebcopyweb>Copy link</button></div>
         <details class="eb-claude-room"><summary>Room here, for friends signed in to Claude</summary><div class="eb-row"><button class="btn" data-ebcreate>Create room</button><input id="ebcode" maxlength="4" placeholder="CODE" autocapitalize="characters" aria-label="Room code"><button class="btn" data-ebjoin>Join</button></div></details>` : `<p>Everyone on their own phone. Create a room and share the link.</p>
         <div class="eb-row"><button class="btn dark" data-ebcreate>Create room</button><input id="ebcode" maxlength="4" placeholder="CODE" autocapitalize="characters" aria-label="Room code"><button class="btn" data-ebjoin>Join</button></div>`}${rehost}</section>
-      <section class="eb-box"><h3>Pass the phone</h3><p>2 to 5 friends, one phone. Hands stay hidden between turns.</p><button class="btn dark" data-ebpass>Set up players</button></section>
+      <section class="eb-box"><h3>Pass the phone</h3><p>2 to 10 friends, one phone. Hands stay hidden between turns.</p><button class="btn dark" data-ebpass>Set up players</button></section>
       <button class="btn eb-wide" data-ebhelp>How to play &amp; all cards</button></main>`;
   }
+  const deckPick = (cur, can) => `<div class="eb-decks" role="group" aria-label="Deck">${Object.entries(DECKS).map(([k, d]) => `<button class="eb-chip${k === cur ? ' on' : ''}" ${can ? `data-ebdeck="${k}"` : 'disabled'} aria-pressed="${k === cur}">${esc(d.n)}</button>`).join('')}</div><p class="eb-dnote">${esc(DECKS[cur].note)}</p>`;
   function youBox() {   // your banisa: a cartoon you build from parts, plus your fan club. Only this short code goes online, never a photo.
     const av = myAv(), h = myHero(), me = {pid: myPid, name: myName(), av, hero: h};
     return `<section class="eb-box eb-you"><div class="eb-yrow">${avHTML(me, 'eb-avbig')}<div class="eb-youc">
@@ -5299,7 +5617,7 @@ const EB = (() => {
   }
   function passSetup() {
     const ns = G.names;
-    return `<main class="eb-menu"><section class="eb-box"><h3>Who’s playing?</h3><p>2 to 5 names, in seating order.</p>
+    return `<main class="eb-menu"><section class="eb-box"><h3>Who’s playing?</h3><p>2 to 10 names, in seating order.</p>${deckPick(myDeck(), true)}
       ${ns.map((n, i) => `<div class="eb-row"><input class="ebpn" data-ebpn="${i}" maxlength="16" value="${esc(n)}" aria-label="Player ${i + 1}">${ns.length > 2 ? `<button class="eb-step" data-ebdel="${i}" aria-label="Remove">−</button>` : ''}</div>`).join('')}
       <div class="eb-row">${ns.length < MAXP ? '<button class="btn" data-ebadd>+ Player</button>' : ''}<button class="btn dark" data-ebpassgo>Start</button></div></section></main>`;
   }
@@ -5308,7 +5626,7 @@ const EB = (() => {
     const seats = G.seats || [], link = roomLink(G.code);
     const share = `🎬💣 Exploding Banisa! Join my room ${G.code}${link ? ': ' + link : ' (Open GOLA → Games → Exploding Banisa → Join)'}`;
     return `<main class="eb-menu"><section class="eb-box eb-lobby"><h3>${G.host ? 'Your room' : 'Joining room'}</h3>
-      <div class="eb-bigcode">${esc(G.code)}</div>
+      <div class="eb-bigcode">${esc(G.code)}</div>${G.netFail ? '' : `<p class="eb-lab">Deck</p>${deckPick(G.host ? (G.dk || myDeck()) : (G.dk || 'classic'), G.host)}`}
       ${G.status ? `<p class="eb-warn">${esc(G.status)}</p>` : ''}${G.netFail && inClaude() ? `<a class="btn dark eb-wide" href="${WEB}#banisa-${esc(String(G.code || '').toLowerCase())}" target="_blank" rel="noopener">Open this room on the GOLA web link ↗</a>` : ''}
       ${G.netFail ? '' : `<ol class="eb-seats">${seats.map(x => `<li>${avHTML(x)}<span>${esc(x.name)}${x.bot ? ' 🤖' : ''}${x.pid === myPid && x.name !== 'You' ? ' <em>you</em>' : ''}${fanTitle(x.hero) ? `<br><small>${esc(fanTitle(x.hero))}</small>` : ''}</span></li>`).join('') || '<li class="dim">Waiting for the host…</li>'}</ol>`}
       ${G.host && !G.netFail ? `<div class="eb-row"><a class="btn" href="${esc(wa(share))}" target="_blank" rel="noopener">Invite on WhatsApp</a>${link ? '<button class="btn" data-ebcopy>Copy link</button>' : ''}${seats.length < MAXP ? '<button class="btn" data-ebaddbot>+ Bot</button>' : ''}</div><button class="btn dark eb-wide" data-ebstart ${seats.length < 2 ? 'disabled' : ''}>${seats.length < 2 ? 'Waiting for friends…' : `Start with ${seats.length} players`}</button>` : ''}
@@ -5321,52 +5639,61 @@ const EB = (() => {
     if (!me || me.out || s.ph !== 'play') return '';
     const myTurn = s.P[s.cur].pid === vp, kn = s.peek && s.peek.pid === vp ? s.peek.cards : (s.kn[vp] || '');
     if (s.dfz && s.dfz.pid === vp) return 'Put it on Top so the next player draws it 😈';
-    if (s.pick) return s.pick.by === vp ? (s.pick.k === 'steal' ? 'Pick one face-down card. It might be their Fake Collections!' : 'Hand over the card you need least.') : s.pick.from === vp ? `${P(s, s.pick.by).name} is picking one of your cards 😬` : `${P(s, s.pick.by).name} is picking a card…`;
-    if (s.pend) { const by = P(s, s.pend.by); return s.pend.by !== vp && me.h.includes('N') && lastNoper(s) !== vp ? `${by.name} is playing ${C[s.pend.c[0]].n}. Tap Censor Cut to cancel it!` : 'Censor Cut window: anyone can cancel the move now.'; }
+    if (s.pick) return s.pick.by === vp ? (s.pick.k === 'steal' ? 'Pick one face-down card. It might be their PR!' : 'Hand over the card you need least.') : s.pick.from === vp ? `${P(s, s.pick.by).name} is picking one of your cards 😬` : `${P(s, s.pick.by).name} is picking a card…`;
+    if (s.pend) { const by = P(s, s.pend.by); return s.pend.by !== vp && me.h.includes('N') && lastNoper(s) !== vp ? `${by.name} is playing ${C[s.pend.c[0]].n}. Tap Cut to cancel it!` : 'Cut window: anyone can cancel the move now.'; }
     if (!myTurn) return `${s.P[s.cur].name}’s turn. Watch out for moves on you!`;
-    if (s.turns > 1) return `Fan War hit you: you must draw ${s.turns} times. Escape cards help!`;
-    if (s.peek && s.peek.pid === vp && s.peek.cards[0] === 'B') return me.h.match(/[SARU]/) ? 'Disaster Talk is next! Dodge it: Benefit Show, Fan War, Re-release, or Climax First to draw from the bottom.' : 'Disaster Talk is next and you can’t dodge. Fake Collections will save you if you have it.';
-    if (s.peek && s.peek.pid === vp) return 'Safe! The next card isn’t a Disaster Talk. Tap the deck to draw.';
-    if (me.h.includes('T') && !kn.length) return 'Not sure what’s next? Play Inside Talk to peek at the next 3 cards.';
-    for (const c of ORDER) if (c !== 'B' && count(me.h, c) >= 3) return `You have three ${C[c].n}! Tap one, then “Use 3” and ask for their Fake Collections.`;
+    if (s.turns > 1) return `Godava hit you: you must draw ${s.turns} times. Escape cards help!`;
+    if (s.peek && s.peek.pid === vp && s.peek.cards[0] === 'B') return me.h.match(/[SARU]/) ? 'Flop is next! Dodge it: Bunk, Godava, Remix, or Climax to draw from the bottom.' : 'Flop is next and you can’t dodge. PR will save you if you have it.';
+    if (s.peek && s.peek.pid === vp) return 'Safe! The next card isn’t a Flop. Tap the deck to draw.';
+    if (me.h.includes('T') && !kn.length) return 'Not sure what’s next? Play Spoiler to peek at the next 3 cards.';
+    for (const c of ORDER) if (c !== 'B' && count(me.h, c) >= 3) return `You have three ${C[c].n}! Tap one, then “Use 3” and ask for their PR.`;
     for (const c of '12345') if (count(me.h, c) >= 2) return `You have a ${C[c].n} pair! Drag one onto a player to pick one of their cards.`;
     return 'Drag a card onto the table to play it, or tap the deck to draw and end your turn.';
   }
   function game() {
-    const s = G.s, vp = viewer(), me = P(s, vp), curP = s.P[s.cur], myTurn = curP.pid === vp && !s.pend && !s.dfz && !s.pick && s.ph === 'play';
+    const s = G.s, vp = viewer(), me = P(s, vp), curP = s.P[s.cur], ch = s.ch, myTurn = curP.pid === vp && !s.pend && !s.dfz && !s.pick && !ch && s.ph === 'play';
     if (G.mode === 'pass' && s.ph === 'play' && G.shown !== vp) return passCover(me);
     if (G.sel.length && G.selFor !== vp + ':' + (me ? me.h : '')) G.sel = [];
     const gone = G.mode === 'online' && !G.host && (!G.hostHere || G.lostAt) ? '<p class="eb-warn">📶 The host’s phone went quiet. The room moves to the next phone in a few seconds…</p>' : '';
     const selC = me ? G.sel.map(i => me.h[i]) : [], sc = selC[0], info = sc ? can(sc, s, me, vp) : null;
     if (G.combo && (!me || !comboOK(G.combo.c, s, me, vp, G.combo.n))) G.combo = null;
-    const armed = G.combo, targeting = !!armed || !!(info && info.ok && (info.kind === 'target' || info.kind === 'pair'));
-    // seats round the table, in turn order: the next player sits on your left, then across the top, then down your right
+    const armed = G.combo, targeting = !!armed || !!(info && info.ok && (info.kind === 'target' || info.kind === 'pair' || info.kind === 'clash2'));
+    // what's on a player: leaked cards, Drishti, the crown, a Kabza, a Clash waiting in front
+  const meMarks = (s, me) => { const out = []; if (me.tw) out.push(`<button class="eb-mym" data-ebtower title="Keep one stash card, shuffle the rest into the deck">👑 ${me.tw.length} in your crown · open</button>`); if (me.cl) out.push('<span class="eb-mym">⚡ your Clash waits</span>'); if ((s.kz || {})[me.pid]) out.push(`<span class="eb-mym">✋ Kabza from ${esc((P(s, s.kz[me.pid]) || {}).name || '')}</span>`); if (me.mk) out.push(`<span class="eb-mym">📸 ${me.mk.length} leaked</span>`); return out.join(''); };
+  const marks = (s, p) => { const m = [...(p.mk || '')].map(c => `<i class="mkc" style="--c:${C[c].c}" title="Leaked: ${esc(C[c].n)}">${FLAT[c]}</i>`).join('') + (p.bl ? '<i class="mki" title="Drishti: playing blind">🧿</i>' : '') + (p.tw ? `<i class="mki" title="Kireetam: ${p.tw.length} in the stash">👑${p.tw.length}</i>` : '') + ((s.kz || {})[p.pid] ? '<i class="mki" title="Kabza on them">✋</i>' : '') + (p.cl ? '<i class="mki" title="Clash waiting in front">⚡</i>' : ''); return m ? `<span class="marks">${m}</span>` : ''; };
+  // seats round the table, in turn order: the next player sits on your left, then across the top, then down your right
     const mi = s.P.findIndex(p => p.pid === vp), ring = s.P.map((_, k) => s.P[(Math.max(0, mi) + k) % s.P.length]).slice(mi < 0 ? 0 : 1), k = ring.length, mini = k >= 3;
     const seat = p => { const pick = targeting && !p.out && p.h.length, st = p.out ? (mini ? '💥 out' : 'out') : p.aw ? (mini ? '📵 away' : '📵 away · autopilot') : p.pid === curP.pid ? (mini ? '▶ turn' : 'their turn') : p.bot ? (mini ? '🤖' : '🤖 bot') : (mini ? '' : 'waiting');
       return `<button class="eb-opp${mini ? ' mini' : ''}${p.out ? ' out' : ''}${p.pid === curP.pid ? ' turn' : ''}${pick ? ' pick' : ''}" data-ebto="${esc(p.pid)}" data-drop="${esc(p.pid)}" ${pick ? '' : 'tabindex="-1"'} aria-label="${esc(p.name)}: ${p.h.length} cards${st ? ', ' + esc(st) : ''}">
-      ${avHTML(p, 'av')}<b>${esc(mini ? p.name.replace(/ Banisa$/, '') : p.name)}</b><small${p.aw && !p.out ? ' class="away"' : ''}>${st}</small>${p.out ? '' : `<span class="nc" aria-hidden="true">${p.h.length}</span>`}${p.pid === curP.pid && s.turns > 1 ? `<em>×${s.turns}</em>` : ''}${rxSpan(p.pid)}</button>`; };
+      ${avHTML(p, 'av')}${marks(s, p)}<b>${esc(mini ? p.name.replace(/ Banisa$/, '') : p.name)}</b><small${p.aw && !p.out ? ' class="away"' : ''}>${st}</small>${p.out ? '' : `<span class="nc" aria-hidden="true">${p.h.length}</span>`}${p.pid === curP.pid && s.turns > 1 ? `<em>×${s.turns}</em>` : ''}${rxSpan(p.pid)}</button>`; };
     const side = k >= 7 ? 2 : k >= 5 ? 1 : 0, left = ring.slice(0, side).reverse(), top = ring.slice(side, k - side), right = ring.slice(k - side);
     const tc = s.disc.slice(-1), L = s.deck.length, bombs = alive(s).length - 1, odds = bombs > 0 && L ? Math.max(1, Math.round(L / bombs)) : 0;
     const risk = odds ? (odds <= 3 ? 'hot' : odds <= 7 ? 'warm' : 'cool') : 'cool';
     const pend = s.pend ? (() => {
       const by = P(s, s.pend.by), cut = s.pend.nopes.length % 2 === 1, ln = lastNoper(s);
       const cutters = G.mode === 'pass' ? s.P.filter(p => !p.out && p.pid !== ln) : (me && !me.out && me.pid !== ln && me.h.includes('N') ? [me] : []);
-      return `<div class="eb-pend" data-pend="${s.pend.id}-${s.pend.nopes.length}"><div class="pc">${cardHTML(s.pend.c[0], {cls: 'xs'})}</div><div class="pt"><b>${by.pid === vp ? 'You play' : esc(by.name) + ' plays'} ${esc(C[s.pend.c[0]].n)}${s.pend.c.length === 2 ? ' pair' : s.pend.c.length === 3 ? ' ×3' : ''}${s.pend.to ? ' on ' + esc(s.pend.to === vp ? 'YOU' : P(s, s.pend.to).name) : ''}${s.pend.want && C[s.pend.want] ? `, asking for ${esc(C[s.pend.want].n)}` : ''}</b>${cut ? '<span class="cutst">✂️ CUT! (cut it back to bring it back)</span>' : `<small>${esc(s.pend.c.length === 2 ? 'Pair: they pick one of the cards' : s.pend.c.length === 3 ? 'Three of a kind: get it if they have it' : JOB[s.pend.c[0]])}</small>`}</div><i class="bar" style="--ms:${Math.max(0, s.pend.until - Date.now())}ms"></i>
-        ${cutters.length ? `<div class="eb-row eb-cuts">${cutters.map(p => `<button class="btn eb-cut" data-ebnope="${esc(p.pid)}">✂️ ${G.mode === 'pass' ? esc(p.name) + ': ' : ''}Censor Cut!</button>`).join('')}</div>` : ''}</div>`;
+      return `<div class="eb-pend" data-pend="${s.pend.id}-${s.pend.nopes.length}"><div class="pc">${cardHTML(s.pend.c[0], {cls: 'xs'})}</div><div class="pt"><b>${by.pid === vp ? 'You play' : esc(by.name) + ' plays'} ${esc(C[s.pend.c[0]].n)}${s.pend.as ? ' as ' + esc(C[s.pend.as].n) : ''}${s.pend.c.length === 2 ? ' pair' : s.pend.c.length === 3 ? ' ×3' : ''}${s.pend.to ? ' on ' + esc(s.pend.to === vp ? 'YOU' : P(s, s.pend.to).name) : ''}${s.pend.want && C[s.pend.want] ? `, asking for ${esc(C[s.pend.want].n)}` : ''}</b>${cut ? '<span class="cutst">✂️ CUT! (cut it back to bring it back)</span>' : `<small>${esc(s.pend.c.length === 2 ? 'Pair: they pick one of the cards' : s.pend.c.length === 3 ? 'Three of a kind: get it if they have it' : JOB[s.pend.c[0]])}</small>`}</div><i class="bar" style="--ms:${Math.max(0, s.pend.until - Date.now())}ms"></i>
+        ${cutters.length ? `<div class="eb-row eb-cuts">${cutters.map(p => `<button class="btn eb-cut" data-ebnope="${esc(p.pid)}">✂️ ${G.mode === 'pass' ? esc(p.name) + ': ' : ''}Cut!</button>`).join('')}</div>` : ''}</div>`;
     })() : '';
     // the fanned hand
     let fan = '';
-    if (me && !me.out) {
+    if (me && !me.out && me.bl) {
+      const n = me.h.length;
+      fan = [...me.h].map((_, j) => { const off = j - (n - 1) / 2, rot = off * Math.min(4, 16 / Math.max(n, 1)), y = Math.abs(off) ** 1.5 * (n > 7 ? 1.6 : 2.6);
+        return `<button class="ebc eb-blindc" data-ebblind style="--j:${j};--n:${n};--r:${rot.toFixed(2)}deg;--y:${y.toFixed(1)}px" aria-label="A face-down card">${back()}</button>`; }).join('');
+    } else if (me && !me.out) {
       const hand = [...me.h].map((c, i) => [c, i]).sort((a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0])), n = hand.length, judge = myTurn || !!s.pend;
+      const lk = {}; for (const c of (me.mk || '')) lk[c] = (lk[c] || 0) + 1;
       fan = hand.map(([c, i], j) => { const off = j - (n - 1) / 2, rot = off * Math.min(4, 16 / Math.max(n, 1)), y = Math.abs(off) ** 1.5 * (n > 7 ? 1.6 : 2.6), ok = can(c, s, me, vp).ok;
-        return cardHTML(c, {i, cls: `${G.sel.includes(i) ? 'sel' : ''}${judge ? (ok ? ' ok' : ' no') : ''}`, style: `--j:${j};--n:${n};--r:${rot.toFixed(2)}deg;--y:${y.toFixed(1)}px`, badge: '12345'.includes(c) ? `×${count(me.h, c)}` : ''}); }).join('');
+        const leaked = lk[c] > 0 && lk[c]--;
+        return cardHTML(c, {i, cls: `${G.sel.includes(i) ? 'sel' : ''}${judge ? (ok ? ' ok' : ' no') : ''}${leaked ? ' leak' : ''}`, style: `--j:${j};--n:${n};--r:${rot.toFixed(2)}deg;--y:${y.toFixed(1)}px`, badge: leaked ? '📸' : '12345'.includes(c) ? `×${count(me.h, c)}` : ''}); }).join('');
     }
     // the tapped card: a slim panel under the hand, so the players and the table stay in view
-    const kindOf = c => '12345'.includes(c) ? 'Pair card · match 2' : CAT[c] + ' card';
-    const c2 = sc && !'12345'.includes(sc) && comboOK(sc, s, me, vp, 2), c3 = sc && comboOK(sc, s, me, vp, 3), nOf = sc && me ? count(me.h, sc) : 0;
+    const kindOf = c => '12345J'.includes(c) ? 'Pair card · match 2' : (CAT[c] || 'Special') + ' card';
+    const c2 = sc && !'12345J'.includes(sc) && comboOK(sc, s, me, vp, 2), c3 = sc && comboOK(sc, s, me, vp, 3), nOf = sc && me ? count(me.h, sc) : 0;
     const tipTxt = armed ? (armed.n === 2 ? `↑ Tap a glowing player: use 2 ${C[armed.c].n} to pick one of their cards` : `↑ Tap a glowing player, then name the card you want`) : info && info.kind === 'pair' ? `↑ Tap a glowing player to pick one of their cards, or drag the card onto them` : `↑ Tap a glowing player to take from, or drag the card onto them`;
     const selp = sc && info ? `<div class="eb-selp">${cardHTML(sc, {cls: 'xs'})}<div class="sp-t"><span class="pvk" style="--c:${C[sc].c}">${kindOf(sc)}</span><b>${esc(C[sc].n)}</b>${nOf > 1 ? `<span class="sp-n">×${nOf}</span>` : ''}<p>${esc(C[sc].t)}</p>${info.ok || armed || c2 || c3 ? '' : `<p class="why">${esc(info.why)}</p>`}${targeting ? `<p class="eb-tip">${tipTxt}</p>` : ''}</div>
-      <div class="sp-b">${!armed && info.ok && info.kind === 'play' ? `<button class="btn dark eb-go" data-ebplaycard>Play</button>` : ''}${info.ok && info.kind === 'nope' ? `<button class="btn dark eb-go" data-ebnope="${esc(vp)}">✂️ Cut!</button>` : ''}${c2 && !armed ? `<button class="btn eb-combo" data-ebcombo="2" title="Use 2 as a pair: pick one of their cards">Pair · steal</button>` : ''}${c3 && !armed ? `<button class="btn eb-combo" data-ebcombo="3" title="Use 3: name the card you want">×3 · ask</button>` : ''}<button class="btn eb-x2" data-ebclear aria-label="Close">✕</button></div></div>` : '';
+      <div class="sp-b">${!armed && info.ok && (info.kind === 'play' || info.kind === 'clash') ? `<button class="btn dark eb-go" data-ebplaycard>Play</button>` : ''}${info.ok && info.kind === 'nope' ? `<button class="btn dark eb-go" data-ebnope="${esc(vp)}">✂️ Cut!</button>` : ''}${c2 && !armed ? `<button class="btn eb-combo" data-ebcombo="2" title="Use 2 as a pair: pick one of their cards">Pair · steal</button>` : ''}${c3 && !armed ? `<button class="btn eb-combo" data-ebcombo="3" title="Use 3: name the card you want">×3 · ask</button>` : ''}<button class="btn eb-x2" data-ebclear aria-label="Close">✕</button></div></div>` : '';
     const pk = s.pick, pkBy = pk && P(s, pk.by), pkFrom = pk && P(s, pk.from), pkTo = pk && P(s, pk.to);
     let bar = '';
     const coachOn = G.coach || store.get('eb:played', 0) < 3;
@@ -5375,28 +5702,37 @@ const EB = (() => {
     else if (G.pendingAct) bar = `<p class="eb-msg">Sending…</p>`;
     else if (selp) bar = selp;
     else if (pend) bar = pend;
+    else if (ch && !chMine(s, vp)) { const w = P(s, chWho(s)); bar = `<p class="eb-msg">${ch.k === 'order' ? `✂️ <b>${esc(w ? w.name : '')}</b> is putting the next ${ch.n} cards in order…` : ch.k === 'heck' || ch.k === 'dig' ? `<b>${esc(w ? w.name : '')}</b> is deciding about a card…` : ch.k === 'pot' ? `🍛 Vindu: waiting for <b>${esc(w ? w.name : '')}</b> to put a card on top…` : `🪣 Chanda: ${ch.wait.filter(x => !(x in ch.got)).length} still choosing…`}</p>`; }
     else if (pk && pk.by !== vp) bar = `<p class="eb-msg"><b>${pk.k === 'steal' ? '🫳' : '🎫'} ${esc(pkBy.name)}</b> ${pk.k === 'steal' ? `${vb(pkBy.name, 'is', 'are')} picking one of ${pk.from === vp ? '<b>your</b>' : esc(pkFrom.name) + '’s'} cards, face down…` : `${vb(pkBy.name, 'is', 'are')} choosing a card to hand ${pk.to === vp ? 'you' : esc(pkTo.name)}…`}</p>`;
-    else bar = `<p class="eb-msg${myTurn ? ' mine' : ''}">${coachOn ? '<span class="coach">💡</span> ' + esc(coach(s, me, vp)) : myTurn ? `<b>Your turn${s.turns > 1 ? ` · draw ${s.turns}×` : ''}.</b> Play cards, or tap the deck to draw.` : s.dfz ? `${esc(P(s, s.dfz.pid).name)} is hiding the Disaster Talk…` : `${esc(curP.name)}’s turn`}</p>`;
-    const askUI = G.ask && me && P(s, G.ask.to) ? `<div class="eb-over eb-pick"><div class="eb-card"><h3>🎯 Ask ${esc(P(s, G.ask.to).name)} for a card</h3><p>Name it. If they have one, it’s yours. If not, you get nothing.</p><div class="eb-backs give eb-want">${[...ORDER].filter(c => c !== 'B').filter((c, i, a) => a.indexOf(c) === i).map(c => `<button class="eb-bk" data-ebwant="${c}" aria-label="Ask for ${esc(C[c].n)}">${cardHTML(c, {cls: 'sm'})}</button>`).join('')}</div><button class="btn" data-ebaskx>Cancel</button></div></div>` : '';
-    // picking: steal = their cards face down, pick one blind; Ticket Adjust = you choose what to hand over
+    else bar = `<p class="eb-msg${myTurn ? ' mine' : ''}">${coachOn ? '<span class="coach">💡</span> ' + esc(coach(s, me, vp)) : myTurn ? `<b>Your turn${s.turns > 1 ? ` · draw ${s.turns}×` : ''}.</b> Play cards, or tap the deck to draw.` : s.dfz ? `${esc(P(s, s.dfz.pid).name)} is hiding the Flop…` : `${esc(curP.name)}’s turn`}</p>`;
+    const askUI = G.ask && me && P(s, G.ask.to) ? `<div class="eb-over eb-pick"><div class="eb-card"><h3>🎯 Ask ${esc(P(s, G.ask.to).name)} for a card</h3><p>Name it. If they have one, it’s yours. If not, you get nothing.</p><div class="eb-backs give eb-want">${[...ORDER].filter(c => !BOMB(c) && deckCodes(s.dk).includes(c)).filter((c, i, a) => a.indexOf(c) === i).map(c => `<button class="eb-bk" data-ebwant="${c}" aria-label="Ask for ${esc(C[c].n)}">${cardHTML(c, {cls: 'sm'})}</button>`).join('')}</div><button class="btn" data-ebaskx>Cancel</button></div></div>` : '';
+    // picking: steal = their cards face down, pick one blind; Adjust = you choose what to hand over
     const pickUI = pk && pk.by === vp && me && !me.out && pkFrom ? (pk.k === 'steal'
-      ? `<div class="eb-over eb-pick"><div class="eb-card"><h3>🫳 Pick one of ${esc(pkFrom.name)}’s ${pkFrom.h.length} cards</h3><p>Face down, and shuffled again the moment you tap, so there’s no pattern. One of them might be their Fake Collections…</p><div class="eb-backs shuf">${Array.from({length: pkFrom.h.length}, (_, i) => `<button class="eb-bk" data-ebpick="${i}" style="--i:${i}" aria-label="Card ${i + 1}">${back()}</button>`).join('')}</div><i class="bar" style="--ms:${Math.max(0, pk.until - Date.now())}ms"></i></div></div>`
-      : `<div class="eb-over eb-pick"><div class="eb-card"><h3>🎫 ${esc(pkTo.name)} played Ticket Adjust on you</h3><p>Choose one card to hand over.</p><div class="eb-backs give">${[...me.h].sort((x, y) => ORDER.indexOf(x) - ORDER.indexOf(y)).map(c => `<button class="eb-bk" data-ebgive="${c}" aria-label="Give ${esc(C[c].n)}">${cardHTML(c, {cls: 'sm'})}</button>`).join('')}</div><i class="bar" style="--ms:${Math.max(0, pk.until - Date.now())}ms"></i></div></div>`) : '';
-    const peek = s.peek && s.peek.pid === vp && G.peekSeen !== s.peek.n ? `<div class="eb-over"><div class="eb-card"><h3>👀 Inside talk: the next 3 cards</h3><p>The first one is what you draw next.</p><div class="eb-peekrow">${[...s.peek.cards].map((c, i) => `<div><small>${['Next', '2nd', '3rd'][i]}</small>${cardHTML(c, {cls: 'sm' + (c === 'B' ? ' danger' : '')})}</div>`).join('')}</div>${s.peek.cards[0] === 'B' ? '<p class="why">💣 Disaster Talk is next! Dodge it before you draw.</p>' : ''}<button class="btn dark" data-ebpeekok>Got it, keep it secret</button></div></div>` : '';
-    const dfz = s.dfz && s.dfz.pid === vp && !(G.dfzWait > Date.now()) ? `<div class="eb-over"><div class="eb-card"><h3>🤫 Hide the Disaster Talk</h3><p>Slip it back into the deck. Nobody sees where.</p>
+      ? `<div class="eb-over eb-pick"><div class="eb-card"><h3>🫳 Pick one of ${esc(pkFrom.name)}’s ${pkFrom.h.length} cards</h3><p>Face down, and shuffled again the moment you tap, so there’s no pattern.${pkFrom.mk ? ' The leaked card is face up: take it if you want it.' : ' One of them might be their PR…'}</p><div class="eb-backs shuf">${[...(pkFrom.mk || '')].map((c, i) => `<button class="eb-bk" data-ebpickmk="${c}" style="--i:${i}" aria-label="Take the leaked ${esc(C[c].n)}">${cardHTML(c, {cls: 'sm'})}</button>`).join('')}${Array.from({length: pkFrom.h.length - (pkFrom.mk || '').length}, (_, i) => `<button class="eb-bk" data-ebpick="${i}" style="--i:${i}" aria-label="Card ${i + 1}">${back()}</button>`).join('')}</div><i class="bar" style="--ms:${Math.max(0, pk.until - Date.now())}ms"></i></div></div>`
+      : `<div class="eb-over eb-pick"><div class="eb-card"><h3>${pk.v === 'K' ? '✋' : '🎫'} ${esc(pkTo.name)} played ${pk.v === 'K' ? 'Kabza' : 'Adjust'} on you</h3><p>Choose one card to hand over.</p><div class="eb-backs give">${[...me.h].sort((x, y) => ORDER.indexOf(x) - ORDER.indexOf(y)).map(c => `<button class="eb-bk" data-ebgive="${c}" aria-label="Give ${esc(C[c].n)}">${cardHTML(c, {cls: 'sm'})}</button>`).join('')}</div><i class="bar" style="--ms:${Math.max(0, pk.until - Date.now())}ms"></i></div></div>`) : '';
+    const pk5 = s.peek && s.peek.cards.length > 3, pkAll = s.peek && s.peek.pid === '*', pkFromP = s.peek && s.peek.from && P(s, s.peek.from);
+    const peek = s.peek && (s.peek.pid === vp || pkAll) && G.peekSeen !== s.peek.n ? `<div class="eb-over"><div class="eb-card"><h3>${pkAll ? '🎞️ Trailer: everyone sees the next 3 cards' : pkFromP ? `🗣️ ${esc(pkFromP.name)} gossiped the next 3 cards to you` : `👀 ${pk5 ? 'Preview' : 'Spoiler'}: the next ${s.peek.cards.length} cards`}</h3><p>The first one is what gets drawn next.</p><div class="eb-peekrow${pk5 ? ' five' : ''}">${[...s.peek.cards].map((c, i) => `<div><small>${['Next', '2nd', '3rd', '4th', '5th'][i]}</small>${cardHTML(c, {cls: (pk5 ? 'xs' : 'sm') + (BOMB(c) ? ' danger' : '')})}</div>`).join('')}</div>${BOMB(s.peek.cards[0]) ? `<p class="why">💣 ${C[s.peek.cards[0]].n} is next!${s.P[s.cur].pid === vp ? ' Dodge it before you draw.' : ''}</p>` : ''}<button class="btn dark" data-ebpeekok>${pkAll ? 'Got it' : 'Got it, keep it secret'}</button></div></div>` : '';
+    // a card's question for me: Edit / Recut / Reshoot / Gossip (order), Comeback (keep or top), Retake (keep or next), Vindu / Chanda (give a card)
+    const chBar = ch ? `<i class="bar" style="--ms:${Math.max(0, ch.until - Date.now())}ms"></i>` : '';
+    if (ch && ch.k === 'order' && G.ordFor !== ch.id) { G.ordFor = ch.id; G.ord = [...'0123456789'.slice(0, ch.n)]; G.ordSel = -1; }
+    const chUI = !ch || !me || me.out || !chMine(s, vp) ? '' : ch.k === 'order' ? `<div class="eb-over eb-pick"><div class="eb-card"><h3>✂️ Put the next ${ch.n} cards in order</h3><p>Tap two cards to swap them. The left one gets drawn next.${ch.sh ? ` Then ${esc(s.P[nextIdx(s, idxOf(s, vp))].name)} sees them too.` : ''}</p><div class="eb-peekrow eb-ord${ch.n > 3 ? ' five' : ''}">${G.ord.map((o, i) => `<button class="eb-bk${G.ordSel === i ? ' on' : ''}" data-ebord="${i}"><small>${['Next', '2nd', '3rd', '4th', '5th'][i]}</small>${cardHTML(s.deck[+o], {cls: (ch.n > 3 ? 'xs' : 'sm') + (BOMB(s.deck[+o]) ? ' danger' : '')})}</button>`).join('')}</div><button class="btn dark eb-wide" data-eborder>Done</button>${chBar}</div></div>`
+      : ch.k === 'heck' || ch.k === 'dig' ? `<div class="eb-over eb-pick"><div class="eb-card"><h3>${ch.k === 'heck' ? '🔁 Comeback: the bottom card' : '🎬 Retake: the top card'}</h3><div class="eb-peekrow">${cardHTML(ch.c, {cls: 'sm' + (BOMB(ch.c) ? ' danger' : '')})}</div>${BOMB(ch.c) ? `<p class="why">💣 It’s ${C[ch.c].n === 'Flop' ? 'a Flop' : 'the ' + C[ch.c].n}!</p>` : ''}<div class="eb-row"><button class="btn${BOMB(ch.c) ? '' : ' dark'}" data-ebkeep="1">Keep it</button><button class="btn${BOMB(ch.c) ? ' dark' : ''}" data-ebkeep="0">${ch.k === 'heck' ? 'Put it on top' : 'Take the next card instead'}</button></div>${chBar}</div></div>`
+      : `<div class="eb-over eb-pick"><div class="eb-card"><h3>${ch.k === 'pot' ? '🍛 Vindu: put a card on top of the deck' : '🪣 Chanda: put one card into the deck'}</h3><p>${ch.k === 'pot' ? 'Everyone sees nothing. The next player draws whatever ends up on top.' : 'Nobody sees what you put in. Then the deck gets shuffled.'}</p><div class="eb-backs give">${[...me.h].sort((x, y) => ORDER.indexOf(x) - ORDER.indexOf(y)).map(c => `<button class="eb-bk" data-ebput="${c}" aria-label="Put ${esc(C[c].n)}">${cardHTML(c, {cls: 'sm'})}</button>`).join('')}</div>${chBar}</div></div>`;
+    const dc = s.dfz && (s.dfz.c || 'B');
+    const dfz = s.dfz && s.dfz.pid === vp && !(G.dfzWait > Date.now()) ? `<div class="eb-over"><div class="eb-card"><h3>${dc === 'i' ? '☢️ Put the Disaster back, face up' : dc === 'B' ? '🤫 Hide the Flop' : `🗄️ Shelve your ${esc(C[dc].n)}`}</h3>${dc !== 'B' ? `<div class="eb-peekrow">${cardHTML(dc, {cls: 'sm'})}</div>` : ''}<p>${dc === 'i' ? 'Everyone sees it when it reaches the top.' : 'Slip it back into the deck. Nobody sees where.'}</p>
       <input type="range" id="ebpos" min="0" max="${L}" value="${Math.min(G.pos ?? 0, L)}" aria-label="Position from the top"><p class="eb-posl" id="ebposl">${posLabel(Math.min(G.pos ?? 0, L), L)}</p>
-      <div class="eb-row"><button class="btn" data-ebplace="0">Top 😈</button><button class="btn" data-ebplace="-1">Random</button><button class="btn" data-ebplace="${L}">Bottom</button></div><button class="btn dark eb-wide" data-ebplace="slider">Hide it here</button></div></div>` : '';
+      <div class="eb-row"><button class="btn" data-ebplace="0">Top 😈</button><button class="btn" data-ebplace="-1">Random</button><button class="btn" data-ebplace="${L}">Bottom</button></div><button class="btn dark eb-wide" data-ebplace="slider">${dc === 'B' ? 'Hide it here' : 'Put it here'}</button></div></div>` : '';
     const over = s.ph === 'over' ? (() => { const w = P(s, s.win); return `<div class="eb-over win"><div class="eb-card"><div class="eb-trophy">${avHTML(w)}<i class="cr">👑</i></div><h3>🏆 ${esc(w.name)}: last banisa standing!</h3><p class="eb-say">“${esc(say('win', s.fx.n))}”</p>
       <div class="eb-row"><a class="btn" href="${esc(wa(`🏆 ${w.name} won Exploding Banisa on GOLA 2027! ${s.P.filter(p => p.out).map(p => p.name).join(', ')} exploded 💥${inClaude() ? '' : ' Play: ' + location.origin + location.pathname + '#banisa'}`))}" target="_blank" rel="noopener">Share</a>${G.host ? '<button class="btn dark" data-ebagain>Play again</button>' : ''}<button class="btn" data-ebmenu>Menu</button></div></div></div>`; })() : '';
     const timer = G.mode === 'online' && s.ph === 'play' && !s.pend && !s.dfz && !s.pick ? `<span class="eb-timer" id="ebtimer"></span>` : '';
     return `<main class="eb-game${myTurn ? ' myturn' : ''}${G.drag ? ' dragging' : ''}"><section class="eb-seatsr${side ? ' u' : ''}" data-k="${k}"><div class="eb-opps">${top.map(seat).join('')}</div>
-      ${side ? `<div class="eb-side l">${left.map(seat).join('')}</div>` : ''}<section class="eb-table" data-drop="table"><div class="eb-deckwrap"><button class="eb-deck${myTurn ? ' live' : ''}" data-ebdraw ${myTurn ? '' : 'disabled'} aria-label="Draw a card, ${L} left">${back(L)}</button>${odds ? `<span class="eb-odds ${risk}" title="Chance the next card is a Disaster Talk">💣 1 in ${odds}</span>` : ''}</div>
+      ${side ? `<div class="eb-side l">${left.map(seat).join('')}</div>` : ''}<section class="eb-table" data-drop="table"><div class="eb-deckwrap"><button class="eb-deck${myTurn && !(me && me.bl && false) ? ' live' : ''}${s.deck[0] === 'i' ? ' faceup' : ''}" data-ebdraw ${myTurn ? '' : 'disabled'} aria-label="Draw a card, ${L} left${s.deck[0] === 'i' ? '. The Disaster is face up on top!' : ''}">${s.deck[0] === 'i' ? `<div class="ebk up">${cardHTML('i', {cls: 'sm danger'})}<em>${L}</em></div>` : back(L)}</button>${odds ? `<span class="eb-odds ${risk}" title="Chance the next card is a Flop">💣 1 in ${odds}</span>` : ''}${DIR(s) < 0 ? '<span class="eb-dirn" title="Turn order is flipped">⏪ reversed</span>' : ''}</div>
         <div class="eb-disc">${tc ? cardHTML(tc, {cls: 'sm'}) : '<div class="ebk empty">discard</div>'}</div></section>
       ${side ? `<div class="eb-side r">${right.map(seat).join('')}</div>` : ''}</section>
       ${gone}<p class="eb-log" aria-live="polite">${esc(s.log[s.log.length - 1] || '')}${timer}</p>
       <div class="eb-rx">${RX.map((r, k) => `<button data-ebrx="${k}" aria-label="React ${esc(r)}">${esc(r)}</button>`).join('')}</div>
-      <div class="eb-me">${me ? avHTML(me) : ''}<b>${esc(me ? me.name : '')}</b>${me && !me.out ? `<small>${me.h.length} cards · tap to look, drag to play</small>` : ''}${rxSpan(vp)}</div>
-      <section class="eb-fan" data-n="${me ? me.h.length : 0}">${fan}</section><div class="eb-bar">${bar}</div>${peek}${dfz}${pickUI}${askUI}${over}</main>`;
+      <div class="eb-me">${me ? avHTML(me) : ''}<b>${esc(me ? me.name : '')}</b>${me && !me.out ? `<small>${me.bl ? '🧿 blind: tap a card to play it' : me.h.length + ' cards · tap to look, drag to play'}</small>${meMarks(s, me)}` : ''}${rxSpan(vp)}</div>
+      <section class="eb-fan" data-n="${me ? me.h.length : 0}">${fan}</section><div class="eb-bar">${bar}</div>${peek}${dfz}${pickUI}${chUI}${askUI}${over}</main>`;
   }
   // root is repainted; the two layers after it never are, so a bot move can't cut an animation short
   let root = null, fxNode = null, animNode = null;
@@ -5453,7 +5789,7 @@ const EB = (() => {
       p.animate([{transform: `translate(${x}px,${y0}px) rotate(0deg)`, opacity: 0}, {opacity: 1, offset: .15}, {transform: `translate(${x + sway}px,${(y0 + y1) / 2}px) rotate(${(Math.random() - .5) * 360}deg)`, opacity: 1, offset: .6}, {transform: `translate(${x - sway / 2}px,${y1}px) rotate(${(Math.random() - .5) * 720}deg)`, opacity: 0}],
         {duration: (o.ms || 1500) * (.8 + Math.random() * .5), delay: k * (o.stagger || 45), easing: 'ease-in', fill: 'both'}).onfinish = () => p.remove(); }
   }
-  function snip(disc, cut) {   // Censor Cut: scissors sweep across the pile and the cut card falls in two
+  function snip(disc, cut) {   // Cut: scissors sweep across the pile and the cut card falls in two
     const r = rectOf(live(disc)); if (RM() || !r || !r.width || !animNode) return;
     big(FLAT.N, C.N.c, {at: '.eb-disc', size: 96, ms: 700, kf: at => [{transform: at + ' translateX(-90px) rotate(-30deg) scale(.8)', opacity: 0}, {transform: at + ' translateX(0) rotate(0deg) scale(1)', opacity: 1, offset: .45}, {transform: at + ' translateX(90px) rotate(20deg) scale(.9)', opacity: 0}]});
     if (!cut) return;
@@ -5479,7 +5815,7 @@ const EB = (() => {
   function fxShow(cls, html, ms) { const box = fxNode; if (!box) return; box.className = 'eb-fx on ' + cls; box.innerHTML = html; clearTimeout(animateFx.t); animateFx.t = setTimeout(() => { box.className = 'eb-fx'; box.innerHTML = ''; }, ms); }
   function entryTitles(s) {   // a fresh game opens like a release: tonight's cast walks in to drums and whistles
     G.entry = s.g0; au('entry');
-    fxShow('ebent', `<p class="ebe-t">Tonight · ${esc(BGS[bgNow()][1])}</p><h2 class="ebe-h">Exploding Banisa</h2><div class="ebe-ps">${s.P.map((p, i) => `<div class="ebe-p" style="--i:${i}">${avHTML(p)}<b>${esc(p.pid === viewer() && G.mode !== 'pass' ? 'You' : p.name)}</b><small>${esc(fanTitle(p.hero) || (p.bot ? 'bot' : 'neutral'))}</small></div>`).join('')}</div><p class="ebe-at">${s.P.length - 1} Disaster Talk${s.P.length > 2 ? 's' : ''} in the deck. Good luck.</p>`, 2700);
+    fxShow('ebent', `<p class="ebe-t">Tonight · ${esc(BGS[bgNow()][1])}</p><h2 class="ebe-h">Exploding Banisa</h2><div class="ebe-ps">${s.P.map((p, i) => `<div class="ebe-p" style="--i:${i}">${avHTML(p)}<b>${esc(p.pid === viewer() && G.mode !== 'pass' ? 'You' : p.name)}</b><small>${esc(fanTitle(p.hero) || (p.bot ? 'bot' : 'neutral'))}</small></div>`).join('')}</div><p class="ebe-at">${s.P.length - 1} Flop${s.P.length > 2 ? 's' : ''} in the deck. Good luck.</p>`, 2700);
   }
   // interval: when half the deck is gone the host marks it, and every phone gets the samosa break
   function ivlCheck() { const s = G && G.s; if (s && s.ph === 'play' && s.d0 && !s.ivl && s.deck.length <= Math.floor(s.d0 / 2)) { s.ivl = (s.fx && s.fx.n) || 1; G.botAt = Math.max(G.botAt || 0, Date.now() + 3400); } }
@@ -5504,11 +5840,11 @@ const EB = (() => {
     else if (f.k === 'war') { au('Aland'); if (s.turns >= 4) setTimeout(() => au('whistles'), 450); shake(); const t = el.querySelector('.eb-table'); big(FLAT.A, pc('A'), {size: 110, dx: -120, ms: 700, kf: at => [{transform: at + ' translateX(-60px) rotate(-30deg)', opacity: 0}, {transform: at + ' translateX(110px) rotate(10deg)', opacity: 1, offset: .55}, {transform: at + ' translateX(90px) scale(1.2)', opacity: 0}]}); big(FLAT.A, pc('A'), {size: 110, dx: 120, ms: 700, kf: at => [{transform: at + ' translateX(60px) scaleX(-1) rotate(-30deg)', opacity: 0}, {transform: at + ' translateX(-110px) scaleX(-1) rotate(10deg)', opacity: 1, offset: .55}, {transform: at + ' translateX(-90px) scaleX(-1) scale(1.2)', opacity: 0}]}); setTimeout(() => { ring(t, '#fff', {to: 6}); parts(t, 14, spk, {c: '#FFD23F', d: 170, size: 16}); }, 380); setTimeout(() => show('fx-stamp war', `<b class="stamp">FAN WAR ⚔️</b><p>${esc(nm)} must draw ${s.turns}×</p>${f.x && P(s, f.x) && P(s, f.x).bot ? `<p class="eb-say">${esc(P(s, f.x).name)}: “${esc(say('war', f.n))}”</p>` : ''}`, 1500), 450); }
     else if (f.k === 'skip') { au('Sland'); show('night', `<i class="moon">${FLAT.S}</i><p>${esc(nm)} ${nm === 'You' ? 'are' : 'is'} at the 1 AM show. No draw!</p>`, 1300); }
     else if (f.k === 'shuffle') { au('Rland'); deck?.classList.add('shuf'); big(FLAT.R, pc('R'), {at: '.eb-deck', size: 100, ms: 900, kf: at => [{transform: at + ' rotate(0deg)', opacity: 0}, {transform: at + ' rotate(-360deg)', opacity: 1, offset: .5}, {transform: at + ' rotate(-720deg) scale(1.2)', opacity: 0}]}); }
-    else if (f.k === 'peek') { au('Tland'); if (f.pid !== vp) show('peek', `<i class="moon" style="--c:#16A34A">${FLAT.T}</i><p>${esc(nm)} heard some inside talk 👀</p>`, 1100); }
+    else if (f.k === 'peek') { au('Tland'); if (f.pid !== vp) show('peek', `<i class="moon" style="--c:#16A34A">${FLAT.T}</i><p>${esc(nm)} got a spoiler 👀</p>`, 1100); }
     else if (f.k === 'steal' || f.k === 'give') { au(f.k === 'give' ? 'Fland' : 'steal'); const ck = G.mode === 'pass' && !f.t3 ? null : cue(f, vp); if (ck) setTimeout(() => au(ck), 500); const thief = spot(f.pid), via = f.k === 'give' ? 'F' : f.v; fly(spot(f.x), thief, f.pid === vp || f.x === vp ? cardHTML(f.c) : back(), {ms: 650, after: () => via && FLAT[via] && parts(spot(f.pid), 6, () => FLAT[via], {c: pc(via), d: 70, size: 22})}); const xn = f.x && P(s, f.x) ? P(s, f.x).name : '';
       show('fx-stamp fx-small', f.pid === vp ? `<b class="stamp">YOU GOT</b><div class="eb-reveal">${cardHTML(f.c, {cls: 'sm'})}</div><p>from ${esc(xn)}${f.c === 'D' ? ' — a spare life! 🎉' : ''}</p>` : f.x === vp ? `<b class="stamp">${f.k === 'give' ? 'HANDED OVER' : 'STOLEN! 🫳'}</b><div class="eb-reveal">${cardHTML(f.c, {cls: 'sm'})}</div><p>${esc(nm)} took your card</p>${bub('steal')}` : `<b class="stamp">${f.k === 'give' ? 'TICKET ADJUST 🎫' : 'STOLEN! 🫳'}</b><p>${esc(nm)} got a card from ${esc(xn)}</p>${bub('steal')}`, f.pid === vp || f.x === vp ? 1800 : 1300); }
-    else if (f.k === 'defuse') { G.dfzWait = Date.now() + 1700; setTimeout(paint, 1750); au('D'); setTimeout(() => au('cheer'), 450); buzz(40); fly(src, disc, cardHTML('D'), {land: '.eb-disc'}); rainDown(coin, 18, '#FFC21A', {size: 24, ms: 1400, stagger: 40}); show('defuse', `<div class="poster"><small>Day 1 · Worldwide</small><b>₹500 CR</b><small>Gross (trust us)</small></div><p>${esc(nm)} survived with Fake Collections</p>${bub('defuse')}`, 1650); }
-    else if (f.k === 'boom') { au('B'); setTimeout(() => au('ooh'), 800); buzz(120); shake(); const at = spot(f.pid) || disc; burst(at, 34); parts(at, 10, puff, {c: '#555', d: 90, size: 46, ms: 1600, rot: 60, s0: .3, s1: 1.6, ease: 'ease-out'}); show('boom', `<b>💥</b><h2>Disaster Talk!</h2><p>${nm === 'You' ? 'Your' : esc(nm) + '’s'} banisa exploded</p>${bub('boom')}`, 2600); }
+    else if (f.k === 'defuse') { G.dfzWait = Date.now() + 1700; setTimeout(paint, 1750); au('D'); setTimeout(() => au('cheer'), 450); buzz(40); fly(src, disc, cardHTML('D'), {land: '.eb-disc'}); rainDown(coin, 18, '#FFC21A', {size: 24, ms: 1400, stagger: 40}); show('defuse', `<div class="poster"><small>Day 1 · Worldwide</small><b>₹500 CR</b><small>Gross (trust us)</small></div><p>${esc(nm)} survived with PR</p>${bub('defuse')}`, 1650); }
+    else if (f.k === 'boom') { au('B'); setTimeout(() => au('ooh'), 800); buzz(120); shake(); const at = spot(f.pid) || disc; burst(at, 34); parts(at, 10, puff, {c: '#555', d: 90, size: 46, ms: 1600, rot: 60, s0: .3, s1: 1.6, ease: 'ease-out'}); show('boom', `<b>💥</b><h2>Flop!</h2><p>${nm === 'You' ? 'Your' : esc(nm) + '’s'} banisa exploded</p>${bub('boom')}`, 2600); }
     if (s.ph === 'over') { setTimeout(() => { au('win'); const tr = el && el.querySelector('.eb-trophy'); burst(tr, 40); setTimeout(() => burst(el && el.querySelector('.eb-trophy'), 30), 1000); ['#FFD23F', '#E0368C', '#13A8B8', '#F48C06'].forEach((c, i) => setTimeout(() => rainDown(ppr, 14, c, {size: 16, ms: 2200, stagger: 70}), i * 250)); }, 1600); if (G.mode !== 'online' || G.host) store.set('eb:played', store.get('eb:played', 0) + 1); }
     const nowTurn = s.P[s.cur].pid;
     if (s.ph === 'play' && nowTurn === vp && !s.pend && !s.dfz && prevTurn && prevTurn.split(':')[0] !== vp && G.mode !== 'pass') { buzz(20); au('turn'); show('yourturn', '<b class="stamp turn">YOUR TURN</b>', 900); }
@@ -5541,8 +5877,8 @@ const EB = (() => {
       d.ghost.style.setProperty('--glow', C[d.cc].c); au('grab');
       const tb = el.querySelector('.eb-table'); if (tb) { const hn = document.createElement('div'); hn.className = 'eb-drophint' + (info && info.ok ? '' : ' no'); hn.style.setProperty('--c', C[d.cc].c);
         const twin = d.cc !== 'F' && !'12345'.includes(d.cc) && comboOK(d.cc, G.s, me, viewer(), 2);
-        hn.innerHTML = `<i>${FLAT[d.cc]}</i><p>${info && info.ok ? (info.kind === 'target' || info.kind === 'pair' ? 'Drop on a player: ' : 'Drop to play: ') + esc(JOB[d.cc]) + (twin ? ' · or drop on a player to use 2 as a pair' : '') : twin ? 'Drop on a player to use 2 as a pair' : esc((info && info.why) || 'Not now')}</p>`; tb.appendChild(hn); d.hint = hn; }
-      el.querySelector('.eb-game')?.classList.toggle('want-target', !!(info && info.ok && (info.kind === 'target' || info.kind === 'pair'))); }
+        hn.innerHTML = `<i>${FLAT[d.cc]}</i><p>${info && info.ok ? (info.kind === 'target' || info.kind === 'pair' || info.kind === 'clash2' ? 'Drop on a player: ' : 'Drop to play: ') + esc(JOB[d.cc]) + (twin ? ' · or drop on a player to use 2 as a pair' : '') : twin ? 'Drop on a player to use 2 as a pair' : esc((info && info.why) || 'Not now')}</p>`; tb.appendChild(hn); d.hint = hn; }
+      el.querySelector('.eb-game')?.classList.toggle('want-target', !!(info && info.ok && (info.kind === 'target' || info.kind === 'pair' || info.kind === 'clash2'))); }
     e.preventDefault();
     d.ghost.style.transform = `translate(${e.clientX - d.dx}px,${e.clientY - d.dy}px) rotate(${Math.max(-12, Math.min(12, (e.clientX - d.x0) / 12))}deg)`;
     const z = dropTarget(e.clientX, e.clientY); if (z !== d.z) { d.z && d.z.classList.remove('hot'); d.z = z; z && z.classList.add('hot'); }
@@ -5560,13 +5896,15 @@ const EB = (() => {
     const info = can(c, G.s, me, viewer());
     G.lastRect = gr; G.lastRectAt = Date.now();
     const to = z.dataset.drop;
-    if (to !== 'table' && c !== 'F' && comboOK(c, G.s, me, viewer(), 2)) { G.combo = null; return act({t: 'pair', c, to}); }
+    if (to !== 'table' && !TARGET.includes(c) && c !== 'm' && c !== 'b' && comboOK(c, G.s, me, viewer(), 2)) { G.combo = null; return act({t: 'pair', c: pairCode(me, c), to}); }
     if (!info.ok) { toast(info.why || 'Not now', 2200); if (dirty) paint(); return; }
     if (info.kind === 'nope') return act({t: 'nope'});
     if (info.kind === 'play') return act({t: 'play', c});
+    if (info.kind === 'clash') return act({t: 'clash'});
     if (to === 'table') { const i = me.h.indexOf(c); G.sel = '12345'.includes(c) ? [i, me.h.indexOf(c, i + 1)] : [i]; G.selFor = viewer() + ':' + me.h; paint(); toast(info.kind === 'pair' ? 'Drop it on a player to steal from them' : 'Drop it on the player to take from', 2200); return; }
-    if (info.kind === 'target') return act({t: 'play', c: 'F', to});
-    if (info.kind === 'pair') return act({t: 'pair', c, to});
+    if (info.kind === 'target') return act({t: 'play', c, to});
+    if (info.kind === 'clash2') return act({t: 'clash', to});
+    if (info.kind === 'pair') return act({t: 'pair', c: pairCode(me, c), to});
     if (dirty) paint();
   }
 
@@ -5583,7 +5921,7 @@ const EB = (() => {
     if (d.ebreplayintro != null) { G0.help = 0; G0.intro = 0; return paint(); }
     if (d.ebintro) { G0.intro = Math.max(0, Math.min(SLIDES.length - 1, G0.intro + +d.ebintro)); au('flip'); return paint(); }
     if (d.ebskipintro != null) { G0.intro = null; store.set('eb:intro', 1); return paint(); }
-    if (d.ebpractice != null) { G0.intro = null; store.set('eb:intro', 1); startLocal('bots', [meSeat(), {pid: 'bot0', name: 'Darling Banisa', hero: 'Prabhas', av: avRand('Darling'), bot: 1}]); G.coach = 1; return paint(); }
+    if (d.ebpractice != null) { G0.intro = null; store.set('eb:intro', 1); startLocal('bots', [meSeat(), {pid: 'bot0', name: 'Darling Banisa', hero: 'Prabhas', av: avRand('Darling'), bot: 1}], 'classic'); G.coach = 1; return paint(); }
     if (d.ebx != null) { if (G && G.s && G.s.ph === 'play' && !(onClick.x > Date.now())) { onClick.x = Date.now() + 2500; return toast(G.mode === 'online' ? 'Tap ✕ again to leave the room' : 'Tap ✕ again to close. Your game is saved.', 2400); } return leave(); }
     if (d.ebmenu != null) { if (G && G.net) G.net.close(); clearInterval(tm); G = null; return paint(); }
     if (d.ebbots) { store.set('eb:bots', Math.max(1, Math.min(MAXP - 1, store.get('eb:bots', 2) + +d.ebbots))); return paint(); }
@@ -5599,37 +5937,46 @@ const EB = (() => {
     if (d.ebcopy != null) { try { navigator.clipboard.writeText(roomLink(G.code)).then(() => toast('Room link copied. Paste it in the gang chat!'), () => toast(roomLink(G.code), 5000)); } catch (er) { toast(roomLink(G.code), 5000); } return; }
     if (d.ebrehost != null) { const hs = store.get('eb:host', null); if (!hs) return; online(hs.code, true).then(() => { if (G && G.host && !G.netFail) { G.seats = hs.seats; G.s = hs.s; G.seenFx = hs.s.fx.n; G.s.tt = Date.now(); publish(); paint(); } }); return; }
     if (d.ebaddbot != null && G && G.host && G.seats.length < MAXP) { const used = new Set(G.seats.map(x => x.name)); const pick = BOTS.find(([t]) => !used.has(t + ' Banisa')) || BOTS[0]; G.seats.push({pid: 'bot' + G.seats.length + Math.random().toString(36).slice(2, 5), name: pick[0] + ' Banisa', hero: pick[1], av: avRand(pick[0]), bot: 1}); publish(); return paint(); }
-    if (d.ebstart != null && G && G.host && G.seats.length >= 2) { G.s = newGame(G.seats, (Math.random() * 4294967296) >>> 0, true); G.seenFx = 0; G.botAt = Date.now() + 2800; syncSeen(); commit(); store.set('eb:host', {code: G.code, s: G.s, seats: G.seats, at: Date.now()}); return; }
-    if (d.ebagain != null && G && G.host) { const ps = G.s.P.map(p => ({pid: p.pid, name: p.name, hero: p.hero, av: p.av, bot: p.bot})); const coachWas = G.coach; G.s = newGame(ps, (Math.random() * 4294967296) >>> 0, G.mode === 'online'); G.seenFx = 0; G.shown = null; G.coach = coachWas; G.bgLocal = null; G.botAt = Date.now() + 2800; if (G.mode === 'online') syncSeen(); return commit(); }
+    if (d.ebstart != null && G && G.host && G.seats.length >= 2) { G.s = newGame(G.seats, (Math.random() * 4294967296) >>> 0, true, G.dk || myDeck()); G.seenFx = 0; G.botAt = Date.now() + 2800; syncSeen(); commit(); store.set('eb:host', {code: G.code, s: G.s, seats: G.seats, at: Date.now()}); return; }
+    if (d.ebagain != null && G && G.host) { const ps = G.s.P.map(p => ({pid: p.pid, name: p.name, hero: p.hero, av: p.av, bot: p.bot})); const coachWas = G.coach; G.s = newGame(ps, (Math.random() * 4294967296) >>> 0, G.mode === 'online', G.s.dk); G.seenFx = 0; G.shown = null; G.coach = coachWas; G.bgLocal = null; G.botAt = Date.now() + 2800; if (G.mode === 'online') syncSeen(); return commit(); }
+    if (d.ebdeck) { if (!DECKS[d.ebdeck]) return; store.set('eb:deck', d.ebdeck); if (G && G.mode === 'online' && G.host && !G.s) { G.dk = d.ebdeck; publish(); } au('tick'); return paint(); }
     if (!G || !G.s) return;
     if (d.ebrx) { const k = +d.ebrx; showRx(viewer(), k); if (G.mode === 'online') { G.rx = {n: Date.now(), k}; publish(); } else if (G.mode === 'bots' && Math.random() < .5) { const bt = G.s.P.find(p => p.bot && !p.out); if (bt) setTimeout(() => showRx(bt.pid, Math.floor(Math.random() * RX.length)), 700); } return; }
     if (d.ebshow != null) { G.shown = viewer(); return paint(); }
     if (d.ebpick != null) { au('flip'); return act({t: 'pick', i: +d.ebpick}); }
     if (d.ebgive) return act({t: 'pick', c: d.ebgive});
+    if (d.ebpickmk) { au('flip'); return act({t: 'pick', mk: d.ebpickmk}); }
+    if (d.ebput) return act({t: 'put', c: d.ebput});
+    if (d.ebkeep != null) return act({t: 'keep', v: +d.ebkeep});
+    if (d.ebord != null) { const i = +d.ebord; if (G.ordSel < 0 || G.ordSel == null) G.ordSel = i; else { const j = G.ordSel; [G.ord[i], G.ord[j]] = [G.ord[j], G.ord[i]]; G.ordSel = -1; } au('tick'); return paint(); }
+    if (d.eborder != null) return act({t: 'order', o: (G.ord || []).join('')});
+    if (d.ebblind != null) { au('flip'); return act({t: 'blind'}); }
+    if (d.ebtower != null) return act({t: 'tower'});
     if (d.ebpeekok != null) { G.peekSeen = G.s.peek && G.s.peek.n; return paint(); }
     if (d.ebi != null) { if (G.noClick > Date.now()) return; const i = +d.ebi, me = P(G.s, viewer()); if (!me) return; const c = me.h[i]; G.combo = null;
       if (G.sel.includes(i)) G.sel = [];
-      else if ('12345'.includes(c) && count(me.h, c) >= 2) { const j = [...me.h].findIndex((x, k) => x === c && k !== i); G.sel = [i, j]; }
+      else if ('12345J'.includes(c) && comboUse(me, pairCode(me, c), 2)) { const pc = pairCode(me, c), j = [...me.h].findIndex((x, k) => k !== i && (x === pc || x === 'J' || x === c)); G.sel = j >= 0 ? [i, j] : [i]; }
       else G.sel = [i];
       G.selFor = viewer() + ':' + me.h; G.lastRect = b.getBoundingClientRect(); G.lastRectAt = Date.now(); au('tick'); return paint(); }
     if (d.ebclear != null) { G.sel = []; G.combo = null; return paint(); }
     if (d.ebcombo) { const me = P(G.s, viewer()); const c = me && me.h[G.sel[0]], n = +d.ebcombo; if (!c || !comboOK(c, G.s, me, viewer(), n)) return toast('Not now', 1800); G.combo = {c, n}; au('pop'); return paint(); }
     if (d.ebwant) { const k = G.ask; G.ask = null; if (!k) return paint(); G.sel = []; return act({t: 'trio', c: k.c, to: k.to, want: d.ebwant}); }
     if (d.ebaskx != null) { G.ask = null; return paint(); }
-    if (d.ebplaycard != null) { const me = P(G.s, viewer()); const c = me && me.h[G.sel[0]]; if (c) act({t: 'play', c}); return; }
+    if (d.ebplaycard != null) { const me = P(G.s, viewer()); const c = me && me.h[G.sel[0]]; if (c) act(c === 'b' ? {t: 'clash'} : {t: 'play', c}); return; }
     if (d.ebto && G.combo) { const me = P(G.s, viewer()), k = G.combo; if (!me || !comboOK(k.c, G.s, me, viewer(), k.n)) { G.combo = null; return paint(); }
-      if (k.n === 2) { G.combo = null; return act({t: 'pair', c: k.c, to: d.ebto}); }
-      G.ask = {c: k.c, to: d.ebto}; G.combo = null; return paint(); }
+      if (k.n === 2) { G.combo = null; return act({t: 'pair', c: pairCode(me, k.c), to: d.ebto}); }
+      G.ask = {c: pairCode(me, k.c), to: d.ebto}; G.combo = null; return paint(); }
     if (d.ebto) { const me = P(G.s, viewer()); if (!me || !G.sel.length) return; const c = me.h[G.sel[0]], info = can(c, G.s, me, viewer());
       if (!info.ok) return toast(info.why, 2200);
-      if (info.kind === 'pair') return act({t: 'pair', c, to: d.ebto});
-      if (info.kind === 'target') return act({t: 'play', c: 'F', to: d.ebto}); return; }
+      if (info.kind === 'pair') return act({t: 'pair', c: pairCode(me, c), to: d.ebto});
+      if (info.kind === 'clash2') return act({t: 'clash', to: d.ebto});
+      if (info.kind === 'target') return act({t: 'play', c, to: d.ebto}); return; }
     if (d.ebdraw != null) { G.sel = []; return act({t: 'draw'}); }
     if (d.ebnope) return act({t: 'nope', as: G.mode === 'pass' ? d.ebnope : viewer()});
     if (d.ebplace) { const v = d.ebplace === 'slider' ? +(el.querySelector('#ebpos') || {}).value || 0 : +d.ebplace; G.pos = 0; return act({t: 'place', pos: v}); }
   }
   document.addEventListener('input', e => { if (e.target && e.target.id === 'ebpos' && G && G.s) { G.pos = +e.target.value; const l = el && el.querySelector('#ebposl'); if (l) l.textContent = posLabel(G.pos, G.s.deck.length); } });
-  return {open, join: code => { open(); return online(code, false); }, icon: k => k === 'bomb' ? FLAT.B : ICON(k), _t: {newGame, apply, tick, bot, C, can, cue, g: () => G, paint: () => paint()}};
+  return {open, join: code => { open(); return online(code, false); }, icon: k => k === 'bomb' ? FLAT.B : ICON(k), _t: {newGame, apply, tick, bot, C, DECKS, can, cue, g: () => G, paint: () => paint()}};
 })();
 window.__eb = EB._t;
 
