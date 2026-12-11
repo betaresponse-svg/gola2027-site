@@ -1135,6 +1135,11 @@ html.print .grid .tile,html.print .grid .tile .tart,html.print .mfigs,html.print
 .eb-opp.mini .tt{font-size:8.5px;padding:2px 5px 1px;top:-7px}
 .eb-yt{position:absolute;left:50%;top:38%;translate:-50% -50%;display:grid;justify-items:center;gap:4px;padding:14px 26px 12px;border-radius:18px;background:#FFD23F;color:#2a1650;border:3px solid #fff;box-shadow:0 8px 0 #0007,0 0 40px #FFD23Faa;pointer-events:none;rotate:-4deg;animation:ebyt 1.8s cubic-bezier(.2,1.5,.4,1) both}
 .eb-yt b{font:400 clamp(30px,10vw,44px)/1 GolaMark,Bangers,sans-serif;letter-spacing:.04em}.eb-yt small{font:800 13px GolaSans,sans-serif}
+.eb-yt.pic{padding-top:4px}.eb-yt .ytart{display:block;width:min(40vw,156px);height:auto;margin:-104px 0 -2px;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 6px 0 #0006)}
+#eb .eb-pass .passart{display:block;width:min(44vw,170px);height:auto;margin:0 auto 6px;filter:drop-shadow(0 6px 0 #0004)}
+.eb-fx.boom>img.outart{display:block;width:min(56vw,230px);height:auto;margin:0 auto -4px;animation:ebpop .4s cubic-bezier(.2,1.6,.4,1);filter:drop-shadow(0 8px 0 #0006)}
+#eb .eb-trophy.pic{display:block;position:relative;width:fit-content;margin:0 auto 2px;font-size:inherit}#eb .eb-trophy.pic .winart{display:block;height:min(34vh,240px);width:auto;animation:ebpop .6s cubic-bezier(.2,1.6,.4,1)}
+#eb .eb-trophy.pic .wav{position:absolute;right:-10px;bottom:12%}#eb .eb-trophy.pic .ebav{width:56px;height:56px;box-shadow:0 0 0 3px var(--fc),0 0 0 6px #F48C06,0 0 18px 6px #FFD23F88;animation:ebpop .5s .35s both cubic-bezier(.2,1.6,.4,1)}
 @keyframes ebyt{0%{scale:.3;opacity:0}14%{scale:1.08;opacity:1}22%{scale:1}80%{scale:1;opacity:1}100%{scale:.9;opacity:0}}
 /* the fanned hand */
 .eb-fan{position:relative;flex:none;height:calc(min(104px, 25vw, calc(15.5vh + 4px)) * 1.45 + 46px);margin:0 6px;touch-action:none}
@@ -5682,8 +5687,10 @@ const EB = (() => {
   // the picture has loaded (ARTOK), so a slow or missing file leaves the icon card, never an empty frame. Tiny (xs) cards always stay icons.
   const ARTK = c => 'ebc-' + (C[c] || C.B).n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const ARTOK = new Set(), ARTREQ = new Set(); let artT = 0, LOGOOK = 0, LOGOREQ = 0;
+  const XA = {yt: 'eb-yourturn', win: 'eb-winner', out: 'eb-out'}, XOK = {};   // moment drawings: your turn, the winner, blown up
   const artLater = () => { clearTimeout(artT); artT = setTimeout(() => { if (el && el.classList.contains('on')) paint(); }, 80); };
-  const preArt = dk => { if (!LOGOREQ) { LOGOREQ = 1; const lg = new Image(); lg.onload = () => { LOGOOK = 1; artLater(); }; lg.src = 'art/ebk-logo.webp'; }   // the గోల back
+  const preArt = dk => { if (!LOGOREQ) { LOGOREQ = 1; const lg = new Image(); lg.onload = () => { LOGOOK = 1; artLater(); }; lg.src = 'art/ebk-logo.webp';   // the గోల back
+      for (const [k, f] of Object.entries(XA)) { const im = new Image(); im.decoding = 'async'; im.onload = () => { XOK[k] = 'art/' + f + '.webp'; artLater(); }; im.src = 'art/' + f + '.webp'; } }
     if (!D || !D.art) return; for (const c of new Set(deckCodes(dk))) { if (ARTREQ.has(c) || !artOK(ARTK(c))) continue; ARTREQ.add(c);
     const im = new Image(); im.decoding = 'async'; im.onload = () => { ARTOK.add(c); artLater(); }; im.src = D.art.base + ARTK(c) + D.art.ext; } };
   const cardHTML = (c, o = {}) => { if (c === 'i') c = 'I'; const k = C[c] || C.B; if (ARTOK.has(c) && !/(^|\s)xs(\s|$)/.test(o.cls || '')) return `<div class="ebc art${o.cls ? ' ' + o.cls : ''}" style="--c:${k.c}${o.style ? ';' + o.style : ''}" data-cc="${c}"${o.i != null ? ` data-ebi="${o.i}" role="button" tabindex="0"` : ''} aria-label="${esc(k.n)}: ${esc(JOB[c])}"><span class="cx"><i>${FLAT[c]}</i><span>${esc(k.n)}</span></span><b>${esc(k.n)}</b><span class="pan"><span class="win"><img src="${esc(D.art.base + ARTK(c) + D.art.ext)}" alt="" draggable="false" decoding="async"></span><em>${esc(JOB[c])}</em></span>${o.badge ? `<u>${o.badge}</u>` : ''}</div>`;
@@ -5958,7 +5965,7 @@ const EB = (() => {
     const heroUI = !G.heroPick ? '' : G.heroAs ? `<div class="eb-over eb-pick"><div class="eb-card"><h3>🦸 Hero as ${esc(C[G.heroAs].n)}: on who?</h3><div class="eb-row eb-wrap">${s.P.filter(q => G.heroAs === 'f' ? q.out : !q.out && q.pid !== vp && (!'Fk'.includes(G.heroAs) || q.h.length) && (G.heroAs !== 'K' || !(s.kz || {})[q.pid])).map(q => `<button class="btn" data-ebherato="${esc(q.pid)}">${esc(q.name)}</button>`).join('')}</div><button class="btn" data-ebherox>Cancel</button></div></div>`
       : `<div class="eb-over eb-pick"><div class="eb-card"><h3>🦸 Play the Hero as…</h3><p>Any card in this deck except Cut. Then the Hero goes back beside the deck.</p><div class="eb-backs give">${heroAs(s).sort((x, y) => ORDER.indexOf(x) - ORDER.indexOf(y)).map(x => `<button class="eb-bk" data-ebheroas="${x}" aria-label="As ${esc(C[x].n)}">${cardHTML(x, {cls: 'sm'})}</button>`).join('')}</div><button class="btn" data-ebherox>Cancel</button></div></div>`;
     const jt = s.jt && me && s.jt.w.includes(vp) && G.jtSeen !== s.jt.n ? `<div class="eb-over"><div class="eb-card"><h3>🔮 Jathakam</h3><p>${s.jt.at.length > 1 ? 'The two Flops went in at' : 'The Flop went in at'} ${[...s.jt.at].sort((a, b) => a - b).map(i => i === 0 ? '<b>the top</b>' : `<b>spot ${i + 1}</b> from the top`).join(' and ')} (of ${s.jt.L} cards, when it was hidden).</p><p class="dim">Only you know. Cards drawn since then move it closer to the top.</p><button class="btn dark" data-ebjtok>Got it, keep it secret</button></div></div>` : '';
-    const over = s.ph === 'over' ? (() => { const w = P(s, s.win); return `<div class="eb-over win"><div class="eb-card"><div class="eb-trophy">${avHTML(w)}<i class="cr">👑</i></div><h3>🏆 ${esc(w.name)}: last banisa standing!</h3><p class="eb-say">“${esc(say('win', s.fx.n))}”</p>
+    const over = s.ph === 'over' ? (() => { const w = P(s, s.win); return `<div class="eb-over win"><div class="eb-card">${XOK.win ? `<div class="eb-trophy pic"><img class="winart" src="${XOK.win}" alt=""><span class="wav">${avHTML(w)}</span></div>` : `<div class="eb-trophy">${avHTML(w)}<i class="cr">👑</i></div>`}<h3>🏆 ${esc(w.name)}: last banisa standing!</h3><p class="eb-say">“${esc(say('win', s.fx.n))}”</p>
       <div class="eb-row"><a class="btn" href="${esc(wa(`🏆 ${w.name} won Exploding Banisa on GOLA 2027! ${s.P.filter(p => p.out).map(p => p.name).join(', ')} exploded 💥${inClaude() ? '' : ' Play: ' + location.origin + location.pathname + '#banisa'}`))}" target="_blank" rel="noopener">Share</a>${G.host ? '<button class="btn dark" data-ebagain>Play again</button>' : ''}<button class="btn" data-ebmenu>Menu</button></div></div></div>`; })() : '';
     const timer = G.mode === 'online' && s.ph === 'play' && !s.pend && !s.dfz && !s.pick ? `<span class="eb-timer" id="ebtimer"></span>` : '';
     return `<main class="eb-game${myTurn ? ' myturn' : ''}${G.drag ? ' dragging' : ''}"><section class="eb-seatsr${side ? ' u' : ''}" data-k="${k}"><div class="eb-opps">${top.map(seat).join('')}</div>
@@ -5976,7 +5983,7 @@ const EB = (() => {
   const shake = () => { if (!el || RM()) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); clearTimeout(shake.t); shake.t = setTimeout(() => el && el.classList.remove('shake'), 900); };
   const posLabel = (v, L) => v <= 0 ? 'On top: the very next draw 😈' : v >= L ? 'At the bottom' : `${v} card${v > 1 ? 's' : ''} down from the top`;
   function passCover(me) {
-    return `<main class="eb-menu"><section class="eb-box eb-pass"><div class="eb-bigcode">📱</div><h3>Pass the phone to <b>${esc(me ? me.name : '')}</b></h3><p>Everyone else, eyes off the screen.</p><button class="btn dark eb-wide" data-ebshow>I’m ${esc(me ? me.name : '')}: show my cards</button></section>
+    return `<main class="eb-menu"><section class="eb-box eb-pass">${XOK.yt ? `<img class="passart" src="${XOK.yt}" alt="">` : '<div class="eb-bigcode">📱</div>'}<h3>Pass the phone to <b>${esc(me ? me.name : '')}</b></h3><p>Everyone else, eyes off the screen.</p><button class="btn dark eb-wide" data-ebshow>I’m ${esc(me ? me.name : '')}: show my cards</button></section>
       <p class="eb-log">${esc(G.s.log[G.s.log.length - 1] || '')}</p></main>`;
   }
   function paintTimers() {
@@ -6087,7 +6094,7 @@ const EB = (() => {
   });
   // YOUR TURN: a stamp across the table, its own sound and a buzz, once each time the turn reaches you. Never blocks a tap.
   function yourTurn(n) { if (!el || !animNode) return; au('yourturn'); buzz(70); animNode.querySelectorAll('.eb-yt').forEach(x => x.remove());
-    const b = document.createElement('div'); b.className = 'eb-yt'; b.innerHTML = `<b>YOUR TURN</b><small>${n > 1 ? `×${n} turns` : 'play cards, then draw'}</small>`; animNode.appendChild(b); setTimeout(() => b.remove(), 1800); }
+    const b = document.createElement('div'); b.className = 'eb-yt' + (XOK.yt ? ' pic' : ''); b.innerHTML = `${XOK.yt ? `<img class="ytart" src="${XOK.yt}" alt="">` : ''}<b>YOUR TURN</b><small>${n > 1 ? `×${n} turns` : 'play cards, then draw'}</small>`; animNode.appendChild(b); setTimeout(() => b.remove(), 1800); }
   function fxShow(cls, html, ms) { const box = fxNode; if (!box) return; box.className = 'eb-fx on ' + cls; box.innerHTML = html; clearTimeout(animateFx.t); animateFx.t = setTimeout(() => { box.className = 'eb-fx'; box.innerHTML = ''; }, ms); }
   function entryTitles(s) {   // a fresh game opens like a release: tonight's cast walks in to drums and whistles
     G.entry = s.g0; au('entry');
@@ -6129,7 +6136,7 @@ const EB = (() => {
       au(z ? 'z' : 'osave'); fly(src, disc, cardHTML(f.c), {land: '.eb-disc'}); if (z) { parts(disc, 6, () => ico('z'), {c: C.z.c, ang: -1.57, spread: 1.4, d: 150, size: 30, ms: 1400, stagger: 90}); if (back) ring(spot(f.x), '#8FA67E', {to: 4, delay: 500}); } else { ring(disc, '#FFD23F', {to: 6}); parts(disc, 16, spk, {c: '#FFD23F', d: 170, size: 16, ms: 900}); }
       show('fx-stamp fx-small', z ? `<b class="stamp">SEQUEL! 🧟</b><p>${esc(nm)} survived the Flop${back ? `, and ${esc(back.name)} is back` : ''}</p>` : `<b class="stamp">HERO SAVES 🦸</b><p>${esc(nm)} survived the Flop. The Hero goes back beside the deck.</p>`, 1650); }
     else if (f.k === 'defuse') { G.dfzWait = Date.now() + 1700; setTimeout(paint, 1750); au('D'); setTimeout(() => au('cheer'), 450); buzz(40); fly(src, disc, cardHTML('D'), {land: '.eb-disc'}); rainDown(coin, 18, '#FFC21A', {size: 24, ms: 1400, stagger: 40}); show('defuse', `<div class="poster"><small>Day 1 · Worldwide</small><b>₹500 CR</b><small>Gross (trust us)</small></div><p>${esc(nm)} survived with PR</p>${bub('defuse')}`, 1650); }
-    else if (f.k === 'boom') { au('B'); setTimeout(() => au('ooh'), 800); buzz(120); shake(); const at = spot(f.pid) || disc; burst(at, 34); parts(at, 10, puff, {c: '#555', d: 90, size: 46, ms: 1600, rot: 60, s0: .3, s1: 1.6, ease: 'ease-out'}); show('boom', `<b>💥</b><h2>Flop!</h2><p>${nm === 'You' ? 'Your' : esc(nm) + '’s'} banisa exploded</p>${bub('boom')}`, 2600); }
+    else if (f.k === 'boom') { au('B'); setTimeout(() => au('ooh'), 800); buzz(120); shake(); const at = spot(f.pid) || disc; burst(at, 34); parts(at, 10, puff, {c: '#555', d: 90, size: 46, ms: 1600, rot: 60, s0: .3, s1: 1.6, ease: 'ease-out'}); show('boom', `${XOK.out ? `<img class="outart" src="${XOK.out}" alt="">` : '<b>💥</b>'}<h2>Flop!</h2><p>${nm === 'You' ? 'Your' : esc(nm) + '’s'} banisa exploded</p>${bub('boom')}`, 2600); }
     if (s.ph === 'over') { setTimeout(() => { au('win'); const tr = el && el.querySelector('.eb-trophy'); burst(tr, 40); setTimeout(() => burst(el && el.querySelector('.eb-trophy'), 30), 1000); ['#FFD23F', '#E0368C', '#13A8B8', '#F48C06'].forEach((c, i) => setTimeout(() => rainDown(ppr, 14, c, {size: 16, ms: 2200, stagger: 70}), i * 250)); }, 1600); if (G.mode !== 'online' || G.host) store.set('eb:played', store.get('eb:played', 0) + 1); }
     const nowTurn = s.P[s.cur].pid;
   }
