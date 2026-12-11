@@ -1122,6 +1122,18 @@ html.print .grid .tile,html.print .grid .tile .tart,html.print .mfigs,html.print
 .rxb.on{opacity:1}.rxb.pop{animation:ebrx .4s cubic-bezier(.2,1.6,.4,1)}@keyframes ebrx{from{scale:.3}}
 .eb-me{position:relative;display:flex;align-items:baseline;gap:8px;padding:4px 16px 0;flex:none}.eb-me b{font:400 18px GolaMark,sans-serif;color:#FFD23F}.eb-me small{font-size:11.5px;opacity:.8}
 .eb-me .rxb{inset:auto 16px auto auto;top:0;padding:4px 10px;border-radius:12px}
+/* whose turn: the YOU row turns gold on your turn and names who you're waiting for otherwise; the playing seat glows and carries a tag; a stamp pops when the turn reaches you */
+.eb-me.mine{margin:2px 10px 0;padding:5px 10px 5px 8px;border-radius:14px;background:linear-gradient(90deg,#FFD23F,#FFB020);box-shadow:0 0 0 2px #fff9,0 0 18px #FFD23F99;animation:ebturnme 1.1s ease-in-out infinite alternate;align-items:center}
+.eb-me.mine b{color:#2a1650}.eb-me.mine small{color:#2a1650;opacity:1;font-weight:800}.eb-me.mine .yt{font:400 13px/1 GolaMark,sans-serif;letter-spacing:.03em}
+@keyframes ebturnme{to{box-shadow:0 0 0 2px #fff,0 0 28px #FFD23Fcc}}
+.eb-me.wait small{opacity:.9}
+.eb-opp{position:relative}.eb-opp.turn{overflow:visible;border-color:#FFD23F;background:#FFD23F2e;box-shadow:0 0 0 3px #FFD23F66,0 0 16px #FFD23F55;animation:ebturnop 1.2s ease-in-out infinite alternate}
+@keyframes ebturnop{to{box-shadow:0 0 0 3px #FFD23F,0 0 26px #FFD23F99}}
+.eb-opp .tt{position:absolute;top:-8px;left:50%;translate:-50% 0;z-index:6;font:400 10px/1 GolaMark,sans-serif;font-style:normal;letter-spacing:.05em;white-space:nowrap;padding:3px 7px 2px;border-radius:8px;background:#FFD23F;color:#2a1650;box-shadow:0 2px 0 #0006;pointer-events:none}
+.eb-opp.mini .tt{font-size:8.5px;padding:2px 5px 1px;top:-7px}
+.eb-yt{position:absolute;left:50%;top:38%;translate:-50% -50%;display:grid;justify-items:center;gap:4px;padding:14px 26px 12px;border-radius:18px;background:#FFD23F;color:#2a1650;border:3px solid #fff;box-shadow:0 8px 0 #0007,0 0 40px #FFD23Faa;pointer-events:none;rotate:-4deg;animation:ebyt 1.8s cubic-bezier(.2,1.5,.4,1) both}
+.eb-yt b{font:400 clamp(30px,10vw,44px)/1 GolaMark,Bangers,sans-serif;letter-spacing:.04em}.eb-yt small{font:800 13px GolaSans,sans-serif}
+@keyframes ebyt{0%{scale:.3;opacity:0}14%{scale:1.08;opacity:1}22%{scale:1}80%{scale:1;opacity:1}100%{scale:.9;opacity:0}}
 /* the fanned hand */
 .eb-fan{position:relative;flex:none;height:calc(min(104px, 25vw, calc(15.5vh + 4px)) * 1.45 + 46px);margin:0 6px;touch-action:none}
 .eb-fan .ebc{--cw:min(104px, 25vw, calc(15.5vh + 4px));--tw:min(100% - 44px, calc(var(--n) * var(--cw) * .8));position:absolute;bottom:26px;width:var(--cw);height:calc(var(--cw) * 1.45);
@@ -5338,6 +5350,7 @@ const EB = (() => {
       tick: a => tone(a, {f: 1900, d: .04, v: .05, type: 'triangle'}),
       // taking a card off the deck: the slide, the tap
       draw: a => { hiss(a, {d: .14, v: .15, f: 3200, f2: 1100, q: .9}); tone(a, {f: 220, f2: 120, t: .1, d: .09, v: .16}); tone(a, {f: 1320, t: .12, d: .14, v: .03, type: 'triangle'}); },
+      yourturn: a => { tone(a, {f: 784, d: .13, v: .12, type: 'triangle'}); tone(a, {f: 1175, t: .12, d: .26, v: .13, type: 'triangle'}); tone(a, {f: 1568, t: .12, d: .2, v: .04}); wh(a, .08, 2600, .38, .035); },
       cheer: a => { roar(a, 0, 1.7, .09); claps(a, .1, 1.7, .14); wh(a, .05, 2700); wh(a, .5, 2300, .5, .05); },
       whistles: a => { wh(a, 0, 2600, .5); wh(a, .22, 3000, .45, .05); wh(a, .5, 2400, .6); },
       ooh: a => ooh(a),
@@ -5817,6 +5830,9 @@ const EB = (() => {
   }
   function game() {
     const s = G.s, vp = viewer(), me = P(s, vp), curP = s.P[s.cur], ch = s.ch, myTurn = curP.pid === vp && !s.pend && !s.dfz && !s.pick && !ch && s.ph === 'play';
+    const turnMine = !!me && !me.out && curP.pid === vp && s.ph === 'play';   // the turn is yours (even while a card of yours resolves)
+    if (turnMine && G.mode !== 'pass' && !G.ytOn) { G.ytOn = 1; clearTimeout(G.ytT); G.ytT = setTimeout(() => yourTurn(s.turns), 450); }
+    else if (!turnMine && G.ytOn) { G.ytOn = 0; clearTimeout(G.ytT); if (animNode) animNode.querySelectorAll('.eb-yt').forEach(x => x.remove()); }   // the turn moved on: the stamp goes too   // pass-and-play has its own hand-over screen
     if (G.mode === 'pass' && s.ph === 'play' && G.shown !== vp) return passCover(me);
     if (G.sel.length && G.selFor !== vp + ':' + (me ? me.h : '')) G.sel = [];
     const gone = G.mode === 'online' && !G.host && (!G.hostHere || G.lostAt) ? '<p class="eb-warn">📶 The host’s phone went quiet. The room moves to the next phone in a few seconds…</p>' : '';
@@ -5829,9 +5845,9 @@ const EB = (() => {
   // seats round the table, in turn order: the next player sits on your left, then across the top, then down your right
     const mi = s.P.findIndex(p => p.pid === vp), ring = s.P.map((_, k) => s.P[(Math.max(0, mi) + k) % s.P.length]).slice(mi < 0 ? 0 : 1), k = ring.length, mini = k >= 3;
     const zm = ZOM(s), fT = targeting && !armed && sc === 'f';
-    const seat = p => { const pick = targeting && (fT ? p.out : !p.out && p.h.length), st = p.out ? (zm ? (mini ? '💀 out' : '💀 out · keeps cards') : mini ? '💥 out' : 'out') : p.aw ? (mini ? '📵 away' : '📵 away · autopilot') : p.pid === curP.pid ? (mini ? '▶ turn' : 'their turn') : p.bot ? (mini ? '🤖' : '🤖 bot') : (mini ? '' : 'waiting');
+    const seat = p => { const pick = targeting && (fT ? p.out : !p.out && p.h.length), st = p.out ? (zm ? (mini ? '💀 out' : '💀 out · keeps cards') : mini ? '💥 out' : 'out') : p.aw ? (mini ? '📵 away' : '📵 away · autopilot') : p.pid === curP.pid ? (mini ? '▶ playing' : 'playing now') : p.bot ? (mini ? '🤖' : '🤖 bot') : (mini ? '' : 'waiting');
       return `<button class="eb-opp${mini ? ' mini' : ''}${p.out ? ' out' : ''}${p.pid === curP.pid ? ' turn' : ''}${pick ? ' pick' : ''}" data-ebto="${esc(p.pid)}" data-drop="${esc(p.pid)}" ${pick ? '' : 'tabindex="-1"'} aria-label="${esc(p.name)}: ${p.h.length} cards${st ? ', ' + esc(st) : ''}">
-      ${avHTML(p, 'av')}${marks(s, p)}<b>${esc(mini ? p.name.replace(/ Banisa$/, '') : p.name)}</b><small${p.aw && !p.out ? ' class="away"' : ''}>${st}</small>${p.out && !zm ? '' : `<span class="nc" aria-hidden="true">${p.h.length}</span>`}${p.pid === curP.pid && s.turns > 1 ? `<em>×${s.turns}</em>` : ''}${rxSpan(p.pid)}</button>`; };
+      ${avHTML(p, 'av')}${marks(s, p)}<b>${esc(mini ? p.name.replace(/ Banisa$/, '') : p.name)}</b><small${p.aw && !p.out ? ' class="away"' : ''}>${st}</small>${p.out && !zm ? '' : `<span class="nc" aria-hidden="true">${p.h.length}</span>`}${p.pid === curP.pid && s.turns > 1 ? `<em>×${s.turns}</em>` : ''}${p.pid === curP.pid && s.ph === 'play' ? `<i class="tt" aria-hidden="true">${mini ? '▶ PLAYING' : '🎬 PLAYING'}</i>` : ''}${rxSpan(p.pid)}</button>`; };
     const side = k >= 7 ? 2 : k >= 5 ? 1 : 0, left = ring.slice(0, side).reverse(), top = ring.slice(side, k - side), right = ring.slice(k - side);
     const tc = s.disc.slice(-1), L = s.deck.length, bombs = alive(s).length - 1, odds = bombs > 0 && L ? Math.max(1, Math.round(L / bombs)) : 0;
     const risk = odds ? (odds <= 3 ? 'hot' : odds <= 7 ? 'warm' : 'cool') : 'cool';
@@ -5905,7 +5921,7 @@ const EB = (() => {
       ${side ? `<div class="eb-side r">${right.map(seat).join('')}</div>` : ''}</section>
       ${gone}<p class="eb-log" aria-live="polite">${esc(s.log[s.log.length - 1] || '')}${timer}</p>
       <div class="eb-rx">${RX.map((r, k) => `<button data-ebrx="${k}" aria-label="React ${esc(r)}">${esc(r)}</button>`).join('')}</div>
-      <div class="eb-me">${me ? avHTML(me) : ''}<b>${esc(me ? me.name : '')}</b>${me && !me.out ? `<small>${me.bl ? '🧿 blind: tap a card to play it' : me.h.length + (me.h.length === 1 ? ' card' : ' cards') + ' · tap to look, drag to play'}</small>${meMarks(s, me)}` : ''}${rxSpan(vp)}</div>
+      <div class="eb-me${turnMine ? ' mine' : s.ph === 'play' && me && !me.out ? ' wait' : ''}">${me ? avHTML(me) : ''}<b>${esc(me ? me.name : '')}</b>${me && !me.out ? `<small>${turnMine ? `<span class="yt">▶ YOUR TURN${s.turns > 1 ? ` ×${s.turns}` : ''}</span> · ${me.bl ? '🧿 blind: tap a card to play it' : 'play cards, then draw'}` : `${s.ph === 'play' ? `⏳ Waiting for ${esc(curP.name.replace(/ Banisa$/, ''))} · ` : ''}${me.bl ? '🧿 blind' : me.h.length + (me.h.length === 1 ? ' card' : ' cards')}`}</small>${meMarks(s, me)}` : ''}${rxSpan(vp)}</div>
       <section class="eb-fan" data-n="${me ? me.h.length : 0}">${fan}</section><div class="eb-bar">${bar}</div>${peek}${jt}${dfz}${pickUI}${chUI}${heroUI}${askUI}${over}</main>`;
   }
   // root is repainted; the two layers after it never are, so a bot move can't cut an animation short
@@ -5986,6 +6002,9 @@ const EB = (() => {
     4: d => { parts(d, 22, spk, {c: '#FFD23F', d: 160, size: 16, ms: 700}); parts(d, 10, spk, {c: '#FF7A1A', d: 110, size: 12, ms: 600, stagger: 30}); ring(d, '#FFD23F'); shake(); },
     5: d => { parts(d, 7, () => ico(5), {c: C[5].c, ang: -1.57, spread: 2.4, d: 150, fall: 90, size: 30, ms: 1100}); ring(d, C[5].c); }
   };
+  // YOUR TURN: a stamp across the table, its own sound and a buzz, once each time the turn reaches you. Never blocks a tap.
+  function yourTurn(n) { if (!el || !animNode) return; au('yourturn'); buzz(70); animNode.querySelectorAll('.eb-yt').forEach(x => x.remove());
+    const b = document.createElement('div'); b.className = 'eb-yt'; b.innerHTML = `<b>YOUR TURN</b><small>${n > 1 ? `×${n} turns` : 'play cards, then draw'}</small>`; animNode.appendChild(b); setTimeout(() => b.remove(), 1800); }
   function fxShow(cls, html, ms) { const box = fxNode; if (!box) return; box.className = 'eb-fx on ' + cls; box.innerHTML = html; clearTimeout(animateFx.t); animateFx.t = setTimeout(() => { box.className = 'eb-fx'; box.innerHTML = ''; }, ms); }
   function entryTitles(s) {   // a fresh game opens like a release: tonight's cast walks in to drums and whistles
     G.entry = s.g0; au('entry');
