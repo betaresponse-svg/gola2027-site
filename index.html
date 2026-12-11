@@ -1033,7 +1033,18 @@ html.print .grid .tile,html.print .grid .tile .tart,html.print .mfigs,html.print
 
 /* game table */
 .eb-game{flex:1;display:flex;flex-direction:column;min-height:0;max-width:560px;width:100%;margin:0 auto;position:relative}
-.eb-opps{display:flex;gap:8px;overflow-x:auto;padding:4px 12px 6px;scrollbar-width:none;flex:none}
+.eb-seatsr{flex:1 0 auto;min-height:220px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto minmax(150px,1fr)}
+.eb-seatsr>.eb-opps{grid-column:1/-1;grid-row:1}.eb-seatsr>.eb-table{grid-column:2;grid-row:2;margin:2px 12px}.eb-seatsr.u>.eb-table{margin:2px 2px}
+.eb-side{grid-row:2;display:flex;flex-direction:column;justify-content:space-evenly;gap:8px;padding:2px 4px}.eb-side.l{grid-column:1}.eb-side.r{grid-column:3}
+.eb-opps{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 6px;padding:4px 8px 6px;flex:none}
+/* a seat at a big table: face, name, cards in hand */
+.eb-seatsr.u>.eb-opps{flex-wrap:nowrap;gap:4px;padding:4px 4px 6px}
+.eb-opp.mini{display:flex;flex-direction:column;align-items:center;gap:1px;width:min(66px,calc((100vw - 32px) / 5));padding:5px 2px 4px;border-radius:16px 14px 18px 12px/14px 18px 12px 16px;text-align:center}
+.eb-opp.mini .av{width:40px;height:40px;grid-row:auto}
+.eb-opp.mini b{font-size:11px;max-width:100%;line-height:1.15;white-space:normal;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.3em;overflow-wrap:anywhere}
+.eb-opp.mini small{font-size:9.5px;line-height:1.1;min-height:1.1em;white-space:nowrap}
+.eb-opp.mini .nc{position:absolute;top:2px;right:3px;width:19px;height:25px;margin:0;font-size:12px}
+.eb-opp.mini em{top:auto;bottom:20px;left:auto;right:2px;font-size:11px}
 .eb-opp{flex:none;display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:7px;align-items:center;padding:6px 10px 6px 6px;border-radius:8px 14px 6px 16px/14px 6px 16px 8px;border:2px solid #ffffff30;background:#ffffff10;color:#fff;text-align:left;position:relative;overflow:hidden}
 .eb-opp .av{grid-row:1/3;width:34px;height:34px;align-self:center}
 .eb-opp b{font-size:13px;max-width:116px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eb-opp small{font-size:11px;opacity:.8}
@@ -1168,7 +1179,8 @@ html.print .grid .tile,html.print .grid .tile .tart,html.print .mfigs,html.print
 #nov .mtag b{-webkit-text-fill-color:transparent;text-shadow:none;display:inline-block;height:.95em;aspect-ratio:2.084;max-width:min(64vw,320px);overflow:hidden;vertical-align:bottom;background:currentColor;-webkit-mask:url(art/ink/month-nov.webp) right center/contain no-repeat;mask:url(art/ink/month-nov.webp) right center/contain no-repeat}
 #dec .mtag b{-webkit-text-fill-color:transparent;text-shadow:none;display:inline-block;height:.95em;aspect-ratio:1.918;max-width:min(64vw,320px);overflow:hidden;vertical-align:bottom;background:currentColor;-webkit-mask:url(art/ink/month-dec.webp) right center/contain no-repeat;mask:url(art/ink/month-dec.webp) right center/contain no-repeat}
 .logo{white-space:nowrap}
-.logo .mbadge{height:34px;width:auto;max-width:130px;margin:-6px 3px -5px -2px;vertical-align:middle;filter:drop-shadow(0 1px 0 rgba(0,0,0,.35)) drop-shadow(0 0 1.5px rgba(255,255,255,.6))}
+/* no CSS filter here: iPhone Safari draws a filtered image at 1x and stretches it (blurry on a 3x screen). The rim and glow are baked into the picture (tools/add_badges.py). */
+.logo .mbadge{height:42px;width:auto;max-width:150px;margin:-10px 1px -9px -4px;vertical-align:middle}
 .logo.badged .te{display:none}.logo.badged{animation:none}
 .logo .te{-webkit-text-fill-color:transparent;text-shadow:none;display:inline-block;height:1.05em;aspect-ratio:1.734;max-width:min(64vw,320px);overflow:hidden;vertical-align:bottom;background:currentColor;-webkit-mask:url(art/ink/logo-te.webp) left center/contain no-repeat;mask:url(art/ink/logo-te.webp) left center/contain no-repeat}
 .page.cover .te{-webkit-text-fill-color:transparent;text-shadow:none;display:inline-block;height:1em;aspect-ratio:1.734;max-width:min(64vw,320px);overflow:hidden;vertical-align:bottom;background:currentColor;-webkit-mask:url(art/ink/logo-te.webp) center/contain no-repeat;mask:url(art/ink/logo-te.webp) center/contain no-repeat}
@@ -4624,8 +4636,8 @@ const EB = (() => {
     5: {n: 'Interval Samosa', t: 'No power alone. 2 of a kind: pick a face-down card from a banisa. 3 of a kind: name a card and get it if they have it.', c: '#E0368C', i: 'samosa'}
   };
   const VAL = {D: 10, N: 7, A: 6, S: 6, T: 5, U: 5, R: 4, F: 4, 1: 2, 2: 2, 3: 2, 4: 2, 5: 2};
-  const ORDER = 'DNASFRTU12345B', WIN = 4000, TURN_MS = 45000, PICK_MS = 15000, MAXP = 5;
-  const BOTS = [['Darling', 'Prabhas'], ['Icon Star', 'Allu Arjun'], ['Superstar', 'Mahesh Babu'], ['Power Star', 'Pawan Kalyan'], ['Young Tiger', 'Jr NTR'], ['Megastar', 'Chiranjeevi'], ['Balayya', 'Balakrishna'], ['Mass Maharaja', 'Ravi Teja']];
+  const ORDER = 'DNASFRTU12345B', WIN = 4000, TURN_MS = 45000, PICK_MS = 15000, MAXP = 10;
+  const BOTS = [['Darling', 'Prabhas'], ['Icon Star', 'Allu Arjun'], ['Superstar', 'Mahesh Babu'], ['Power Star', 'Pawan Kalyan'], ['Young Tiger', 'Jr NTR'], ['Megastar', 'Chiranjeevi'], ['Balayya', 'Balakrishna'], ['Mass Maharaja', 'Ravi Teja'], ['Mega Power Star', 'Ram Charan'], ['Natural Star', 'Nani'], ['Rowdy', 'Vijay Deverakonda']];
   // ---- your banisa: an original caricature built from parts. Only this short code travels, never a photo. ----
   const SKIN = ['#F2C9A0', '#D9A06F', '#B97A4B', '#8A5532'], SHIRT = ['#FFD23F', '#E5322D', '#13A8B8', '#7C3AED', '#16A34A', '#FF7A1A', '#2563EB', '#F4F1EA'];
   // fan clubs: name shown as the club title only (no star photos), one colour each
@@ -4707,9 +4719,9 @@ const EB = (() => {
     const s = {v: 1, ver: 0, r: (seed >>> 0) || 7, ph: 'play', on: online ? 1 : 0, P: ps.slice(0, MAXP).map(p => ({pid: String(p.pid), name: String(p.name || 'Banisa').slice(0, 22), bot: p.bot ? 1 : 0, hero: String(p.hero || '').slice(0, 24), av: avOK(p.av), h: '', out: 0})),
       deck: '', disc: '', cur: 0, turns: 1, ak: 0, pend: null, dfz: null, pick: null, peek: null, fx: {n: 0}, log: [], win: null, kn: {}, tt: Date.now(), pn: 0, g0: (seed >>> 0) || 7, bg: ((seed >>> 0) || 7) % BGS.length, ivl: 0};
     const n = s.P.length;
-    let pile = shuf(s, 'NNNNNAAAASSSSFFFFRRRRTTTTTUUUU' + '11112222333344445555');
+    let pile = shuf(s, ('NNNNNAAAASSSSFFFFRRRRTTTTTUUUU' + '11112222333344445555').repeat(n > 5 ? 2 : 1));   // 6–10 players: two sets, like the Party Pack
     for (const p of s.P) { p.h = shuf(s, 'D' + pile.slice(0, 7)); pile = pile.slice(7); if (p.bot) s.kn[p.pid] = ''; }
-    s.deck = shuf(s, pile + 'D'.repeat(n <= 4 ? 2 : 1) + 'B'.repeat(n - 1)); s.d0 = s.deck.length;
+    s.deck = shuf(s, pile + 'D'.repeat(n === 5 ? 1 : 2) + 'B'.repeat(n - 1)); s.d0 = s.deck.length;
     s.cur = Math.floor(rnd(s) * n);
     log(s, `${s.P[s.cur].name} ${vb(s.P[s.cur].name, 'goes', 'go')} first. ${n - 1} Disaster Talk${n > 2 ? 's hide' : ' hides'} in the deck.`);
     return s;
@@ -5328,9 +5340,12 @@ const EB = (() => {
     const selC = me ? G.sel.map(i => me.h[i]) : [], sc = selC[0], info = sc ? can(sc, s, me, vp) : null;
     if (G.combo && (!me || !comboOK(G.combo.c, s, me, vp, G.combo.n))) G.combo = null;
     const armed = G.combo, targeting = !!armed || !!(info && info.ok && (info.kind === 'target' || info.kind === 'pair'));
-    const opps = s.P.filter(p => p.pid !== vp).map(p => { const pick = targeting && !p.out && p.h.length;
-      return `<button class="eb-opp${p.out ? ' out' : ''}${p.pid === curP.pid ? ' turn' : ''}${pick ? ' pick' : ''}" data-ebto="${esc(p.pid)}" data-drop="${esc(p.pid)}" ${pick ? '' : 'tabindex="-1"'}>
-      ${avHTML(p, 'av')}<b>${esc(p.name)}</b><small${p.aw && !p.out ? ' class="away"' : ''}>${p.out ? 'out' : p.aw ? '📵 away · autopilot' : p.pid === curP.pid ? 'their turn' : p.bot ? '🤖 bot' : 'waiting'}</small>${p.out ? '' : `<span class="nc" aria-label="${p.h.length} cards">${p.h.length}</span>`}${p.pid === curP.pid && s.turns > 1 ? `<em>×${s.turns}</em>` : ''}${rxSpan(p.pid)}</button>`; }).join('');
+    // seats round the table, in turn order: the next player sits on your left, then across the top, then down your right
+    const mi = s.P.findIndex(p => p.pid === vp), ring = s.P.map((_, k) => s.P[(Math.max(0, mi) + k) % s.P.length]).slice(mi < 0 ? 0 : 1), k = ring.length, mini = k >= 3;
+    const seat = p => { const pick = targeting && !p.out && p.h.length, st = p.out ? (mini ? '💥 out' : 'out') : p.aw ? (mini ? '📵 away' : '📵 away · autopilot') : p.pid === curP.pid ? (mini ? '▶ turn' : 'their turn') : p.bot ? (mini ? '🤖' : '🤖 bot') : (mini ? '' : 'waiting');
+      return `<button class="eb-opp${mini ? ' mini' : ''}${p.out ? ' out' : ''}${p.pid === curP.pid ? ' turn' : ''}${pick ? ' pick' : ''}" data-ebto="${esc(p.pid)}" data-drop="${esc(p.pid)}" ${pick ? '' : 'tabindex="-1"'} aria-label="${esc(p.name)}: ${p.h.length} cards${st ? ', ' + esc(st) : ''}">
+      ${avHTML(p, 'av')}<b>${esc(mini ? p.name.replace(/ Banisa$/, '') : p.name)}</b><small${p.aw && !p.out ? ' class="away"' : ''}>${st}</small>${p.out ? '' : `<span class="nc" aria-hidden="true">${p.h.length}</span>`}${p.pid === curP.pid && s.turns > 1 ? `<em>×${s.turns}</em>` : ''}${rxSpan(p.pid)}</button>`; };
+    const side = k >= 7 ? 2 : k >= 5 ? 1 : 0, left = ring.slice(0, side).reverse(), top = ring.slice(side, k - side), right = ring.slice(k - side);
     const tc = s.disc.slice(-1), L = s.deck.length, bombs = alive(s).length - 1, odds = bombs > 0 && L ? Math.max(1, Math.round(L / bombs)) : 0;
     const risk = odds ? (odds <= 3 ? 'hot' : odds <= 7 ? 'warm' : 'cool') : 'cool';
     const pend = s.pend ? (() => {
@@ -5374,9 +5389,10 @@ const EB = (() => {
     const over = s.ph === 'over' ? (() => { const w = P(s, s.win); return `<div class="eb-over win"><div class="eb-card"><div class="eb-trophy">${avHTML(w)}<i class="cr">👑</i></div><h3>🏆 ${esc(w.name)}: last banisa standing!</h3><p class="eb-say">“${esc(say('win', s.fx.n))}”</p>
       <div class="eb-row"><a class="btn" href="${esc(wa(`🏆 ${w.name} won Exploding Banisa on GOLA 2027! ${s.P.filter(p => p.out).map(p => p.name).join(', ')} exploded 💥${inClaude() ? '' : ' Play: ' + location.origin + location.pathname + '#banisa'}`))}" target="_blank" rel="noopener">Share</a>${G.host ? '<button class="btn dark" data-ebagain>Play again</button>' : ''}<button class="btn" data-ebmenu>Menu</button></div></div></div>`; })() : '';
     const timer = G.mode === 'online' && s.ph === 'play' && !s.pend && !s.dfz && !s.pick ? `<span class="eb-timer" id="ebtimer"></span>` : '';
-    return `<main class="eb-game${myTurn ? ' myturn' : ''}${G.drag ? ' dragging' : ''}"><section class="eb-opps">${opps}</section>
-      <section class="eb-table" data-drop="table"><div class="eb-deckwrap"><button class="eb-deck${myTurn ? ' live' : ''}" data-ebdraw ${myTurn ? '' : 'disabled'} aria-label="Draw a card, ${L} left">${back(L)}</button>${odds ? `<span class="eb-odds ${risk}" title="Chance the next card is a Disaster Talk">💣 1 in ${odds}</span>` : ''}</div>
+    return `<main class="eb-game${myTurn ? ' myturn' : ''}${G.drag ? ' dragging' : ''}"><section class="eb-seatsr${side ? ' u' : ''}" data-k="${k}"><div class="eb-opps">${top.map(seat).join('')}</div>
+      ${side ? `<div class="eb-side l">${left.map(seat).join('')}</div>` : ''}<section class="eb-table" data-drop="table"><div class="eb-deckwrap"><button class="eb-deck${myTurn ? ' live' : ''}" data-ebdraw ${myTurn ? '' : 'disabled'} aria-label="Draw a card, ${L} left">${back(L)}</button>${odds ? `<span class="eb-odds ${risk}" title="Chance the next card is a Disaster Talk">💣 1 in ${odds}</span>` : ''}</div>
         <div class="eb-disc">${tc ? cardHTML(tc, {cls: 'sm'}) : '<div class="ebk empty">discard</div>'}</div></section>
+      ${side ? `<div class="eb-side r">${right.map(seat).join('')}</div>` : ''}</section>
       ${gone}<p class="eb-log" aria-live="polite">${esc(s.log[s.log.length - 1] || '')}${timer}</p>
       <div class="eb-rx">${RX.map((r, k) => `<button data-ebrx="${k}" aria-label="React ${esc(r)}">${esc(r)}</button>`).join('')}</div>
       <div class="eb-me">${me ? avHTML(me) : ''}<b>${esc(me ? me.name : '')}</b>${me && !me.out ? `<small>${me.h.length} cards · tap to look, drag to play</small>` : ''}${rxSpan(vp)}</div>
@@ -5570,7 +5586,7 @@ const EB = (() => {
     if (d.ebpractice != null) { G0.intro = null; store.set('eb:intro', 1); startLocal('bots', [meSeat(), {pid: 'bot0', name: 'Darling Banisa', hero: 'Prabhas', av: avRand('Darling'), bot: 1}]); G.coach = 1; return paint(); }
     if (d.ebx != null) { if (G && G.s && G.s.ph === 'play' && !(onClick.x > Date.now())) { onClick.x = Date.now() + 2500; return toast(G.mode === 'online' ? 'Tap ✕ again to leave the room' : 'Tap ✕ again to close. Your game is saved.', 2400); } return leave(); }
     if (d.ebmenu != null) { if (G && G.net) G.net.close(); clearInterval(tm); G = null; return paint(); }
-    if (d.ebbots) { store.set('eb:bots', Math.max(1, Math.min(4, store.get('eb:bots', 2) + +d.ebbots))); return paint(); }
+    if (d.ebbots) { store.set('eb:bots', Math.max(1, Math.min(MAXP - 1, store.get('eb:bots', 2) + +d.ebbots))); return paint(); }
     if (d.ebplay != null) { const n = store.get('eb:bots', 2), pool = [...BOTS].sort(() => Math.random() - .5).slice(0, n); return startLocal('bots', [meSeat(), ...pool.map(([t, h], i) => ({pid: 'bot' + i, name: t + ' Banisa', hero: h, av: avRand(t), bot: 1}))]); }
     if (d.ebresume != null) { const last = store.get('eb:last', null); if (!last) return; G = {mode: last.mode, host: true, me: myPid, s: last.s, sel: [], seenFx: last.s.fx.n, shown: null, peekSeen: 0, botAt: 0}; loop(); return paint(); }
     if (d.ebpass != null) { let ns = []; try { if (joined()) ns = (D.gangPack.members || []).slice(0, 4).map(m => m.nick).filter(Boolean); } catch (er) {} if (ns.length < 2) ns = [myName(), 'Friend 2', 'Friend 3']; G = {mode: 'pass', setup: 1, names: ns.slice(0, 4)}; return paint(); }
