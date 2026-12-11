@@ -1122,6 +1122,7 @@ html.print .grid .tile,html.print .grid .tile .tart,html.print .mfigs,html.print
 .rxb.on{opacity:1}.rxb.pop{animation:ebrx .4s cubic-bezier(.2,1.6,.4,1)}@keyframes ebrx{from{scale:.3}}
 .eb-me{position:relative;display:flex;align-items:baseline;gap:8px;padding:4px 16px 0;flex:none}.eb-me b{font:400 18px GolaMark,sans-serif;color:#FFD23F}.eb-me small{font-size:11.5px;opacity:.8}
 .eb-me .rxb{inset:auto 16px auto auto;top:0;padding:4px 10px;border-radius:12px}
+.eb-part .emo{display:block;line-height:1;font-style:normal;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
 /* whose turn: the YOU row turns gold on your turn and names who you're waiting for otherwise; the playing seat glows and carries a tag; a stamp pops when the turn reaches you */
 .eb-me.mine{margin:2px 10px 0;padding:5px 10px 5px 8px;border-radius:14px;background:linear-gradient(90deg,#FFD23F,#FFB020);box-shadow:0 0 0 2px #fff9,0 0 18px #FFD23F99;animation:ebturnme 1.1s ease-in-out infinite alternate;align-items:center}
 .eb-me.mine b{color:#2a1650}.eb-me.mine small{color:#2a1650;opacity:1;font-weight:800}.eb-me.mine .yt{font:400 13px/1 GolaMark,sans-serif;letter-spacing:.03em}
@@ -5395,8 +5396,52 @@ const EB = (() => {
       4: a => { for (let i = 0; i < 10; i++) { const t = i * .065 + Math.random() * .05; hiss(a, {t, d: .05, v: .32, type: 'highpass', f: 1500}); tone(a, {f: 220, f2: 60, t, d: .06, v: .12}); } },
       5: a => { [0, .1, .21].forEach(t => hiss(a, {t, d: .07, v: .26, type: 'highpass', f: 2400, q: .7})); tone(a, {f: 330, f2: 520, t: .32, d: .1, v: .06}); }
     };
-    Object.assign(S, {o: S.D, x: S.B, a: S.A, z: S.D, h: S.A, f: S.F, r: S.R, j: S.T, t: S.A, M: S.A, H: S.S, Q: S.S, g: S.R, W: S.R, X: S.R, c: S.R, L: S.flip, Y: S.flip, C: S.U, P: S.T, V: S.T, E: S.T, G: S.T, e: S.T, O: S.T, K: S.F, k: S.F, d: S.N, m: S.pop, v: S.pop, J: S[1], Z: S.D, b: S.B, I: S.B, s: S.pop});   // Part 4 gives every card its own
-    return k => { if (!sfxOn || !S[k]) return; try { const a = actx(); if (a) S[k](a); } catch (e) {} };
+    // Part 4b: every card its own sound (synthesized, original), plus the moments a card resolves
+    const tri = (a, fs, t0, step, d, v) => fs.forEach((f, i) => tone(a, {f, t: t0 + i * step, d, v, type: 'triangle'}));
+    Object.assign(S, {
+      t: a => { tone(a, {f: 1760, d: .08, v: .05, type: 'triangle'}); [[392, 370], [349, 330], [294, 247]].forEach(([f, f2], i) => tone(a, {f, f2, t: .12 + i * .26, d: i === 2 ? .5 : .22, v: .06, type: 'sawtooth', a1: .03})); },   // Troll: wah-wah-waaah + a phone ping
+      M: a => { tri(a, [880, 1109, 1319], 0, .18, .3, .09); for (let i = 0; i < 6; i++) hiss(a, {t: .55 + i * .11, d: .04, v: .14, type: 'lowpass', f: 320}); },   // Marathon: three bells, running feet
+      H: a => { hiss(a, {d: 1, v: .09, type: 'lowpass', f: 700, f2: 260}); tri(a, [523, 659, 784, 1047], .15, .09, .3, .07); },   // Holiday: waves and a ukulele
+      Q: a => { tone(a, {f: 1300, f2: 180, d: .45, v: .05, type: 'sawtooth'}); hiss(a, {d: .45, v: .1, f: 4200, f2: 700, q: 1.5}); [1568, 1319, 1175, 988, 880].forEach((f, i) => tone(a, {f, t: .5 + i * .05, d: .3, v: .05})); },   // Flashback: rewind, harp down
+      g: a => { hiss(a, {d: .35, v: .14, f: 300, f2: 2400, q: 4}); hiss(a, {t: .35, d: .35, v: .14, f: 2400, f2: 300, q: 4}); tone(a, {f: 110, f2: 88, d: .7, v: .06, type: 'triangle'}); },   // Golmaal: a whirlwind
+      P: a => { for (let i = 0; i < 5; i++) hiss(a, {t: i * .11, d: .025, v: .3, type: 'highpass', f: 6000}); tone(a, {f: 2093, t: .58, d: .5, v: .04}); tone(a, {f: 2637, t: .62, d: .45, v: .025}); },   // Preview: five projector clicks, a shimmer
+      V: a => { tone(a, {f: 55, d: 1.1, v: .1, type: 'sawtooth', a1: .02}); tone(a, {f: 82.4, d: 1.05, v: .08, type: 'sawtooth', a1: .02}); hiss(a, {d: 1, v: .14, type: 'lowpass', f: 420}); },   // Trailer: BRAAAM
+      E: a => { [0, .16].forEach(t => hiss(a, {t, d: .12, v: .18, f: 1800, f2: 600, q: 2})); tone(a, {f: 2400, t: .34, d: .03, v: .06, type: 'square'}); },   // Edit: tape scratches, a click
+      G: a => { hiss(a, {d: .05, v: .35, type: 'highpass', f: 4200}); hiss(a, {t: .1, d: .38, v: .2, f: 4000, f2: 1400, q: 1.2}); tone(a, {f: 2200, t: .52, d: .03, v: .06, type: 'square'}); },   // Recut: snip, rip, click
+      e: a => { tone(a, {f: 880, d: .03, v: .08, type: 'square'}); hiss(a, {d: .05, v: .45, type: 'highpass', f: 3000}); tone(a, {f: 180, d: .07, v: .2}); hiss(a, {t: .12, d: .26, v: .1, f: 500, f2: 3200, q: 1}); },   // Reshoot: clapper clack, the rush
+      O: a => { [0, .26].forEach(t => hiss(a, {t, d: .18, v: .16, type: 'highpass', f: 4500})); [1319, 1175, 1319, 1175, 1319].forEach((f, i) => tone(a, {f, t: .55 + i * .06, d: .05, v: .045, type: 'triangle'})); },   // Gossip: psst, psst, a giggle
+      W: a => { tone(a, {f: 220, f2: 900, d: .18, v: .14}); tone(a, {f: 900, f2: 300, t: .18, d: .3, v: .12}); },   // Ulta: boing
+      X: a => { hiss(a, {d: 1.3, v: .35, type: 'lowpass', f: 220}); tone(a, {f: 62, f2: 34, d: 1.1, v: .25}); hiss(a, {t: .15, d: 1.3, v: .06, type: 'highpass', f: 6000}); },   // Washout: thunder and rain
+      L: a => { hiss(a, {d: .36, v: .15, f: 700, f2: 380, q: 2}); tone(a, {f: 140, f2: 70, t: .36, d: .16, v: .26}); },   // Shelve: a drawer slides shut
+      C: a => { hiss(a, {d: .5, v: .15, f: 300, f2: 3000, q: 1}); [523, 659, 784].forEach(f => tone(a, {f, t: .46, d: .45, v: .06, type: 'triangle'})); },   // Comeback: up from under, ta-da
+      Y: a => { [0, .22, .44].forEach(t => tone(a, {f: 1000, t, d: .07, v: .07, type: 'square'})); hiss(a, {t: .66, d: .05, v: .42, type: 'highpass', f: 3500}); },   // Retake: three beeps, clack
+      v: a => { tone(a, {f: 2637, d: .6, v: .06}); tone(a, {f: 3951, d: .4, v: .03}); hiss(a, {t: .1, d: .3, v: .08, f: 2500, q: .5}); tone(a, {f: 196, f2: 247, t: .35, d: .4, v: .05}); },   // Vindu: steel plate, leaf, mmm
+      c: a => { for (let i = 0; i < 6; i++) tone(a, {f: 2000 + i * 280, t: .1 * i + Math.random() * .03, d: .15, v: .05, type: 'triangle'}); tone(a, {f: 400, t: .62, d: .1, v: .08, type: 'square'}); },   // Chanda: coins into the tin
+      K: a => { tone(a, {f: 120, f2: 60, d: .15, v: .3}); hiss(a, {d: .04, v: .2, f: 900}); [523, 784].forEach((f, i) => tone(a, {f, t: .2 + i * .12, d: .25, v: .05, type: 'sawtooth'})); },   // Kabza: flag thunk, trumpet
+      k: a => { [0, .08].forEach(t => { hiss(a, {t, d: .03, v: .5, type: 'highpass', f: 3000}); tone(a, {f: 1800, t, d: .02, v: .05, type: 'square'}); }); tone(a, {f: 4000, f2: 1500, t: .02, d: .2, v: .03}); },   // Leak: camera shutter
+      d: a => { tone(a, {f: 110, d: 1, v: .1}); tone(a, {f: 116, d: 1, v: .08}); tone(a, {f: 1046, t: .1, d: .9, v: .06, type: 'triangle'}); tone(a, {f: 2093, t: .1, d: .6, v: .02}); },   // Drishti: a drone, a temple bell
+      dland: a => { tone(a, {f: 220, f2: 110, d: .5, v: .08, type: 'sawtooth'}); tone(a, {f: 1046, t: .2, d: .7, v: .05, type: 'triangle'}); },
+      m: a => { hiss(a, {d: .7, v: .08, f: 1200, f2: 1500, q: 3}); tone(a, {f: 90, d: .7, v: .05, type: 'square'}); tone(a, {f: 1568, t: .75, d: .3, v: .07, type: 'triangle'}); },   // Remake: the copier, ding
+      J: a => { [0, .12, .24, .42, .54].forEach((t, i) => drum(a, t, i % 2 ? 150 : 90, .38)); wh(a, .3, 2700, .45, .05); claps(a, .2, .7, .1); },   // Jalsa: dhol, whistle, claps
+      Z: a => { tri(a, [523, 659, 784], 0, .12, .25, .09); tone(a, {f: 1047, t: .36, d: .55, v: .1, type: 'triangle'}); tone(a, {f: 523, t: .36, d: .55, v: .05, type: 'sawtooth'}); },   // Kireetam: a royal fanfare
+      b: a => { for (let i = 0; i < 6; i++) hiss(a, {t: Math.random() * .4, d: .03, v: .3, type: 'highpass', f: 3000 + Math.random() * 3000}); tone(a, {f: 70, f2: 45, t: .3, d: .6, v: .2}); },   // Clash: crackle, rumble
+      bclash: a => { hiss(a, {d: .9, v: .45, type: 'lowpass', f: 2000, f2: 100, q: .4}); tone(a, {f: 100, f2: 30, d: .8, v: .4}); ooh(a, .5, 1, .04); },
+      h: a => { tone(a, {f: 330, f2: 262, d: .95, v: .06, a1: .2}); tone(a, {f: 333, f2: 265, d: .95, v: .05, a1: .2}); hiss(a, {d: .95, v: .05, type: 'lowpass', f: 400}); },   // Deyyam: woooo
+      f: a => { tone(a, {f: 1318, d: 1, v: .08, type: 'triangle'}); tone(a, {f: 2636, d: .7, v: .03}); tone(a, {f: 3960, d: .4, v: .015}); },   // Dhaanam: a temple bell
+      r: a => { [392, 330, 392, 330].forEach((f, i) => tone(a, {f, t: i * .12, d: .06, v: .08, type: 'triangle'})); tone(a, {f: 90, t: .52, d: .12, v: .22}); },   // Donga: tiptoe, the sack lands
+      j: a => { for (let i = 0; i < 6; i++) tone(a, {f: [1760, 2217, 2637][i % 3], t: i * .07, d: .6, v: .035}); hiss(a, {d: .6, v: .03, type: 'highpass', f: 8000}); },   // Jathakam: glass chimes
+      z: a => { tone(a, {f: 98, f2: 82, d: .8, v: .07, type: 'sawtooth'}); hiss(a, {d: .6, v: .15, type: 'lowpass', f: 300}); tri(a, [392, 523], .7, .12, .3, .07); },   // Sequel save: a groan from the ground, then ta-da
+      o: a => { [[392, 587], [523, 784]].forEach(([f1, f2], i) => [f1, f2].forEach(f => tone(a, {f, t: i * .3, d: .45 + i * .2, v: .05, type: 'sawtooth', a1: .03}))); wh(a, .4, 2600, .45, .04); },   // Hero: brass, whistle
+      osave: a => { tri(a, [784, 988, 1175, 1568], 0, .08, .4, .08); claps(a, .3, .9, .1); },
+      x: a => { [147, 139, 131].forEach((f, i) => tone(a, {f, t: i * .18, d: .14, v: .07, type: 'sawtooth'})); tone(a, {f: 65, d: .9, v: .1}); },   // the Villain laughs
+      a: a => { hiss(a, {d: .7, v: .2, f: 6000, f2: 300, q: .8}); tone(a, {f: 1200, f2: 100, d: .7, v: .04}); tone(a, {f: 90, f2: 30, t: .7, d: .6, v: .4}); hiss(a, {t: .7, d: .7, v: .3, type: 'lowpass', f: 1500, f2: 90}); },   // Pralayam: meteor, impact
+      imp: a => { [0, .8].forEach(t => { tone(a, {f: 600, f2: 1200, t, d: .4, v: .07}); tone(a, {f: 1200, f2: 600, t: t + .4, d: .4, v: .07}); }); tone(a, {f: 55, d: 1.5, v: .12}); },   // a Disaster goes back face up: the siren
+      s: a => { tone(a, {f: 160, f2: 120, d: .25, v: .1}); [.3, .36].forEach(t => hiss(a, {t, d: .02, v: .3, type: 'highpass', f: 4000})); },   // your Bodyguard, quietly: mm-hm, knuckles
+      I: S.B
+    });
+    const AUL = [], play = k => { if (!sfxOn || !S[k]) return; AUL.push(k); if (AUL.length > 40) AUL.shift(); try { const a = actx(); if (a) S[k](a); } catch (e) {} };
+    play.S = S; play.log = AUL;   // for the tests: the bank, and the last sounds played
+    return play;
   })();
   const ICON = (() => {
     const emo = {bomb: '💣', poster: '📰', cut: '✂️', war: '⚔️', ticket: '🎟️', swap: '🔁', shuffle: '🔀', eye: '👀', milk: '🥛', paper: '🎊', whistle: '😗', cracker: '🧨', samosa: '🥟', back: '💣'};
@@ -5968,7 +6013,7 @@ const EB = (() => {
     q.animate([{transform: `translate(${x - s / 2}px,${y - s / 2}px) scale(.3)`, opacity: .95}, {transform: `translate(${x - s / 2}px,${y - s / 2}px) scale(${o.to || 4})`, opacity: 0}], {duration: o.ms || 650, delay: o.delay || 0, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both'}).onfinish = () => q.remove();
   }
   function big(icon, col, o = {}) {
-    const t = el && el.querySelector(o.at || '.eb-table'), r = rectOf(t); if (RM() || !r || !r.width || !animNode) return; const {x, y} = mid(r), s = o.size || 120, q = document.createElement('i'); q.className = 'eb-big'; q.innerHTML = icon; q.style.setProperty('--c', col); q.style.width = q.style.height = s + 'px'; animNode.appendChild(q);
+    const t = o.el || (el && el.querySelector(o.at || '.eb-table')), r = rectOf(t); if (RM() || !r || !r.width || !animNode) return; const {x, y} = mid(r), s = o.size || 120, q = document.createElement('i'); q.className = 'eb-big'; q.innerHTML = icon; q.style.setProperty('--c', col); q.style.width = q.style.height = s + 'px'; animNode.appendChild(q);
     const at = `translate(${x - s / 2 + (o.dx || 0)}px,${y - s / 2 + (o.dy || 0)}px)`;
     q.animate(o.kf ? o.kf(at) : [{transform: at + ' scale(.2)', opacity: 0}, {transform: at + ' scale(1.12)', opacity: 1, offset: .3}, {transform: at + ' scale(1)', opacity: 1, offset: .75}, {transform: at + ' scale(1.3)', opacity: 0}], {duration: o.ms || 1100, easing: 'ease-out', fill: 'both'}).onfinish = () => q.remove();
   }
@@ -6002,6 +6047,43 @@ const EB = (() => {
     4: d => { parts(d, 22, spk, {c: '#FFD23F', d: 160, size: 16, ms: 700}); parts(d, 10, spk, {c: '#FF7A1A', d: 110, size: 12, ms: 600, stagger: 30}); ring(d, '#FFD23F'); shake(); },
     5: d => { parts(d, 7, () => ico(5), {c: C[5].c, ang: -1.57, spread: 2.4, d: 150, fall: 90, size: 30, ms: 1100}); ring(d, C[5].c); }
   };
+  // Part 4b: the other 35 cards' landings. f is the play event: f.x is the player a card was aimed at.
+  const em = (ch, px = 24) => () => `<b class="emo" style="font-size:${px}px">${ch}</b>`, tgt = f => f && f.x && spot(f.x);
+  const floatUp = (c, at, o = {}) => big(FLAT[c], C[c].c, {at, size: o.size || 100, ms: o.ms || 1300, kf: q => [{transform: q + ` translateY(${o.y0 ?? 40}px) scale(.4)`, opacity: 0}, {transform: q + ' translateY(0) scale(1)', opacity: 1, offset: .35}, {transform: q + ` translateY(${o.y1 ?? -60}px) scale(1.1)`, opacity: 0}]});
+  const spin = (c, at, deg, o = {}) => big(FLAT[c], C[c].c, {at, size: o.size || 104, ms: o.ms || 1100, kf: q => [{transform: q + ' scale(.3) rotate(0deg)', opacity: 0}, {transform: q + ` scale(1) rotate(${deg / 2}deg)`, opacity: 1, offset: .5}, {transform: q + ` scale(1.2) rotate(${deg}deg)`, opacity: 0}]});
+  Object.assign(POWER, {
+    t: (d, f) => { const t = tgt(f) || d; ring(d, C.t.c); big(FLAT.t, C.t.c, {el: t, size: 64, ms: 900}); ring(t, '#FFD23F', {delay: 200}); parts(t, 8, spk, {c: '#FFD23F', d: 80, size: 14, ms: 700}); },
+    M: d => { [0, 220, 440].forEach(t => ring(d, C.M.c, {delay: t})); parts(d, 3, () => ico('M'), {c: C.M.c, d: 120, size: 30, stagger: 220}); },
+    H: d => { ring(d, C.H.c); floatUp('H', '.eb-disc', {ms: 1700, y1: -80}); parts(d, 6, spk, {c: '#FFE58A', ang: -1.57, spread: 1.6, d: 110, size: 12, ms: 1200}); },
+    Q: d => { ring(d, C.Q.c); spin('Q', '.eb-table', -720); },
+    g: () => { const k = el && el.querySelector('.eb-deck'); spin('g', '.eb-deck', 900, {size: 96}); parts(k, 10, () => ico('g'), {c: C.g.c, d: 110, size: 22, rot: 900, ms: 1100}); },
+    P: () => { const k = el && el.querySelector('.eb-deck'); for (let i = 0; i < 5; i++) ring(k, '#fff', {delay: i * 110, to: 3}); floatUp('P', '.eb-deck', {y0: 0, y1: -20, size: 90}); },
+    V: d => { shake(); ring(d, '#fff', {to: 7, ms: 900}); big(FLAT.V, C.V.c, {size: 170, ms: 1300, kf: q => [{transform: q + ' scale(.2)', opacity: 0}, {transform: q + ' scale(1.05)', opacity: 1, offset: .4}, {transform: q + ' scale(1.45)', opacity: 0}]}); },
+    E: () => { const k = el && el.querySelector('.eb-deck'); big(FLAT.E, C.E.c, {at: '.eb-deck', size: 92, ms: 1000, kf: q => [{transform: q + ' translateX(-30px)', opacity: 0}, {transform: q + ' translateX(18px)', opacity: 1, offset: .35}, {transform: q + ' translateX(-12px)', opacity: 1, offset: .65}, {transform: q + ' translateX(0) scale(1.15)', opacity: 0}]}); parts(k, 3, () => ico('E'), {c: C.E.c, d: 70, size: 22, stagger: 120}); },
+    G: () => { const k = el && el.querySelector('.eb-deck'); spin('G', '.eb-deck', 180, {size: 92}); parts(k, 5, () => ico('G'), {c: C.G.c, d: 90, size: 20, stagger: 90}); },
+    e: () => { const k = el && el.querySelector('.eb-deck'); ring(k, '#E0301E'); big(FLAT.e, C.e.c, {at: '.eb-deck', size: 104, ms: 800, kf: q => [{transform: q + ' scaleY(1) rotate(-12deg)', opacity: 0}, {transform: q + ' scaleY(.25) rotate(0deg)', opacity: 1, offset: .3}, {transform: q + ' scaleY(1)', opacity: 1, offset: .55}, {transform: q + ' scale(1.2)', opacity: 0}]}); },
+    O: (d, f) => { parts(d, 5, em('💬', 22), {ang: -1.2, spread: 1.4, d: 140, ms: 1100, stagger: 80, rot: 40}); const nx = G && G.s && G.s.P[G.s.cur]; const t = (f && f.x && spot(f.x)) || (nx && spot(nx.pid)); if (t) ring(t, C.O.c, {delay: 500}); },
+    W: () => { spin('W', '.eb-deck', 180, {size: 100, ms: 900}); ring(el && el.querySelector('.eb-deck'), C.W.c); },
+    X: d => { shake(); ring(d, C.X.c, {to: 6}); rainDown(em('💧', 20), 26, C.X.c, {ms: 1300, stagger: 30, size: 20}); },
+    L: () => { big(FLAT.L, C.L.c, {at: '.eb-deck', size: 96, ms: 1000, kf: q => [{transform: q + ' translateY(-70px)', opacity: 0}, {transform: q + ' translateY(-20px)', opacity: 1, offset: .4}, {transform: q + ' translateY(30px) scale(.6)', opacity: 0}]}); },
+    C: () => { floatUp('C', '.eb-deck', {y0: 70, y1: -50}); ring(el && el.querySelector('.eb-deck'), C.C.c, {delay: 350}); },
+    Y: () => { const k = el && el.querySelector('.eb-deck'); [0, 220].forEach(t => ring(k, C.Y.c, {delay: t})); floatUp('Y', '.eb-deck', {y0: 0, y1: -30, size: 90}); },
+    v: d => { parts(d, 8, em('🍃', 20), {ang: -1.57, spread: 2.2, d: 150, ms: 1300, rot: 200}); if (el) el.querySelectorAll('.eb-opp:not(.out)').forEach((x, i) => ring(x, C.v.c, {delay: 200 + i * 60, to: 2.5})); },
+    c: () => { const k = el && el.querySelector('.eb-deck'); parts(k, 9, coin, {c: '#FFC21A', ang: 1.57, spread: .9, d: 40, fall: 30, jy: -110, jx: 60, size: 22, ms: 900, stagger: 70}); ring(k, C.c.c, {delay: 500}); },
+    K: (d, f) => { const t = tgt(f) || d; big(FLAT.K, C.K.c, {el: t, size: 80, ms: 1000, kf: q => [{transform: q + ' translateY(-90px) rotate(-20deg)', opacity: 0}, {transform: q + ' translateY(0) rotate(0)', opacity: 1, offset: .4}, {transform: q + ' scale(1.2)', opacity: 0}]}); ring(t, C.K.c, {delay: 380}); },
+    k: (d, f) => { const t = tgt(f) || d; ring(t, '#fff', {to: 6, ms: 500}); big(FLAT.k, C.k.c, {el: t, size: 70, ms: 800}); parts(t, 6, spk, {c: '#fff', d: 80, size: 14, ms: 500}); },
+    d: (d, f) => { const t = tgt(f) || d; ring(t, '#8E2BB5', {to: 5, ms: 900}); big(FLAT.d, C.d.c, {el: t, size: 76, ms: 1200}); parts(t, 5, em('🧿', 18), {d: 70, ms: 1000}); },
+    m: d => { ring(d, C.m.c); parts(d, 3, () => ico('m'), {c: C.m.c, ang: -1.57, spread: 1.8, d: 120, size: 32, stagger: 160, rot: 30}); },
+    J: d => { ring(d, C.J.c); rainDown(k => ico('12345'[k % 5]), 18, C[1].c, {size: 26, ms: 1500, stagger: 40}); },
+    Z: (d, f) => { const t = spot(f && f.pid) || d; big(FLAT.Z, C.Z.c, {el: t, size: 72, ms: 1300, kf: q => [{transform: q + ' translateY(-100px) scale(.6)', opacity: 0}, {transform: q + ' translateY(-20px) scale(1)', opacity: 1, offset: .45}, {transform: q + ' translateY(-28px) scale(1.1)', opacity: 0}]}); parts(t, 10, spk, {c: '#FFD23F', d: 90, size: 14, ms: 800}); },
+    b: () => { [-1, 1].forEach(sd => big(FLAT.b, C.b.c, {size: 100, ms: 800, kf: q => [{transform: q + ` translateX(${-sd * 140}px) rotate(${-sd * 25}deg)`, opacity: 0}, {transform: q + ` translateX(${-sd * 10}px) rotate(0deg)`, opacity: 1, offset: .55}, {transform: q + ` translateX(${sd * 20}px) scale(1.2)`, opacity: 0}]})); setTimeout(() => { const t = el && el.querySelector('.eb-table'); ring(t, '#fff', {to: 5}); parts(t, 12, spk, {c: '#7DD3FC', d: 150, size: 14}); }, 420); },
+    h: d => { parts(d, 5, () => ico('h'), {c: '#DDEBF7', ang: -1.57, spread: 1.6, d: 170, size: 48, s0: .6, s1: 1.25, ms: 1900, stagger: 140, rot: 30, ease: 'ease-out'}); ring(d, C.h.c); },
+    f: (d, f) => { const t = tgt(f); ring(d, C.f.c); if (t) { parts(t, 6, () => ico('f'), {c: C.f.c, d: 70, size: 22, ms: 900}); ring(t, '#FFD23F', {delay: 250}); } else parts(d, 6, () => ico('f'), {c: C.f.c, d: 110, size: 24}); },
+    r: () => { big(FLAT.r, C.r.c, {size: 90, ms: 1000, kf: q => [{transform: q + ' translateX(-170px)', opacity: 0}, {transform: q + ' translateX(0) rotate(-6deg)', opacity: 1, offset: .5}, {transform: q + ' translateX(170px) rotate(6deg)', opacity: 0}]}); },
+    j: () => { const k = el && el.querySelector('.eb-deck'); big(FLAT.j, C.j.c, {at: '.eb-deck', size: 100, ms: 1300, kf: q => [{transform: q + ' scale(.5)', opacity: 0}, {transform: q + ' scale(1.05)', opacity: 1, offset: .3}, {transform: q + ' scale(.95)', opacity: 1, offset: .6}, {transform: q + ' scale(1.25)', opacity: 0}]}); ring(k, '#A855F7', {delay: 200, to: 3}); },
+    o: d => { ring(d, '#FFD23F', {to: 6}); parts(d, 16, spk, {c: '#FFD23F', d: 170, size: 16, ms: 900}); floatUp('o', '.eb-disc', {y0: 20, y1: -40, size: 110}); },
+    a: () => { shake(); big(FLAT.a, C.a.c, {size: 110, ms: 900, kf: q => [{transform: q + ' translate(160px,-200px) scale(.5)', opacity: 0}, {transform: q + ' translate(0,0) scale(1)', opacity: 1, offset: .7}, {transform: q + ' scale(1.5)', opacity: 0}]}); setTimeout(() => burst(el && el.querySelector('.eb-table'), 30), 600); }
+  });
   // YOUR TURN: a stamp across the table, its own sound and a buzz, once each time the turn reaches you. Never blocks a tap.
   function yourTurn(n) { if (!el || !animNode) return; au('yourturn'); buzz(70); animNode.querySelectorAll('.eb-yt').forEach(x => x.remove());
     const b = document.createElement('div'); b.className = 'eb-yt'; b.innerHTML = `<b>YOUR TURN</b><small>${n > 1 ? `×${n} turns` : 'play cards, then draw'}</small>`; animNode.appendChild(b); setTimeout(() => b.remove(), 1800); }
@@ -6025,22 +6107,30 @@ const EB = (() => {
     const src = f.pid === vp && G.lastRect && Date.now() - G.lastRectAt < 4000 ? G.lastRect : spot(f.pid);
     const pc = c => (C[c] || C.B).c;
     if (f.k === 'draw' && f.v === 'U') { au('Uland'); show('fx-stamp fx-small', `<b class="stamp">CLIMAX FIRST 🎬</b><p>${esc(nm)} drew from the bottom</p>`, 1100); }
+    if (f.k === 'draw' && f.c === 'B' && f.pid === vp && P(s, vp) && P(s, vp).h.includes('s')) setTimeout(() => { au('s'); show('fx-stamp fx-small', '<b class="stamp">BODYGUARD 🕴️</b><p>He’s quietly holding that Flop for you. Lose him and it goes off.</p>', 1800); }, 500);
     if (f.k === 'draw') { au('draw'); fly(deck, spot(f.pid), f.pid === vp ? cardHTML(f.c) : back(), {ms: 480, r0: 0, after: () => { if (f.pid !== vp) { const ch = spot(f.pid); if (ch && ch.isConnected) { ch.classList.remove('bump'); void ch.offsetWidth; ch.classList.add('bump'); } plus(ch, '+1'); } }}); }
     else if (f.k === 'play') { const combo = f.v === 'pair' || f.v === 'trio', theatre = '12345'.includes(f.c); au(combo && !theatre ? 'steal' : f.c); setTimeout(() => au('slam'), 420);
-      fly(src, disc, cardHTML(f.c), {land: '.eb-disc', after: () => { const dd = el && el.querySelector('.eb-disc'); if (combo && !theatre) { ring(dd, C[f.c].c); parts(dd, f.v === 'trio' ? 9 : 6, () => FLAT[f.c], {c: C[f.c].c, d: 130, size: 28}); } else if (POWER[f.c]) POWER[f.c](dd); }}); }
+      fly(src, disc, cardHTML(f.c), {land: '.eb-disc', after: () => { const dd = el && el.querySelector('.eb-disc'); if (combo && !theatre) { ring(dd, C[f.c].c); parts(dd, f.v === 'trio' ? 9 : 6, () => FLAT[f.c], {c: C[f.c].c, d: 130, size: 28}); } else if (POWER[f.c]) POWER[f.c](dd, f); }}); }
     else if (f.k === 'miss') { au('ooh'); show('fx-stamp fx-small', `<b class="stamp">NOT THERE 🤷</b><p>${esc(f.x && P(s, f.x) ? P(s, f.x).name : '')} had no ${esc(C[f.c] ? C[f.c].n : 'such card')}</p>`, 1400); }
     else if (f.k === 'nope') { au('N'); if (s.pend && s.pend.nopes.length >= 2) setTimeout(() => au('whistles'), 350); buzz(30); const cut = s.pend && s.pend.nopes.length % 2 === 1 ? s.pend.c[0] : null; fly(src, disc, cardHTML('N'), {land: '.eb-disc', ms: 380, after: () => snip(el && el.querySelector('.eb-disc'), cut)}); show('fx-stamp', `<b class="stamp">CENSOR CUT ✂️</b><p>${esc(nm)}</p>${bub('nope')}`, 1300); }
     else if (f.k === 'war') { au('Aland'); if (s.turns >= 4) setTimeout(() => au('whistles'), 450); shake(); const t = el.querySelector('.eb-table'); big(FLAT.A, pc('A'), {size: 110, dx: -120, ms: 700, kf: at => [{transform: at + ' translateX(-60px) rotate(-30deg)', opacity: 0}, {transform: at + ' translateX(110px) rotate(10deg)', opacity: 1, offset: .55}, {transform: at + ' translateX(90px) scale(1.2)', opacity: 0}]}); big(FLAT.A, pc('A'), {size: 110, dx: 120, ms: 700, kf: at => [{transform: at + ' translateX(60px) scaleX(-1) rotate(-30deg)', opacity: 0}, {transform: at + ' translateX(-110px) scaleX(-1) rotate(10deg)', opacity: 1, offset: .55}, {transform: at + ' translateX(-90px) scaleX(-1) scale(1.2)', opacity: 0}]}); setTimeout(() => { ring(t, '#fff', {to: 6}); parts(t, 14, spk, {c: '#FFD23F', d: 170, size: 16}); }, 380); setTimeout(() => show('fx-stamp war', `<b class="stamp">FAN WAR ⚔️</b><p>${esc(nm)} must draw ${s.turns}×</p>${f.x && P(s, f.x) && P(s, f.x).bot ? `<p class="eb-say">${esc(P(s, f.x).name)}: “${esc(say('war', f.n))}”</p>` : ''}`, 1500), 450); }
+    else if (f.k === 'clash' && f.c === 'b') { au('bclash'); buzz(90); shake(); const v = spot(f.x) || disc; burst(v, 30); ring(v, C.b.c, {to: 6}); show('fx-stamp war', `<b class="stamp">CLASH ⚡</b><p>${esc(nm)} vs ${esc(f.x && P(s, f.x) ? P(s, f.x).name : '')}</p>`, 1500); }
+    else if (f.k === 'clash') { au('a'); setTimeout(() => au('x'), 900); shake(); const v = spot(f.x); if (v) { ring(v, '#7F1D1D', {to: 5, delay: 600}); parts(v, 6, () => ico('x'), {c: C.x.c, d: 80, size: 24, ms: 1000}); } show('fx-stamp war', `<b class="stamp">PRALAYAM 💥</b><p>😈 The Villain goes to ${esc(f.x && P(s, f.x) ? (f.x === vp ? 'YOU' : P(s, f.x).name) : '…')}</p>`, 1700); }
+    else if (f.k === 'blind') { if (f.c === 'd') { au('dland'); const t = spot(f.pid); ring(t, '#8E2BB5', {to: 4}); parts(t, 5, em('🧿', 18), {d: 70, ms: 1000}); show('fx-stamp fx-small', `<b class="stamp">DRISHTI 🧿</b><p>${f.pid === vp ? 'You play' : esc(nm) + ' plays'} blind until ${f.pid === vp ? 'you draw' : 'they draw'}</p>`, 1500); } else { au('dland'); show('fx-stamp fx-small', `<b class="stamp">BLIND 🧿</b><p>${esc(C[f.c] ? C[f.c].n : 'That card')} can’t be played now</p>`, 1300); } }
+    else if (f.k === 'leak') { au('k'); const t = spot(f.pid); ring(t, '#fff', {to: 6, ms: 500}); parts(t, 6, spk, {c: '#fff', d: 80, size: 14, ms: 500}); show('fx-stamp fx-small', `<b class="stamp">LEAKED 📸</b><p>${f.pid === vp ? 'Your' : esc(nm) + '’s'} ${esc(C[f.c] ? C[f.c].n : 'card')} is out for everyone to see</p>`, 1500); }
+    else if (f.k === 'imp') { au('imp'); buzz(60); shake(); ring(deck, '#E0301E', {to: 5, ms: 900}); ring(deck, '#E0301E', {to: 5, ms: 900, delay: 800}); show('fx-stamp war', `<b class="stamp">DISASTER ☢️</b><p>It goes back face up. Whoever draws it is out, PR or not.</p>`, 1800); }
     else if (f.k === 'skip') { au('Sland'); show('night', `<i class="moon">${FLAT.S}</i><p>${esc(nm)} ${nm === 'You' ? 'are' : 'is'} at the 1 AM show. No draw!</p>`, 1300); }
     else if (f.k === 'shuffle') { au('Rland'); deck?.classList.add('shuf'); big(FLAT.R, pc('R'), {at: '.eb-deck', size: 100, ms: 900, kf: at => [{transform: at + ' rotate(0deg)', opacity: 0}, {transform: at + ' rotate(-360deg)', opacity: 1, offset: .5}, {transform: at + ' rotate(-720deg) scale(1.2)', opacity: 0}]}); }
     else if (f.k === 'peek') { au('Tland'); if (f.pid !== vp) show('peek', `<i class="moon" style="--c:#16A34A">${FLAT.T}</i><p>${esc(nm)} got a spoiler 👀</p>`, 1100); }
     else if (f.k === 'steal' || f.k === 'give') { au(f.k === 'give' ? 'Fland' : 'steal'); const ck = G.mode === 'pass' && !f.t3 ? null : cue(f, vp); if (ck) setTimeout(() => au(ck), 500); const thief = spot(f.pid), via = f.k === 'give' ? 'F' : f.v; fly(spot(f.x), thief, f.pid === vp || f.x === vp ? cardHTML(f.c) : back(), {ms: 650, after: () => via && FLAT[via] && parts(spot(f.pid), 6, () => FLAT[via], {c: pc(via), d: 70, size: 22})}); const xn = f.x && P(s, f.x) ? P(s, f.x).name : '';
       show('fx-stamp fx-small', f.pid === vp ? `<b class="stamp">YOU GOT</b><div class="eb-reveal">${cardHTML(f.c, {cls: 'sm'})}</div><p>from ${esc(xn)}${f.c === 'D' ? ' — a spare life! 🎉' : ''}</p>` : f.x === vp ? `<b class="stamp">${f.k === 'give' ? 'HANDED OVER' : 'STOLEN! 🫳'}</b><div class="eb-reveal">${cardHTML(f.c, {cls: 'sm'})}</div><p>${esc(nm)} took your card</p>${bub('steal')}` : `<b class="stamp">${f.k === 'give' ? 'TICKET ADJUST 🎫' : 'STOLEN! 🫳'}</b><p>${esc(nm)} got a card from ${esc(xn)}</p>${bub('steal')}`, f.pid === vp || f.x === vp ? 1800 : 1300); }
+    else if (f.k === 'defuse' && (f.c === 'z' || f.c === 'o')) { G.dfzWait = Date.now() + 1700; setTimeout(paint, 1750); buzz(40); const z = f.c === 'z', back = z && f.x && P(s, f.x);
+      au(z ? 'z' : 'osave'); fly(src, disc, cardHTML(f.c), {land: '.eb-disc'}); if (z) { parts(disc, 6, () => ico('z'), {c: C.z.c, ang: -1.57, spread: 1.4, d: 150, size: 30, ms: 1400, stagger: 90}); if (back) ring(spot(f.x), '#8FA67E', {to: 4, delay: 500}); } else { ring(disc, '#FFD23F', {to: 6}); parts(disc, 16, spk, {c: '#FFD23F', d: 170, size: 16, ms: 900}); }
+      show('fx-stamp fx-small', z ? `<b class="stamp">SEQUEL! 🧟</b><p>${esc(nm)} survived the Flop${back ? `, and ${esc(back.name)} is back` : ''}</p>` : `<b class="stamp">HERO SAVES 🦸</b><p>${esc(nm)} survived the Flop. The Hero goes back beside the deck.</p>`, 1650); }
     else if (f.k === 'defuse') { G.dfzWait = Date.now() + 1700; setTimeout(paint, 1750); au('D'); setTimeout(() => au('cheer'), 450); buzz(40); fly(src, disc, cardHTML('D'), {land: '.eb-disc'}); rainDown(coin, 18, '#FFC21A', {size: 24, ms: 1400, stagger: 40}); show('defuse', `<div class="poster"><small>Day 1 · Worldwide</small><b>₹500 CR</b><small>Gross (trust us)</small></div><p>${esc(nm)} survived with PR</p>${bub('defuse')}`, 1650); }
     else if (f.k === 'boom') { au('B'); setTimeout(() => au('ooh'), 800); buzz(120); shake(); const at = spot(f.pid) || disc; burst(at, 34); parts(at, 10, puff, {c: '#555', d: 90, size: 46, ms: 1600, rot: 60, s0: .3, s1: 1.6, ease: 'ease-out'}); show('boom', `<b>💥</b><h2>Flop!</h2><p>${nm === 'You' ? 'Your' : esc(nm) + '’s'} banisa exploded</p>${bub('boom')}`, 2600); }
     if (s.ph === 'over') { setTimeout(() => { au('win'); const tr = el && el.querySelector('.eb-trophy'); burst(tr, 40); setTimeout(() => burst(el && el.querySelector('.eb-trophy'), 30), 1000); ['#FFD23F', '#E0368C', '#13A8B8', '#F48C06'].forEach((c, i) => setTimeout(() => rainDown(ppr, 14, c, {size: 16, ms: 2200, stagger: 70}), i * 250)); }, 1600); if (G.mode !== 'online' || G.host) store.set('eb:played', store.get('eb:played', 0) + 1); }
     const nowTurn = s.P[s.cur].pid;
-    if (s.ph === 'play' && nowTurn === vp && !s.pend && !s.dfz && prevTurn && prevTurn.split(':')[0] !== vp && G.mode !== 'pass') { buzz(20); au('turn'); show('yourturn', '<b class="stamp turn">YOUR TURN</b>', 900); }
   }
   // reactions: shown as a bubble on the sender's chip; sent to the room through presence
   const rxSpan = pid => { const r = G && G.rxShow && G.rxShow[pid], on = r && r.until > Date.now(); return `<span class="rxb${on ? ' on' : ''}" data-rxfor="${esc(pid)}">${on ? esc(RX[r.k]) : ''}</span>`; };
@@ -6175,7 +6265,7 @@ const EB = (() => {
     if (d.ebplace) { const v = d.ebplace === 'slider' ? +(el.querySelector('#ebpos') || {}).value || 0 : +d.ebplace; G.pos = 0; return act({t: 'place', pos: v}); }
   }
   document.addEventListener('input', e => { if (e.target && e.target.id === 'ebpos' && G && G.s) { G.pos = +e.target.value; const l = el && el.querySelector('#ebposl'); if (l) l.textContent = posLabel(G.pos, G.s.deck.length); } });
-  return {open, join: code => { open(); return online(code, false); }, icon: k => k === 'bomb' ? FLAT.B : ICON(k), _t: {newGame, apply, tick, bot, C, DECKS, deckCount, can, cue, g: () => G, paint: () => paint(), art: () => D && D.art ? D.art.available : null, FUN}};
+  return {open, join: code => { open(); return online(code, false); }, icon: k => k === 'bomb' ? FLAT.B : ICON(k), _t: {newGame, apply, tick, bot, C, DECKS, deckCount, can, cue, g: () => G, paint: () => paint(), art: () => D && D.art ? D.art.available : null, FUN, au, POWER}};
 })();
 window.__eb = EB._t;
 
