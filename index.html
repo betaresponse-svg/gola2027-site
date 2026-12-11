@@ -1137,6 +1137,9 @@ html.print .grid .tile,html.print .grid .tile .tart,html.print .mfigs,html.print
 .eb-yt b{font:400 clamp(30px,10vw,44px)/1 GolaMark,Bangers,sans-serif;letter-spacing:.04em}.eb-yt small{font:800 13px GolaSans,sans-serif}
 .eb-yt.pic{padding-top:4px}.eb-yt .ytart{display:block;width:min(40vw,156px);height:auto;margin:-104px 0 -2px;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 6px 0 #0006)}
 #eb .eb-pass .passart{display:block;width:min(44vw,170px);height:auto;margin:0 auto 6px;filter:drop-shadow(0 6px 0 #0004)}
+.eb-fx.ivl .ivlart{display:block;width:min(54vw,230px);height:auto;margin:0 auto 6px;animation:ebpop .45s cubic-bezier(.2,1.6,.4,1);filter:drop-shadow(0 8px 0 #0006)}.eb-fx.ivl .ivlart+.stamp{margin-bottom:12px}
+#eb .eb-lobby .waitart{display:block;height:min(20vh,150px);width:auto;margin:-4px auto 2px;filter:drop-shadow(0 5px 0 #0004)}
+#shb .castart{display:block;height:min(24vh,170px);width:auto;margin:-6px auto 4px}
 .eb-fx.boom>img.outart{display:block;width:min(56vw,230px);height:auto;margin:0 auto -4px;animation:ebpop .4s cubic-bezier(.2,1.6,.4,1);filter:drop-shadow(0 8px 0 #0006)}
 #eb .eb-trophy.pic{display:block;position:relative;width:fit-content;margin:0 auto 2px;font-size:inherit}#eb .eb-trophy.pic .winart{display:block;height:min(34vh,240px);width:auto;animation:ebpop .6s cubic-bezier(.2,1.6,.4,1)}
 #eb .eb-trophy.pic .wav{position:absolute;right:-10px;bottom:12%}#eb .eb-trophy.pic .ebav{width:56px;height:56px;box-shadow:0 0 0 3px var(--fc),0 0 0 6px #F48C06,0 0 18px 6px #FFD23F88;animation:ebpop .5s .35s both cubic-bezier(.2,1.6,.4,1)}
@@ -1954,6 +1957,7 @@ function flipTo(i) {
 
 function openSheet(html, accent) {
   shb.innerHTML = html; sheet.hidden = false;
+  shb.querySelectorAll('img[data-drop]').forEach(i => i.addEventListener('error', () => i.remove(), {once: true}));   // a drawing that can't load just isn't there
   if (accent) sheet.style.setProperty('--hl', accent);
   requestAnimationFrame(() => { sheet.classList.add('on'); scrim.classList.add('on'); const x = sheet.querySelector('.x'); if (x) x.focus(); });
 }
@@ -2268,7 +2272,7 @@ function castSheet() {
   const chip = (type, name, val, label, on) => `<label class="pick"><input type="${type}" name="${name}" value="${esc(val)}"${on ? ' checked' : ''}><span>${esc(label)}</span></label>`;
   const [bm, bd] = (me.birthday || store.get('dob', '') || '-').split('-'), v = k => esc(me[k] || '');
   openSheet(`<div class="shd"><h2 id="sht">🎬 Casting call<span class="te">మీ వివరాలు</span></h2><button class="x" aria-label="Close">×</button></div>
-  <p class="sub">Tell the director who you are. Your birthday becomes a release day: hero entry, mass poster and a personal birthday pack. Saved on this phone; your gangs get your card, encrypted with the gang code.</p>
+  ${artOK('gola-casting') ? '<img class="castart" src="art/gola-casting.webp" alt="" decoding="async" data-drop>' : ''}<p class="sub">Tell the director who you are. Your birthday becomes a release day: hero entry, mass poster and a personal birthday pack. Saved on this phone; your gangs get your card, encrypted with the gang code.</p>
   ${inClaude() || !(meGet() || gangsList().length) ? '' : `<div class="tools" style="margin:0 0 10px"><button type="button" class="btn" data-gangs>👥 Your gangs (${gangsList().length})</button></div>`}
   <form data-cast autocomplete="off" novalidate>
     ${vault ? `<div class="ticket"><b>🎟️ ADMIT ONE · ${esc(gp.groupName.toUpperCase())}</b><span>You're invited. ${gp.memberCount} cast members are waiting; lock your profile to meet them.</span></div>`
@@ -5687,7 +5691,7 @@ const EB = (() => {
   // the picture has loaded (ARTOK), so a slow or missing file leaves the icon card, never an empty frame. Tiny (xs) cards always stay icons.
   const ARTK = c => 'ebc-' + (C[c] || C.B).n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const ARTOK = new Set(), ARTREQ = new Set(); let artT = 0, LOGOOK = 0, LOGOREQ = 0;
-  const XA = {yt: 'eb-yourturn', win: 'eb-winner', out: 'eb-out'}, XOK = {};   // moment drawings: your turn, the winner, blown up
+  const XA = {yt: 'eb-yourturn', win: 'eb-winner', out: 'eb-out', ivl: 'eb-interval', wait: 'eb-waiting'}, XOK = {};   // moment drawings: your turn, the winner, blown up, interval, waiting room
   const artLater = () => { clearTimeout(artT); artT = setTimeout(() => { if (el && el.classList.contains('on')) paint(); }, 80); };
   const preArt = dk => { if (!LOGOREQ) { LOGOREQ = 1; const lg = new Image(); lg.onload = () => { LOGOOK = 1; artLater(); }; lg.src = 'art/ebk-logo.webp';   // the గోల back
       for (const [k, f] of Object.entries(XA)) { const im = new Image(); im.decoding = 'async'; im.onload = () => { XOK[k] = 'art/' + f + '.webp'; artLater(); }; im.src = 'art/' + f + '.webp'; } }
@@ -5856,7 +5860,7 @@ const EB = (() => {
   function lobby() {
     const seats = G.seats || [], link = roomLink(G.code);
     const share = `🎬💣 Exploding Banisa! Join my room ${G.code}${link ? ': ' + link : ' (Open GOLA → Games → Exploding Banisa → Join)'}`;
-    return `<main class="eb-menu"><section class="eb-box eb-lobby"><h3>${G.host ? 'Your room' : 'Joining room'}</h3>
+    return `<main class="eb-menu"><section class="eb-box eb-lobby">${XOK.wait ? `<img class="waitart" src="${XOK.wait}" alt="">` : ''}<h3>${G.host ? 'Your room' : 'Joining room'}</h3>
       <div class="eb-bigcode">${esc(G.code)}</div>${G.netFail ? '' : `<p class="eb-lab">Deck</p>${deckPick(G.host ? (G.dk || myDeck()) : (G.dk || 'classic'), G.host)}`}
       ${G.status ? `<p class="eb-warn">${esc(G.status)}</p>` : ''}${G.netFail && inClaude() ? `<a class="btn dark eb-wide" href="${WEB}#banisa-${esc(String(G.code || '').toLowerCase())}" target="_blank" rel="noopener">Open this room on the GOLA web link ↗</a>` : ''}
       ${G.netFail ? '' : `<ol class="eb-seats">${seats.map(x => `<li>${avHTML(x)}<span>${esc(x.name)}${x.bot ? ' 🤖' : ''}${x.pid === myPid && x.name !== 'You' ? ' <em>you</em>' : ''}${fanTitle(x.hero) ? `<br><small>${esc(fanTitle(x.hero))}</small>` : ''}</span></li>`).join('') || '<li class="dim">Waiting for the host…</li>'}</ol>`}
@@ -6108,7 +6112,7 @@ const EB = (() => {
     if (!f || f.n === G.seenFx) return;
     const first = G.seenFx == null, prevTurn = G.turnSeen; G.seenFx = f.n; G.turnSeen = s.P[s.cur].pid + ':' + s.ver; if (first) { G.ivlSeen = s.ivl ? s.g0 + ':' + s.ivl : null; return; }
     const box = fxNode; const who = f.pid && P(s, f.pid), nm = who ? who.name : '', vp = viewer();
-    if (s.ivl && G.ivlSeen !== s.g0 + ':' + s.ivl) { G.ivlSeen = s.g0 + ':' + s.ivl; const g0 = s.g0; setTimeout(() => { if (!G || !G.s || G.s.g0 !== g0 || G.s.ph !== 'play') return; au('interval'); fxShow('ivl', `<b class="stamp">INTERVAL 🍿</b><p>Half the deck is gone. Samosa break, then the second half gets worse.</p>`, 2000); }, f.k === 'boom' || f.k === 'defuse' ? 2700 : 1100); }
+    if (s.ivl && G.ivlSeen !== s.g0 + ':' + s.ivl) { G.ivlSeen = s.g0 + ':' + s.ivl; const g0 = s.g0; setTimeout(() => { if (!G || !G.s || G.s.g0 !== g0 || G.s.ph !== 'play') return; au('interval'); fxShow('ivl', `${XOK.ivl ? `<img class="ivlart" src="${XOK.ivl}" alt="">` : ''}<b class="stamp">INTERVAL 🍿</b><p>Half the deck is gone. Samosa break, then the second half gets worse.</p>`, XOK.ivl ? 2400 : 2000); }, f.k === 'boom' || f.k === 'defuse' ? 2700 : 1100); }
     const deck = el.querySelector('.eb-deck'), disc = el.querySelector('.eb-disc');
     const show = fxShow;
     const bub = k => who && who.bot ? `<p class="eb-say">${esc(nm)}: “${esc(say(k, f.n))}”</p>` : '';
