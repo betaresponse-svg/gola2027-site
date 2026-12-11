@@ -1039,7 +1039,7 @@ html.print .grid .tile,html.print .grid .tile .tart,html.print .mfigs,html.print
 .eb-opp b{font-size:13px;max-width:116px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eb-opp small{font-size:11px;opacity:.8}
 .eb-opp em{position:absolute;top:2px;left:30px;background:#E0301E;color:#fff;font:400 13px GolaMark;padding:1px 6px;border-radius:9px;font-style:normal}
 .eb-opp.turn{border-color:#FFD23F;box-shadow:0 0 0 3px #FFD23F44}
-.eb-opp.out{opacity:.45}.eb-opp.out b{text-decoration:line-through}
+.eb-opp small.away{color:#FFD23F;opacity:1}.eb-opp.out{opacity:.45}.eb-opp.out b{text-decoration:line-through}
 .eb-opp.pick,.eb-game.want-target .eb-opp:not(.out){border-color:#fff;animation:ebpick .7s ease-in-out infinite alternate}
 .eb-opp.hot{background:#FFD23F;color:#1b1b1b;scale:1.08}
 .eb-opp{grid-template-columns:auto auto auto}.eb-opp .nc{grid-row:1/3;grid-column:3;display:grid;place-items:center;width:24px;height:33px;margin-left:2px;border-radius:5px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 4px,transparent 4px 8px),linear-gradient(#4B2A8E,#1E1040);box-shadow:inset 0 0 0 1.5px #fff;color:#FFD23F;font:400 16px/1 GolaMark,sans-serif}
@@ -4798,10 +4798,11 @@ const EB = (() => {
     if (s.on && !s.pend && !s.dfz && !s.pick && now - s.tt > TURN_MS) { const p = s.P[s.cur]; log(s, `${p.name} took too long, so the deck drew for them`); draw(s, p, now); return true; }
     return false;
   }
-  function bot(s, pid, now = Date.now()) {
-    const p = P(s, pid); if (!p || p.out || !p.bot || s.ph !== 'play') return null;
+  function bot(s, pid, now = Date.now(), auto) {   // auto: the bot brain plays for an away human (autopilot)
+    const p = P(s, pid); if (!p || p.out || (!p.bot && !auto) || s.ph !== 'play') return null;
     const has = c => p.h.includes(c);
     if (s.pend) {
+      if (auto) return null;   // autopilot never spends their Censor Cut
       if (s.pend.seen[pid] || !has('N')) return null;
       s.pend.seen[pid] = 1;
       const last = s.pend.nopes.length ? s.pend.nopes[s.pend.nopes.length - 1] : s.pend.by; if (last === pid) return null;
@@ -4813,6 +4814,7 @@ const EB = (() => {
     if (s.pick) { if (s.pick.by !== pid) return null; const q = P(s, s.pick.from); if (!q || !q.h.length) return null; return s.pick.k === 'steal' ? {t: 'pick', i: Math.floor(rnd(s) * q.h.length)} : {t: 'pick', c: [...q.h].sort((a, b) => VAL[a] - VAL[b])[0]}; }
     if (s.dfz) return s.dfz.pid === pid ? {t: 'place', pos: rnd(s) < .55 ? 0 : rnd(s) < .5 ? Math.min(1, s.deck.length) : -1} : null;
     if (s.P[s.cur].pid !== pid) return null;
+    if (auto) return {t: 'draw'};   // autopilot just draws: it doesn't spend an away player's cards
     const kn = s.kn[pid] || '', r = rnd(s);
     const opp = alive(s).filter(q => q.pid !== pid && q.h.length).sort((a, b) => b.h.length - a.h.length)[0];
     const botB = kn.length >= s.deck.length && kn[s.deck.length - 1] === 'B';
@@ -5042,11 +5044,65 @@ const EB = (() => {
     loop(); paint();
   }
   function loop() { clearInterval(tm); tm = setInterval(step, 200); }
+  // ---- online rooms survive the host leaving: heartbeats, handover to the next phone, autopilot for anyone away ----
+  const HB_MS = 3000, QUIET_MS = 10000, AUTO_MS = 4000, HOLD_MS = 5000, LOST_MS = 6000;
+  const roomOf = v => v && v.d && v.d.eb === 1 && typeof v.d.pid === 'string' && v.d.code === G.code ? v.d : null;
+  // a phone is here if it's in the room and (if it sends heartbeats) its heartbeat changed in the last 10 s, on my clock
+  const hereNow = (pid, now) => { if (pid === myPid) return true; const v = (G.peers || []).find(x => !x.me && roomOf(x) && x.d.pid === pid); if (!v) return false; if (typeof v.d.hb !== 'number') return true; const L = G.live[pid]; return !!L && now - L.at < QUIET_MS; };
+  const hostKey = d => [(d.st && d.st.hx) || 0, d.st ? d.st.ver : -1, d.pid];
+  const better = (a, b) => a[0] !== b[0] ? a[0] > b[0] : a[1] !== b[1] ? a[1] > b[1] : a[2] < b[2];
+  const bestHost = list => { let h = null; for (const v of list) { const d = roomOf(v); if (!d || v.me || !d.host || d.pid === myPid) continue; if (!h || better(hostKey(d), hostKey(h.d))) h = v; } return h; };
+  function handover(now) {   // guest: the host went quiet, maybe I'm next
+    if (G.net.kind === 'p2p' || !G.s) return;
+    const h = bestHost(G.peers || []);
+    if (h && hereNow(h.d.pid, now)) { G.lostAt = 0; return; }
+    if (!G.lostAt) G.lostAt = now;
+    if (!h && now - G.lostAt < LOST_MS) return;   // gone from the room: a moment's grace for a blip
+    const seated = new Set(G.s.P.filter(p => !p.bot).map(p => p.pid)), old = h && h.d.pid;
+    const next = [myPid, ...(G.peers || []).filter(v => !v.me && roomOf(v)).map(v => v.d.pid)].filter((x, i, a) => a.indexOf(x) === i && x !== old && seated.has(x) && hereNow(x, now)).sort()[0];
+    if (next !== myPid) return;
+    const s = G.s; G.host = true; G.lostAt = 0; G.hold = 0; G.awaySince = {};
+    s.hx = (s.hx || 0) + 1; s.tt = now; s.ver++; const mine = (P(s, myPid) || {}).name || 'a friend'; s.log = [...s.log.slice(-4), `📶 Room moved to ${poss(mine)} phone`];
+    syncSeen(); G.botAt = now + 1500; store.set('eb:host', {code: G.code, s, seats: G.seats, at: now});
+    toast('📶 You’re running the room now. Keep GOLA open!', 2600); publish(); paint();
+  }
+  function demote(h) {   // a newer host is running this room: follow it
+    G.host = false; G.hold = 0; G.s = h.d.st; G.seats = Array.isArray(h.d.seats) ? h.d.seats : G.seats; G.pendingAct = 0; store.set('eb:host', null);
+    const nm = (P(G.s, h.d.pid) || {name: 'Another phone'}).name; toast(`📶 ${nm} ${vb(nm, 'is', 'are')} running the room now`, 2600);
+  }
+  function awayCheck(now) {   // host: seated humans whose phone went quiet are away (autopilot)
+    const s = G.s; if (s.ph !== 'play') return false; let ch = false; G.awaySince = G.awaySince || {};
+    for (const p of s.P) {
+      if (p.bot || p.out) continue;
+      if (hereNow(p.pid, now)) { delete G.awaySince[p.pid]; if (p.aw) { delete p.aw; ch = true; } continue; }
+      if (!p.aw) { p.aw = 1; ch = true; log(s, `📵 ${p.name} ${vb(p.name, 'is', 'are')} away. Autopilot plays for them.`); }
+    }
+    return ch;
+  }
+  function autopilot(now) {   // host: play an away player's decision after a short wait
+    const s = G.s; if (s.ph !== 'play' || now < (G.botAt || 0)) return false;
+    const who = s.dfz ? s.dfz.pid : s.pick ? s.pick.by : !s.pend ? s.P[s.cur].pid : null, p = who && P(s, who);
+    if (!p || !p.aw || p.bot) { G.autoKey = ''; return false; }
+    const key = who + ':' + s.ver; if (G.autoKey !== key) { G.autoKey = key; G.autoAt = now + AUTO_MS; return false; }
+    if (now < G.autoAt) return false;
+    G.autoKey = ''; const a = bot(s, who, now, true); return !!(a && apply(s, who, a, now));
+  }
   function step() {
+    if (!G) return;
+    const now = Date.now(), gap = now - (G.lastStep || now); G.lastStep = now;
+    if (G.mode === 'online' && G.net) {
+      if (gap > 5000) { G.hold = now + HOLD_MS; for (const k in G.live) G.live[k].at = now; G.lostAt = 0; }   // we were frozen (a call, the app in the background)
+      if (now - (G.hbAt || 0) >= HB_MS) { G.hb = (G.hb || 0) + 1; G.hbAt = now; publish(); }   // a stale host's beat is harmless: phones follow the newest table
+      if (G.s && !G.host && !(G.hold > now)) handover(now);
+    }
     if (!G || !G.s) return;
     if (!G.host) { if (G.pendingAct && Date.now() - G.pendAt > 3500) { G.pendingAct = 0; paint(); } paintTimers(); return; }
-    const s = G.s, now = Date.now(); let ch = tick(s, now);
+    if (G.hold > now) { paintTimers(); return; }
+    if (G.hold) { G.hold = 0; G.s.tt = now; }
+    const s = G.s; let ch = G.mode === 'online' && awayCheck(now);
+    ch = tick(s, now) || ch;
     if (!ch && now >= G.botAt) for (const p of s.P) { if (!p.bot || p.out) continue; const a = bot(s, p.pid, now); if (a && apply(s, p.pid, a, now)) { ch = true; G.botAt = now + (a.t === 'nope' ? 500 : a.t === 'pick' ? 1300 : 1500); break; } }
+    if (!ch && G.mode === 'online' && autopilot(now)) { ch = true; G.botAt = now + 1200; }
     if (ch) commit(); else paintTimers();
   }
   function commit() {
@@ -5055,6 +5111,7 @@ const EB = (() => {
     if (fk) { G.pauseFx = G.s.fx.n; const wait = {boom: 2300, defuse: 2300, war: 1800, steal: 1600, give: 1600, draw: 1300, skip: 1500}[fk]; if (wait) G.botAt = Math.max(G.botAt || 0, Date.now() + wait); }
     ivlCheck();
     if (G.mode !== 'online') store.set('eb:last', {mode: G.mode, s: G.s, at: Date.now()});
+    else if (G.host) store.set('eb:host', {code: G.code, s: G.s, seats: G.seats, at: Date.now()});
     if (G.net && G.host) publish();
     paint();
   }
@@ -5067,7 +5124,7 @@ const EB = (() => {
   // online: what this device shares
   function publish(a) {
     if (!G || !G.net) return;
-    const o = {eb: 1, pid: myPid, name: G.myName, av: G.myAv, hero: G.myHero, host: G.host ? 1 : 0, code: G.code};
+    const o = {eb: 1, pid: myPid, name: G.myName, av: G.myAv, hero: G.myHero, host: G.host ? 1 : 0, code: G.code, hb: G.hb || 0};
     if (G.host) { o.seats = G.seats; if (G.s) o.st = G.s; }
     if (a) G.lastAct = a; if (G.lastAct) o.act = G.lastAct;
     if (G.rx) o.rx = G.rx;
@@ -5081,6 +5138,9 @@ const EB = (() => {
       if (!d.rx || typeof d.rx.n !== 'number') { if (G.rxSeen[d.pid] === undefined) G.rxSeen[d.pid] = 0; continue; }
       if (G.rxSeen[d.pid] !== undefined && d.rx.n > G.rxSeen[d.pid] && Date.now() - d.rx.n < 15000) rxNew.push([d.pid, +d.rx.k | 0]); G.rxSeen[d.pid] = Math.max(G.rxSeen[d.pid] || 0, d.rx.n); }
     if (rxNew.length) setTimeout(() => rxNew.forEach(([pid, k]) => showRx(pid, k)), 0);
+    const now = Date.now(); G.live = G.live || {};
+    for (const v of list) { const d = roomOf(v); if (!d || v.me || d.pid === myPid) continue; const L = G.live[d.pid]; if (!L || L.hb !== d.hb) G.live[d.pid] = {hb: d.hb, at: now}; }
+    if (G.host && G.s) { const r = bestHost(list); if (r && r.d.st && r.d.st.v === 1 && better(hostKey(r.d), hostKey({st: G.s, pid: myPid}))) demote(r); }
     if (G.host) {
       let ch = false;
       for (const v of list) {
@@ -5092,16 +5152,16 @@ const EB = (() => {
       if (ch) { publish(); if (G.s) store.set('eb:host', {code: G.code, s: G.s, seats: G.seats, at: Date.now()}); }
       paint(); return;
     }
-    const h = list.find(v => v.d && v.d.eb === 1 && v.d.host && v.d.code === G.code);
+    const h = bestHost(list);
     G.hostHere = !!h;
-    if (h) { G.seats = Array.isArray(h.d.seats) ? h.d.seats : []; const st = h.d.st; if (st && st.v === 1 && Array.isArray(st.P) && (!G.s || st.ver !== G.s.ver || st.fx.n !== G.s.fx.n)) { G.s = st; if (G.pendingAct && st.ver > (G.pendVer || -1)) G.pendingAct = 0; G.pendVer = st.ver; } }
+    if (h) { G.seats = Array.isArray(h.d.seats) ? h.d.seats : []; const st = h.d.st; if (st && st.v === 1 && Array.isArray(st.P) && (!G.s || (st.hx || 0) > (G.s.hx || 0) || ((st.hx || 0) === (G.s.hx || 0) && (st.ver !== G.s.ver || st.fx.n !== G.s.fx.n)))) { G.s = st; if (G.pendingAct && st.ver > (G.pendVer || -1)) G.pendingAct = 0; G.pendVer = st.ver; } }
     paint();
   }
   function syncSeen() { G.seen = {}; for (const x of G.seats || []) G.seen[x.pid] = 0; for (const v of G.peers || []) { const d = v.d || {}; if (d.eb === 1 && typeof d.pid === 'string' && d.act && typeof d.act.n === 'number') G.seen[d.pid] = d.act.n; } }
   async function online(code, host) {
     code = String(code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
     if (code.length !== 4) return toast('Room codes are 4 letters');
-    G = {mode: 'online', host, me: myPid, myName: myName(), myAv: myAv(), myHero: myHero(), code, seats: host ? [meSeat()] : [], seen: {}, s: null, sel: [], seenFx: host ? 0 : null, peekSeen: 0, botAt: 0, peers: [], status: 'Connecting…'};
+    G = {mode: 'online', host, me: myPid, myName: myName(), myAv: myAv(), myHero: myHero(), code, seats: host ? [meSeat()] : [], seen: {}, s: null, sel: [], seenFx: host ? 0 : null, peekSeen: 0, botAt: 0, peers: [], status: 'Connecting…', live: {}, hb: 0, awaySince: {}};
     paint();
     try { G.net = await netOpen(code, onPeers, host); G.status = ''; publish(); loop(); paint(); }
     catch (e) { const m = String(e && e.message); G.status = m === 'claude-room' ? 'Rooms on this Claude page only work for people signed in to Claude and invited to it. Use the GOLA web link instead: it works for everyone.' : m === 'code-taken' ? 'That room code is taken. Try again for a new one.' : m === 'no-room' ? `No room ${code} right now. Check the code, or ask the host to keep GOLA open.` : 'Couldn’t reach the internet for online rooms here. Try the GOLA phone app, or play vs bots / pass the phone.'; G.netFail = 1; paint(); }
@@ -5264,13 +5324,13 @@ const EB = (() => {
     const s = G.s, vp = viewer(), me = P(s, vp), curP = s.P[s.cur], myTurn = curP.pid === vp && !s.pend && !s.dfz && !s.pick && s.ph === 'play';
     if (G.mode === 'pass' && s.ph === 'play' && G.shown !== vp) return passCover(me);
     if (G.sel.length && G.selFor !== vp + ':' + (me ? me.h : '')) G.sel = [];
-    const gone = G.mode === 'online' && !G.host && !G.hostHere ? '<p class="eb-warn">The host’s connection dropped. Waiting for them to come back…</p>' : '';
+    const gone = G.mode === 'online' && !G.host && (!G.hostHere || G.lostAt) ? '<p class="eb-warn">📶 The host’s phone went quiet. The room moves to the next phone in a few seconds…</p>' : '';
     const selC = me ? G.sel.map(i => me.h[i]) : [], sc = selC[0], info = sc ? can(sc, s, me, vp) : null;
     if (G.combo && (!me || !comboOK(G.combo.c, s, me, vp, G.combo.n))) G.combo = null;
     const armed = G.combo, targeting = !!armed || !!(info && info.ok && (info.kind === 'target' || info.kind === 'pair'));
     const opps = s.P.filter(p => p.pid !== vp).map(p => { const pick = targeting && !p.out && p.h.length;
       return `<button class="eb-opp${p.out ? ' out' : ''}${p.pid === curP.pid ? ' turn' : ''}${pick ? ' pick' : ''}" data-ebto="${esc(p.pid)}" data-drop="${esc(p.pid)}" ${pick ? '' : 'tabindex="-1"'}>
-      ${avHTML(p, 'av')}<b>${esc(p.name)}</b><small>${p.out ? 'out' : p.pid === curP.pid ? 'their turn' : p.bot ? '🤖 bot' : 'waiting'}</small>${p.out ? '' : `<span class="nc" aria-label="${p.h.length} cards">${p.h.length}</span>`}${p.pid === curP.pid && s.turns > 1 ? `<em>×${s.turns}</em>` : ''}${rxSpan(p.pid)}</button>`; }).join('');
+      ${avHTML(p, 'av')}<b>${esc(p.name)}</b><small${p.aw && !p.out ? ' class="away"' : ''}>${p.out ? 'out' : p.aw ? '📵 away · autopilot' : p.pid === curP.pid ? 'their turn' : p.bot ? '🤖 bot' : 'waiting'}</small>${p.out ? '' : `<span class="nc" aria-label="${p.h.length} cards">${p.h.length}</span>`}${p.pid === curP.pid && s.turns > 1 ? `<em>×${s.turns}</em>` : ''}${rxSpan(p.pid)}</button>`; }).join('');
     const tc = s.disc.slice(-1), L = s.deck.length, bombs = alive(s).length - 1, odds = bombs > 0 && L ? Math.max(1, Math.round(L / bombs)) : 0;
     const risk = odds ? (odds <= 3 ? 'hot' : odds <= 7 ? 'warm' : 'cool') : 'cool';
     const pend = s.pend ? (() => {
