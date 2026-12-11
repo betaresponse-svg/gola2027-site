@@ -782,6 +782,7 @@ html.print canvas.fx{display:none}
 @font-face{font-family:GolaMark;src:url(fonts/permanent-marker.woff2) format("woff2");font-display:swap}
 @font-face{font-family:GolaHand;src:url(fonts/gochi-hand.woff2) format("woff2");font-display:swap}
 @font-face{font-family:GolaTe;src:url(fonts/gidugu.woff2) format("woff2");unicode-range:U+0C00-0C7F,U+200C-200D,U+25CC;font-display:swap}
+@font-face{font-family:GolaRule;src:url(fonts/poppins-bold.woff2) format("woff2");font-weight:700;font-display:swap}
 :root{--pen:#1b1b1b;--redpen:#E0301E;--paperw:rgba(255,253,246,.93);
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .62 0 0 0 -.27'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 body{font-family:GolaSans,Archivo,system-ui,sans-serif;font-variation-settings:"INFM" 75,"BNCE" 35}
@@ -993,6 +994,20 @@ html.print .grid .tile,html.print .grid .tile .tart,html.print .mfigs,html.print
 .ebc.sm{width:84px;height:120px;flex:none}.ebc.sm b{font-size:11.5px}.ebc.sm em{font-size:9px;padding-bottom:8px}
 .ebc.xs{width:44px;height:62px;flex:none;border-radius:8px}.ebc.xs>i{padding:14%}.ebc.xs b,.ebc.xs em,.ebc.xs .cx,.ebc.xs .cx2{display:none}
 .ebc.big{width:150px;height:218px;flex:none;rotate:-3deg;border-radius:16px}.ebc.big b{font-size:19px;padding-top:4px}.ebc.big em{font-size:13px;padding-bottom:14px}.ebc.big .cx{left:10px;top:10px}.ebc.big .cx i{width:20px;height:20px}.ebc.big .cx2{display:block}.ebc.big em{padding-left:22px;padding-right:22px}
+/* drawn cards (Part 4): colour frame + name band, white body, the drawing on a soft tint, the rule in bold. Sizes in cqw, so one frame fits every card size.
+   Base look stays at class level so .danger/.leak/.ok rings still win; layout rules carry #eb to beat the per-size icon-card rules. */
+.ebc.art{container-type:inline-size;border-radius:9px;color:#1b1b1b;background:var(--c);box-shadow:0 0 0 1px rgba(0,0,0,.35),3px 5px 0 rgba(0,0,0,.42)}
+#eb .ebc.art>b{flex:none;font:400 15cqw/1 Bangers,GolaMark,sans-serif;letter-spacing:.04em;padding:3.6cqw 3cqw 2.6cqw;color:var(--ink);text-shadow:0 .7cqw 0 rgba(0,0,0,.2);white-space:nowrap;overflow:hidden;overflow-wrap:normal}
+#eb .ebc.art .pan{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;background:#fff;margin:0 2.6cqw 2.6cqw;border-radius:0 0 6.5cqw 6.5cqw;overflow:hidden}
+#eb .ebc.art .win{flex:none;display:block;margin:3cqw 3cqw 0;aspect-ratio:4/3;border-radius:3.6cqw;overflow:hidden;background:#fff;background:radial-gradient(ellipse 47% 55% at 50% 56%,color-mix(in srgb,var(--c) 22%,#fff) 98%,#fff 100%)}
+#eb .ebc.art .win img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+#eb .ebc.art em{margin:auto 0;font:700 max(7.5px,8.6cqw)/1.2 GolaRule,Poppins,sans-serif;color:#1b1b1b;opacity:1;padding:2cqw 5cqw 3cqw;overflow:hidden}
+#eb .ebc.art .cx{display:none}
+#eb .ebc.art u{top:auto;bottom:4.5cqw;right:4.5cqw;background:var(--c);color:var(--ink);font-size:max(11px,12cqw);padding:0 1.1em .05em;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+#eb .eb-fan .ebc.art .cx{display:flex;left:0;top:0;bottom:0;width:17px;padding:6px 0 7px;box-sizing:border-box}
+#eb .eb-fan .ebc.art>b{padding-left:17px;padding-right:2cqw;font-size:14cqw}
+#eb .eb-fan .ebc.art .pan{margin-left:17px}
+#eb .eb-fan .ebc.art em{padding-left:3cqw;padding-right:3cqw}
 /* in the hand, the corner strip carries the name so an overlapped card still reads */
 .eb-fan .ebc .cx{left:6px;top:7px;bottom:7px;width:16px}
 .eb-fan .ebc .cx span{display:block;writing-mode:vertical-rl;rotate:180deg;font:400 10.5px/1 GolaMark,sans-serif;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;flex:1;min-height:0;color:var(--ink)}
@@ -5598,7 +5613,14 @@ const EB = (() => {
   const chWho = s => { const ch = s.ch; if (!ch) return null; if (ch.q) return ch.q[0]; if (ch.wait) return ch.wait.find(x => !(x in ch.got)) || null; return ch.by; };
   const chMine = (s, vp) => { const ch = s.ch; return !!ch && (ch.q ? ch.q[0] === vp : ch.wait ? ch.wait.includes(vp) && !(vp in ch.got) : ch.by === vp); };
   const RX = ['😂', '🔥', '🫡', '💀', 'Thaggedhe le!', 'Mind block!', 'Jai Balayya!', 'Ayyo!'];
-  const cardHTML = (c, o = {}) => { if (c === 'i') c = 'I'; const k = C[c] || C.B; return `<div class="ebc${o.cls ? ' ' + o.cls : ''}" style="--c:${k.c}${o.style ? ';' + o.style : ''}" data-cc="${c}"${o.i != null ? ` data-ebi="${o.i}" role="button" tabindex="0"` : ''} aria-label="${esc(k.n)}: ${esc(JOB[c])}"><i>${FLAT[c]}</i><span class="cx"><i>${FLAT[c]}</i><span>${esc(k.n)}</span></span><span class="cx2">${FLAT[c]}</span><b>${esc(k.n)}</b><em>${esc(JOB[c])}</em>${o.badge ? `<u>${o.badge}</u>` : ''}</div>`; };
+  // the artist's drawings (Part 4): art/ebc-<name>.webp, listed in D.art.available by tools/add_eb_art.py. A card shows its drawing only once
+  // the picture has loaded (ARTOK), so a slow or missing file leaves the icon card, never an empty frame. Tiny (xs) cards always stay icons.
+  const ARTK = c => 'ebc-' + (C[c] || C.B).n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const ARTOK = new Set(), ARTREQ = new Set(); let artT = 0;
+  const preArt = dk => { if (!D || !D.art) return; for (const c of new Set(deckCodes(dk))) { if (ARTREQ.has(c) || !artOK(ARTK(c))) continue; ARTREQ.add(c);
+    const im = new Image(); im.decoding = 'async'; im.onload = () => { ARTOK.add(c); clearTimeout(artT); artT = setTimeout(() => { if (el && el.classList.contains('on')) paint(); }, 80); }; im.src = D.art.base + ARTK(c) + D.art.ext; } };
+  const cardHTML = (c, o = {}) => { if (c === 'i') c = 'I'; const k = C[c] || C.B; if (ARTOK.has(c) && !/(^|\s)xs(\s|$)/.test(o.cls || '')) return `<div class="ebc art${o.cls ? ' ' + o.cls : ''}" style="--c:${k.c}${o.style ? ';' + o.style : ''}" data-cc="${c}"${o.i != null ? ` data-ebi="${o.i}" role="button" tabindex="0"` : ''} aria-label="${esc(k.n)}: ${esc(JOB[c])}"><span class="cx"><i>${FLAT[c]}</i><span>${esc(k.n)}</span></span><b>${esc(k.n)}</b><span class="pan"><span class="win"><img src="${esc(D.art.base + ARTK(c) + D.art.ext)}" alt="" draggable="false" decoding="async"></span><em>${esc(JOB[c])}</em></span>${o.badge ? `<u>${o.badge}</u>` : ''}</div>`;
+    return `<div class="ebc${o.cls ? ' ' + o.cls : ''}" style="--c:${k.c}${o.style ? ';' + o.style : ''}" data-cc="${c}"${o.i != null ? ` data-ebi="${o.i}" role="button" tabindex="0"` : ''} aria-label="${esc(k.n)}: ${esc(JOB[c])}"><i>${FLAT[c]}</i><span class="cx"><i>${FLAT[c]}</i><span>${esc(k.n)}</span></span><span class="cx2">${FLAT[c]}</span><b>${esc(k.n)}</b><em>${esc(JOB[c])}</em>${o.badge ? `<u>${o.badge}</u>` : ''}</div>`; };
   const back = n => `<div class="ebk"><i>${FLAT.back}</i><b>GOLA</b>${n != null ? `<em>${n}</em>` : ''}</div>`;
   const lastNoper = s => s.pend ? (s.pend.nopes.length ? s.pend.nopes[s.pend.nopes.length - 1] : s.pend.by) : null;
   // can this card be played right now, and if not, why (shown on the big preview)
@@ -5654,6 +5676,7 @@ const EB = (() => {
   const bgNow = () => { const v = G && G.bgLocal != null ? G.bgLocal : G && G.s && G.s.bg != null ? G.s.bg : G0.bg; return ((v | 0) % BGS.length + BGS.length) % BGS.length; };   // screens outside a game: intro slide index, rules sheet
   function paint() {
     if (!el) return;
+    preArt(G && G.s ? G.s.dk : (G && G.dk) || myDeck());
     if (G && G.drag && G.drag.moved) { G.dirty = 1; return; }
     if (window.scrollX || document.body.scrollLeft || el.scrollLeft) { window.scrollTo(0, window.scrollY); document.body.scrollLeft = 0; el.scrollLeft = 0; }   // a sheet never leaves the game panned sideways
     const s = G && G.s;
@@ -6125,7 +6148,7 @@ const EB = (() => {
     if (d.ebplace) { const v = d.ebplace === 'slider' ? +(el.querySelector('#ebpos') || {}).value || 0 : +d.ebplace; G.pos = 0; return act({t: 'place', pos: v}); }
   }
   document.addEventListener('input', e => { if (e.target && e.target.id === 'ebpos' && G && G.s) { G.pos = +e.target.value; const l = el && el.querySelector('#ebposl'); if (l) l.textContent = posLabel(G.pos, G.s.deck.length); } });
-  return {open, join: code => { open(); return online(code, false); }, icon: k => k === 'bomb' ? FLAT.B : ICON(k), _t: {newGame, apply, tick, bot, C, DECKS, deckCount, can, cue, g: () => G, paint: () => paint()}};
+  return {open, join: code => { open(); return online(code, false); }, icon: k => k === 'bomb' ? FLAT.B : ICON(k), _t: {newGame, apply, tick, bot, C, DECKS, deckCount, can, cue, g: () => G, paint: () => paint(), art: () => D && D.art ? D.art.available : null}};
 })();
 window.__eb = EB._t;
 
