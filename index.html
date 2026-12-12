@@ -541,6 +541,8 @@ body{background:var(--bg)}
 .xtra small{font:700 11px GolaSans,Archivo,sans-serif;color:var(--muted)}
 .xtra>button:nth-child(2){--k:1}.xtra>button:nth-child(3){--k:2}.xtra>button:nth-child(4){--k:3}
 .gamegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gamegrid .game i .gic{display:block;width:44px;height:44px}.gic.bi{display:inline-block;width:22px;height:22px;vertical-align:-5px;margin-right:2px}
+#shb .shart{display:block;height:min(24vh,170px);width:auto;max-width:100%;margin:-6px auto 4px}#shb .shart.empty{height:110px;margin:0 auto 6px}
 .game{display:grid;gap:4px;justify-items:start;text-align:left;border:2px solid #111;border-radius:18px;background:#fff;padding:14px;box-shadow:4px 5px 0 #111;font:inherit;color:#111;cursor:pointer}
 .game i{font-style:normal;font-size:30px}.game b{font:400 18px/1 GolaHand,Bangers,Impact,sans-serif;letter-spacing:.02em}.game small{font-size:12px;color:var(--muted)}
 /* the theatre opening: curtain → censor certificate → mass-entry logo → your birthday */
@@ -1297,6 +1299,10 @@ const wa = text => 'https://wa.me/?text=' + encodeURIComponent(text);
 
 const isOff = (evs) => evs.some(e => region === 'BOTH' ? e.offIn.length : e.offIn.includes(region));
 const artOK = k => D.art && D.art.available.includes(k);
+// mascot drawings at the top of a sheet, and drawn game icons; each falls back (no picture, or its emoji) if it can't load
+const sheetArt = (k, cls) => artOK(k) ? `<img class="shart${cls ? ' ' + cls : ''}" src="art/${k}.webp" alt="" decoding="async" data-drop>` : '';
+const gIcon = (k, emo, cls) => artOK('gola-icon-' + k) ? `<img class="gic${cls ? ' ' + cls : ''}" src="art/gola-icon-${k}.webp" alt="" decoding="async" data-drop data-alt="${emo}">` : emo;
+document.addEventListener('error', e => { const t = e.target; if (t && t.tagName === 'IMG' && t.hasAttribute('data-drop')) t.replaceWith(document.createTextNode(t.dataset.alt || '')); }, true);
 const castName = id => (D.cast.find(x => x.id === id) || {}).name || (id.charAt(0).toUpperCase() + id.slice(1));
 const refsHTML = c => (c && c.refs && c.refs.length) ? `<div class="badges">${c.refs.map(r => `<span class="bdg film">${esc(r.character)} · ${esc(r.film)}</span>`).join('')}</div>` : '';
 const refsTxt = c => (c && c.refs && c.refs.length) ? c.refs.map(r => r.character + ' (' + r.film + ')').join(', ') : '';
@@ -1666,8 +1672,8 @@ function releasesSheet() {
 // ---- the two sticky notes above the calendar: today's question and this week's films ----
 function todayInner() {
   const xs = gangsList(), g = xs[0];
-  const q = !meGet() ? `<button class="tnote tc" data-me><b>🎬 Join the cast</b><span>Your birthday becomes a release day</span></button>` : !g ? `<button class="tnote tq" data-gangs><b>🎯 Gang question</b><span>Start a gang to play</span></button>`
-    : (() => { const mine = quizMine(g.id), n = quizVotes(g.id, TODAY).length; return `<button class="tnote tq${mine ? ' done' : ''}" data-quiz="${esc(g.id)}"><b>🎯 Gang question</b><span>${mine ? `${n} voted · ${quizReveal() ? 'verdict is out' : 'see the tally'}` : n ? `${n} voted · your turn` : 'Tap to vote'}</span></button>`; })();
+  const q = !meGet() ? `<button class="tnote tc" data-me><b>🎬 Join the cast</b><span>Your birthday becomes a release day</span></button>` : !g ? `<button class="tnote tq" data-gangs><b>${gIcon('quiz', '🎯', 'bi')} Gang question</b><span>Start a gang to play</span></button>`
+    : (() => { const mine = quizMine(g.id), n = quizVotes(g.id, TODAY).length; return `<button class="tnote tq${mine ? ' done' : ''}" data-quiz="${esc(g.id)}"><b>${gIcon('quiz', '🎯', 'bi')} Gang question</b><span>${mine ? `${n} voted · ${quizReveal() ? 'verdict is out' : 'see the tally'}` : n ? `${n} voted · your turn` : 'Tap to vote'}</span></button>`; })();
   const wk = REL ? relOrder(relWeek(0)) : null, n = wk ? wk.length : null, mine = wk ? wk.some(relMine) : false, big = wk && wk.find(relBig);
   const nxt = REL && !big ? relRange(new Date(weekStart(1).getTime()), new Date(parse(TODAY).getTime() + 30 * 864e5)).find(relBig) : null;
   const line = n == null ? 'In theatres' : big ? `${big.t}${n > 1 ? ` + ${n - 1} more` : ''}${mine ? ' · your hero!' : ''}` : !n ? (nxt ? `Next: ${nxt.t}` : 'Nothing listed yet') : `${n} new film${n === 1 ? '' : 's'}${nxt ? ` · ${nxt.t} ${parse(nxt.d).toLocaleDateString('en-US', {month: 'short', day: 'numeric'})}` : ''}`;
@@ -2110,7 +2116,7 @@ function dleBar() {
   if (!D.golaDle) return '';
   const {n} = dlePuzzle(), st = dleState(n), s = dleStats(), max = D.golaDle.maxGuesses;
   const txt = st.done ? `${verdict(st)} ${st.win ? st.g.length : 'X'}/${max}${s.cur > 1 ? ` · streak ${s.cur}🔥` : ''}` : st.g.length ? `${st.g.length}/${max} used · finish cheyyi` : 'Office dialogue chusi film guess cheyyi';
-  return `<button class="dlebar" data-dle><span class="comic">🎬 GOLA-DLE #${n}</span><span class="s">${esc(txt)}</span><b>${st.done ? 'Share' : 'Play'}</b></button>`;
+  return `<button class="dlebar" data-dle><span class="comic">${gIcon('dle', '🎬', 'bi')} GOLA-DLE #${n}</span><span class="s">${esc(txt)}</span><b>${st.done ? 'Share' : 'Play'}</b></button>`;
 }
 let dlePick = null;
 function dleSheet() {
@@ -2380,7 +2386,7 @@ function castReveal() {
 }
 function gangLock(what) {
   openSheet(`<div class="shd"><h2 id="sht">🔒 Gang only</h2><button class="x" aria-label="Close">×</button></div>
-   <p class="big">${esc(what.toUpperCase())} IS FOR ${esc(D.gangPack.groupName.toUpperCase())}</p>
+   ${sheetArt('gola-gangonly')}<p class="big">${esc(what.toUpperCase())} IS FOR ${esc(D.gangPack.groupName.toUpperCase())}</p>
    <p class="sub">${D.gangPack.memberCount} members, invite only. Open the invite link from the group chat, or enter the invite code in the casting call.</p>
    <div class="tools" style="margin-top:10px"><button class="btn dark" data-me>Enter invite code</button></div>`, '#111');
 }
@@ -2538,7 +2544,7 @@ function alarmsSheet() {
   openSheet(`<div class="shd"><h2 id="sht">⏰ GOLA Alarms<span class="te">గోల అలారమ్స్</span></h2><button class="x" aria-label="Close">×</button></div>
    <p class="sub">Supplements, water, gym, bills, anything. Every reminder comes with a sarcastic roast or a mass dialogue.</p>
    ${due.length ? `<button class="awbar" data-alcheck><span class="comic">⏰ ${due.length} CHECK-IN${due.length === 1 ? '' : 'S'} DUE</span><span class="s">Done or skipped? Streaks are watching.</span><b>Go</b></button>` : ''}
-   ${as.length ? as.map(alCard).join('') : `<div class="blk"><b>No alarms yet</b><p class="sub" style="margin:4px 0 0">Start with one, like Vitamins at 8:00 AM, every day.</p></div>`}
+   ${as.length ? as.map(alCard).join('') : `<div class="blk">${sheetArt('gola-noalarms', 'empty')}<b>No alarms yet</b><p class="sub" style="margin:4px 0 0">Start with one, like Vitamins at 8:00 AM, every day.</p></div>`}
    <div class="tools" style="margin-top:12px"><button class="btn dark" data-alnew>+ New alarm</button>${!NATIVE && as.length > 1 ? '<button class="btn" data-alics="*">📅 Export all</button>' : ''}${perm ? '<button class="btn" data-alperm>Allow pop-ups</button>' : ''}${NATIVE && store.get('alPerm', '') !== 'granted' ? '<button class="btn" data-alnperm>🔔 Turn on notifications</button>' : ''}</div>
    <button class="awbar nbar" data-notif><span class="comic">🔔 NOTIFICATIONS</span><span class="s">Card of the day, birthdays, new month, long weekends, game night. Each with its own sound.</span><b>Open</b></button>
    ${NATIVE ? `<div class="blk"><b>🔔 Real alarms</b><p class="sub" style="margin:4px 0 0">Every alarm rings as a phone notification, even when the app is closed, with a new line each week. Long-press a notification for <b>Done ✅</b> or <b>Skipped 😬</b>.</p></div>` : `<details class="blk"><summary><b>How it rings when the app is closed</b></summary>
@@ -2735,10 +2741,10 @@ function awParse(text) {
 }
 function awBar() {
   const ph = awPhase(); if (ph === 'off' || awPreview) return '';
-  if (!joined()) return `<button class="awbar" data-aw><span class="comic">🏆 GOLA AWARDS ${awYear()}</span><span class="s">🔒 ${esc(D.gangPack.groupName)} only · join with your invite</span><b>Join</b></button>`;
+  if (!joined()) return `<button class="awbar" data-aw><span class="comic">${gIcon('awards', '🏆', 'bi')} GOLA AWARDS ${awYear()}</span><span class="s">🔒 ${esc(D.gangPack.groupName)} only · join with your invite</span><b>Join</b></button>`;
   const st = awState(), n = Object.keys(st.ballots).length, d = awDays();
   const txt = ph === 'tease' ? `Unlocks Dec 31 · ${d} day${d === 1 ? '' : 's'} to go` : st.done ? 'Winners out · share the award cards' : n ? `${n} ballot${n === 1 ? '' : 's'} in · host, start the ceremony` : `Voting open · ${AW().categories.length} awards, zero mercy`;
-  return `<button class="awbar" data-aw><span class="comic">🏆 GOLA AWARDS ${awYear()}</span><span class="s">${esc(txt)}</span><b>${ph === 'tease' ? 'Peek' : 'Open'}</b></button>`;
+  return `<button class="awbar" data-aw><span class="comic">${gIcon('awards', '🏆', 'bi')} GOLA AWARDS ${awYear()}</span><span class="s">${esc(txt)}</span><b>${ph === 'tease' ? 'Peek' : 'Open'}</b></button>`;
 }
 function awSheet() {
   if (!AW()) return;
@@ -3381,7 +3387,7 @@ function xtraSheet(kind, i) {
   if (kind === 'radar') return radarSheet(i);
   if (kind === 'gags') { const t = document.querySelector(`template[data-gags="${i}"]`); return openSheet(sheetHead(`${esc(m.name.en)} gags`) + (t ? t.innerHTML : ''), m.theme.highlight); }
   if (kind === 'panch') { const t = document.querySelector(`template[data-panch="${i}"]`); return openSheet(sheetHead('Office panchangam') + (t ? t.innerHTML : ''), m.theme.highlight); }
-  if (kind === 'games') return openSheet(sheetHead('Gola games') + `<div class="gamegrid"><button class="game eb-feat" data-eb><i>${EB.icon('bomb')}</i><b>Exploding Banisa</b><small>Fan-war card game · vs bots, pass the phone, or an online room</small></button><button class="game" data-bingo><i>🎲</i><b>Postponement Bingo</b><small>Who cancels first?</small></button><button class="game" data-pinni><i>👵</i><b>Pinni Simulator</b><small>Survive the interrogation</small></button></div>`, m.theme.highlight);
+  if (kind === 'games') return openSheet(sheetHead('Gola games') + `<div class="gamegrid"><button class="game eb-feat" data-eb><i>${EB.icon('bomb')}</i><b>Exploding Banisa</b><small>Fan-war card game · vs bots, pass the phone, or an online room</small></button><button class="game" data-bingo><i>${gIcon('bingo', '🎲')}</i><b>Postponement Bingo</b><small>Who cancels first?</small></button><button class="game" data-pinni><i>${gIcon('pinni', '👵')}</i><b>Pinni Simulator</b><small>Survive the interrogation</small></button><button class="game" data-dle><i>${gIcon('dle', '🎬')}</i><b>GOLA-DLE</b><small>Guess today’s film from the clues</small></button><button class="game" data-quiz=""><i>${gIcon('quiz', '🎯')}</i><b>Gang question</b><small>Today’s question about the gang. Vote, then the verdict</small></button><button class="game" data-excuse><i>${gIcon('excuse', '🤞')}</i><b>Excuse generator</b><small>Your next excuse to skip a plan</small></button><button class="game" data-aw><i>${gIcon('awards', '🏆')}</i><b>GOLA Awards</b><small>The gang’s year-end awards and votes</small></button></div>`, m.theme.highlight);
 }
 
 /* ---------- talking heroes ---------- */
@@ -4123,7 +4129,7 @@ function wishSheet(p) {
   if (typeof p === 'string') p = wishPerson(p); if (!p || isMe(p)) return;
   const n = daysTo(p.birthday), open = n <= 7, me = meGet(), ws = wishesFor(p), mine = ws.find(w => w.from === devId()), others = ws.filter(w => w.from !== devId());
   openSheet(`<div class="shd"><h2 id="sht">🎂 Wish ${esc(p.nick)}</h2><button class="x" aria-label="Close">×</button></div>
-   <p class="sub">${n === 0 ? `It's ${esc(p.nick)}'s birthday today!` : `${esc(p.nick)}'s birthday is in ${n} day${n === 1 ? '' : 's'}.`} Your wish waits on their GOLA and opens on the day. They can't see it before.</p>
+   ${sheetArt('gola-birthday')}<p class="sub">${n === 0 ? `It's ${esc(p.nick)}'s birthday today!` : `${esc(p.nick)}'s birthday is in ${n} day${n === 1 ? '' : 's'}.`} Your wish waits on their GOLA and opens on the day. They can't see it before.</p>
    ${!p.mid ? `<div class="blk"><b>${esc(p.nick)} hasn't joined from their phone yet</b><p class="sub" style="margin:4px 0 8px">Wishes reach people who are in your gang on GOLA. Send one on WhatsApp for now.</p><a class="btn dark" href="${esc(wa(bdayWish(p, golaNameFor(p))))}" target="_blank" rel="noopener">🎉 Wish on WhatsApp</a></div>`
      : !open ? `<p class="sub"><b>The wish wall opens a week before.</b></p>` : !me ? `<p class="sub"><b>Fill your casting call first, so ${esc(p.nick)} knows who it's from.</b></p><div class="tools"><button class="btn dark" data-me>Casting call</button></div>`
      : `<textarea name="wish" maxlength="140" rows="2" placeholder="One line. Wish or roast, your call." aria-label="Your wish">${esc(mine ? mine.text : '')}</textarea>
@@ -4194,9 +4200,9 @@ function bdayCheck(tries) {
 }
 setTimeout(bdayCheck, 1500);
 function bdaySheet() {
-  if (!joined() && !gangsList().length) return openSheet(sheetHead('🎂 Gang birthdays') + `<p class="sub">Birthdays are for the cast only. Join with the gang's invite link and they all show up here, with countdowns and a mass takeover on the day.</p>`);
+  if (!joined() && !gangsList().length) return openSheet(sheetHead('🎂 Gang birthdays') + sheetArt('gola-birthday') + `<p class="sub">Birthdays are for the cast only. Join with the gang's invite link and they all show up here, with countdowns and a mass takeover on the day.</p>`);
   const ms = bdayMembers().map(p => ({p, k: daysTo(p.birthday)})).sort((a, b) => a.k - b.k);
-  openSheet(sheetHead('🎂 Gang birthdays') + ms.map(({p, k}) => { const gn = golaNameFor(p);
+  openSheet(sheetHead('🎂 Gang birthdays') + sheetArt('gola-birthday') + ms.map(({p, k}) => { const gn = golaNameFor(p);
     return `<div class="bdrow"><span class="bdk">${k === 0 ? 'TODAY' : k + '<small>days</small>'}</span><span class="bdt"><b>${esc(gn ? gn.name : p.nick)}</b><span>${esc(bdayNice(p.birthday))} · ${esc(bdayFan(p))}</span></span><button class="btn" data-bdplay="${esc(p.nick)}">▶ Play</button></div>`; }).join('')
     + `<p class="fine">On the day, the app opens with a full takeover for them. ▶ Play previews it anytime.</p>`);
 }
