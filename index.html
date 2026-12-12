@@ -424,6 +424,7 @@ body{background:var(--bg)}
 .tile.tg::after{display:none}
 .tart{grid-row:1/3;grid-column:1;align-self:end;justify-self:center;display:block;width:100%;height:calc(2 * var(--rowh) - 2px);object-fit:contain;object-position:bottom center}
 .tart.ph{display:grid;place-items:center;align-self:center;width:72%;height:auto;aspect-ratio:1;margin:auto;border-radius:50%;background:radial-gradient(color-mix(in srgb,var(--hl) 30%,transparent) 1px,transparent 1.5px) 0 0/6px 6px,color-mix(in srgb,var(--hl) 6%,#fff);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--hl) 35%,transparent)}
+.updb{position:fixed;left:50%;top:calc(var(--sat,0px) + 10px);translate:-50% 0;z-index:200;border:0;border-radius:999px;background:#111;color:#FFD23F;font:800 14px GolaSans,sans-serif;padding:10px 16px;box-shadow:0 6px 18px #0006;white-space:nowrap}
 .credits .newc{font:800 10px/1 GolaSans,sans-serif;font-style:normal;background:#FFD23F;color:#111;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px;letter-spacing:.06em}
 .tart.ph b{font:400 11px/1 GolaMark,"Bebas Neue",sans-serif;letter-spacing:.04em;color:var(--hl);padding:0 6px;text-align:center}
 .tn{grid-column:2;display:flex;align-items:baseline;gap:4px;font:400 25px/1 GolaMark,"Bebas Neue",Impact,sans-serif;color:var(--hl);padding-top:3px}
@@ -3094,9 +3095,18 @@ const standalone = matchMedia('(display-mode: standalone)').matches || navigator
 if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !standalone && !store.get('tipDone', false)) $('#tip').style.display = 'flex';
 try { if (!NATIVE && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 
+// Patchy data on first open: the calendar data retries by itself (1.5 s, 4 s, 8 s) before giving up.
+async function calFetch() {
+  const wait = [0, 1500, 4000, 8000]; let last;
+  for (let i = 0; i < wait.length; i++) {
+    if (wait[i]) { await new Promise(r => setTimeout(r, wait[i])); const l = pager.querySelector('.loading'); if (l) l.textContent = 'Slow network… trying again'; }
+    try { const r = await fetch('calendar-2027.json', i ? {cache: 'reload'} : undefined); if (r.ok) return await r.json(); last = new Error('HTTP ' + r.status); } catch (e) { last = e; }
+  }
+  throw last;
+}
 (async () => {
   try {
-    D = await (await fetch('calendar-2027.json')).json();
+    D = await calFetch();
     try { const gp = await fetch('gang-pack.json'); if (gp.ok) extraPack = await gp.json(); } catch (e) {}
     const jm = /^#(?:join|gang)=([^&]+)/i.exec(location.hash), saved = store.get('invite', '');
     if (!jm && saved) { vault = await openVault(saved); if (!vault) store.set('invite', ''); }
@@ -3132,7 +3142,10 @@ try { if (!NATIVE && 'serviceWorker' in navigator && (location.protocol === 'htt
       }
     } else { alTick(); setInterval(alTick, 15000); }
   } catch (err) {
-    pager.innerHTML = `<div class="page"><p class="loading comic">Calendar load avvaledhu. Refresh cheyyi.</p></div>`;
+    // an installed home-screen app has no refresh button: give one, and retry by itself when the connection comes back
+    pager.innerHTML = `<div class="page"><p class="loading comic">Calendar load avvaledhu. Net check chesi, try again.<br><button class="btn dark" id="calretry" style="margin-top:18px;font-size:16px">🔄 Try again</button></p></div>`;
+    $('#calretry').addEventListener('click', () => location.reload());
+    addEventListener('online', () => location.reload(), {once: true});
   }
 })();
 const PRINT = /[?&]print\b/.test(location.search);
@@ -4672,6 +4685,24 @@ if (HAND) {
    One deterministic engine (seeded RNG, plain-JSON state). The host device owns the state; others send moves. */
 // MQTT 3.1.1 over WebSocket, just enough for the relay (shared by Exploding Banisa and gang sync)
 const inClaude = () => !!(window.claude && typeof window.claude.use === 'function');
+// ---- a new version while GOLA sat in the background (an iPhone keeps a home-screen app alive for days): back after 20+ min, check sw.js;
+// newer and nothing in progress -> refresh quietly (the page is network-first); a game or a sheet open -> a tap-to-refresh banner instead.
+// The Android app (bundled files) and the Claude page update their own way.
+(() => {
+  if (NATIVE || inClaude()) return;
+  const shellOf = async () => { try { const m = /gola-shell-v(\d+)/.exec(await (await fetch('sw.js', {cache: 'no-store'})).text()); return m ? +m[1] : null; } catch (e) { return null; } };
+  let now = null, hiddenAt = 0;
+  shellOf().then(v => { now = v; });
+  const banner = () => { if (document.getElementById('updb')) return; const b = document.createElement('button'); b.id = 'updb'; b.className = 'updb'; b.textContent = '✨ GOLA got an update · tap to refresh'; b.addEventListener('click', () => location.reload()); document.body.appendChild(b); };
+  document.addEventListener('visibilitychange', async () => {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (!hiddenAt || Date.now() - hiddenAt < 20 * 60e3 || now == null) return;
+    hiddenAt = 0; const v = await shellOf(); if (!v || v <= now) return;
+    const g = window.__eb && window.__eb.g && window.__eb.g(), busy = (g && g.s && g.s.ph === 'play') || (g && g.mode === 'online') || sheet.classList.contains('on');
+    if (busy) return banner();
+    location.reload();
+  });
+})();
 function mqttConn(url, o) {
   return new Promise((ok, no) => {
     let ws, ready = false, buf = new Uint8Array(0), ping = 0, pid = 1;
