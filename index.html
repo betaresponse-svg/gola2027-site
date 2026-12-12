@@ -1144,6 +1144,7 @@ html.print .grid .tile,html.print .grid .tile .tart,html.print .mfigs,html.print
 #eb .eb-rot{display:none}
 @media (orientation:landscape) and (max-height:500px){#eb .eb-rot{position:fixed;inset:0;z-index:95;display:grid;place-content:center;justify-items:center;gap:6px;text-align:center;padding:20px;background:radial-gradient(circle at 50% 40%,#3b1f63,#0b0816 75%);color:#fff}#eb .eb-rot i{font-style:normal;font-size:56px;line-height:1;display:block;animation:ebrot 1.8s ease-in-out infinite}#eb .eb-rot b{font:400 30px/1.05 GolaMark,Bangers,sans-serif;letter-spacing:.03em;color:#FFD23F}#eb .eb-rot p{margin:0;font-size:14px;opacity:.85}}
 @keyframes ebrot{0%,25%{rotate:-90deg}60%,100%{rotate:0deg}}@media (prefers-reduced-motion:reduce){#eb .eb-rot i{animation:none}}
+#eb .eb-over .eb-sayby{margin:-4px 0 10px;font:700 12px GolaSans,sans-serif;opacity:.6;letter-spacing:.02em}
 .eb-fx.ivl .ivlart{display:block;width:min(54vw,230px);height:auto;margin:0 auto 6px;animation:ebpop .45s cubic-bezier(.2,1.6,.4,1);filter:drop-shadow(0 8px 0 #0006)}.eb-fx.ivl .ivlart+.stamp{margin-bottom:12px}
 #eb .eb-lobby .waitart{display:block;height:min(20vh,150px);width:auto;margin:-4px auto 2px;filter:drop-shadow(0 5px 0 #0004)}
 #shb .castart{display:block;height:min(24vh,170px);width:auto;margin:-6px auto 4px}
@@ -4705,7 +4706,7 @@ const inClaude = () => !!(window.claude && typeof window.claude.use === 'functio
 })();
 function mqttConn(url, o) {
   return new Promise((ok, no) => {
-    let ws, ready = false, buf = new Uint8Array(0), ping = 0, pid = 1;
+    let ws, ready = false, buf = new Uint8Array(0), ping = 0, pid = 1, rxAt = 0;
     try { ws = new WebSocket(url, 'mqtt'); } catch (e) { return no(e); }
     ws.binaryType = 'arraybuffer';
     const te = new TextEncoder(), td = new TextDecoder();
@@ -4719,13 +4720,15 @@ function mqttConn(url, o) {
       pub(topic, msg, retain) { send(pkt(0x30 | (retain ? 1 : 0), cat(str(topic), te.encode(msg)))); },
       sub(filter) { send(pkt(0x82, cat(u16(pid++), str(filter), new Uint8Array([0])))); },
       close() { clearInterval(ping); send(new Uint8Array([0xE0, 0])); try { ws.close(); } catch (e) {} },
-      get open() { return ready && ws.readyState === 1; }
+      get open() { return ready && ws.readyState === 1; },
+      get rxAt() { return rxAt; },   // when the broker last sent anything (a ping always gets an answer)
+      ping() { send(new Uint8Array([0xC0, 0])); }
     };
     const fail = () => { if (!ready) { try { ws.close(); } catch (e) {} no(new Error('relay')); } };
     const to = setTimeout(fail, o.timeout || 7000);
     ws.onopen = () => { const flags = 0x02 | (o.will ? 0x24 : 0); send(pkt(0x10, cat(str('MQTT'), new Uint8Array([4, flags, 0, 30]), str(o.clientId), o.will ? cat(str(o.will), u16(0)) : new Uint8Array(0)))); };
     ws.onmessage = e => {
-      buf = cat(buf, new Uint8Array(e.data));
+      rxAt = Date.now(); buf = cat(buf, new Uint8Array(e.data));
       for (;;) {
         if (buf.length < 2) return; let len = 0, mul = 1, i = 1, b;
         do { if (i >= buf.length) return; b = buf[i++]; len += (b & 127) * mul; mul *= 128; } while (b & 128 && i < 5);
@@ -4853,6 +4856,22 @@ const EB = (() => {
     win: ['Last banisa standing! Industry hit!', 'Blockbuster! Collections real, poster kuda real.', '100 days centre lo maa banner eh.']
   };
 
+  // the winner's line: a famous dialogue of their hero, rewritten for winning (10 each; '' = no hero picked). Short riffs, never song lyrics.
+  const WINS = {
+    "Prabhas": ['Naatho aadedevaru… last varaku nilichedi nene, darling!', 'Cut-out chusi nammeyaali dude. Last banisa nene.', 'Aata enjoy chesa, gelupu kuda naade. Mr. Perfect ante ide.', 'Galli lo evadaina gelustadu. Last card daaka nilavalante range kavali.', 'Vaadu flop, veedu flop… nenu matram standing. Chatrapathi!', 'Tipper lorry scooter ni guddinattu, table ni guddesa. Game over!', 'Aakalitho vetaade puli ni chusuntaru. Gelupu kosam vetaade puli nenu.', 'Trust no card, flop everyone, be only one. Asthala vistha, darling!', 'Jai Mahishmathi kaadu, Jai Banisa! Ee table ki raju nene.', 'Bujji, andariki cheppu: darling gelichadu!'],
+    "Allu Arjun": ['Banisa ante flower anukunnava? Fire!', 'Thaggedhe le! Last banisa nene.', 'Banisa ante local anukunnava? International!', 'Ee table lo evadiki thala vanchanu. Gelupu naadi.', 'Race Gurram la last varaku parigetta. Finish line naadi.', 'My name is Bantu… ee game winner kuda Bantu ye.', 'Julayi la aadina, ending matram full class.', 'Feel my win! One side kaadu, full side gelupu.', 'Sarrainodu ki sarrina gelupu. Cards anni salute.', 'Flop vachina thaggedhe le. Icon Star gelichadu!'],
+    "Mahesh Babu": ['Evadu gelisthe table ki mind block avuthundo, aade Pandugadu!', 'Okkasari commit ayyaka, naa cards maata nene vinanu.', 'Padukunna banisa ni kelikithe veta ee. Game over!', 'Okkadu. Last lo nilichedi eppudu okkade.', 'Athadu silent ga vachadu, silent ga gelichadu.', 'Businessman logic: profit naaku, flops meeku.', 'Bharat ane nenu… ee table ki CM nene.', 'Srimanthudu ga ee gelupu ni dattata teesukunna.', 'Murari la chinna smile, pedda gelupu.', 'Superstar entry, superstar exit. Madhyalo flops meeke.'],
+    "Pawan Kalyan": ['Naaku konchem tikkundi, daniki oka lekkundi. Gelupu naadi!', 'Nuvvu Nanda aithe nenu Badri… Badrinath. Last banisa nene.', 'Gurram anukunnava ekkadaniki? Simham ra. Game naadi.', 'Nenu simham lantodini. Flops kuda naa mundu taggutayi.', 'Kushi ga aadina, gelupu matram serious ga.', 'Jalsa chesko ra, ee round naadi.', 'Attarintiki daredi teliyadu, gelupu daredi matram telusu.', 'Gabbar Singh vachadu, flops anni bayatiki.', 'Thammudu la last round lo vachi knock-out chesa.', 'OG entry. Ee table ki Original Gangster nene.'],
+    "Jr NTR": ['Pulini dooram nunchi chudu ra. Daggaraki vaste flop!', 'Puli bone lo unnappude aadukovali. Ippudu bayatiki vachindi!', 'Ee debbaki thodevado, thurumevado thelipoyindi!', 'Simhadri la okkasari dookithe, table motham silent.', 'Temper ki unit ledu, ee gelupu ki limit ledu.', 'Veera Raghava la shanti ga cheptha: game ayipoyindi.', 'Janatha Garage lo anni repair chestam. Mee flops tho saha.', 'Jai Lava Kusa: muggurilo gelichedi okkade. Nene.', 'Young Tiger garjinchindi. Last banisa nene.', 'Devara cheppadu: bhayam undali. Mee flops ki, naa gelupu ki.'],
+    "Chiranjeevi": ['Mokke kada ani lite teesukunnaru. Ippudu gelupu chettu!', 'Boss is back! Last banisa Megastar.', 'Gang Leader ki gang avasaram ledu. Okkade nilicha.', 'Naa dictionary lo nachani padam ‘flop’. Gelichesa.', 'Khaidi No. 150 kaadu, ee table ki Winner No. 1.', 'Shankar Dada MBBS: flop rogam ki treatment, gelupu.', 'Waltair Veerayya ki waves kaadu, wins matrame telusu.', 'Gharana Mogudu entry ki table motham salute.', 'Jagadeka Veerudu ki Athiloka gelupu.', 'Mega step vesa, gelupu vachindi. Megastar ante ide.'],
+    "Balakrishna": ['Flute jinka mundu oodu, Banisa mundu kaadu!', 'Jai Balayya! Flops bayatiki, simham lopaliki.', 'Simha garjinchindi. Table motham silent.', 'Nenu Jungle Book chudaledu… kani ee jungle ki raju nene.', 'Unstoppable! Ee game lo naku brake ledu.', 'Akhanda vachadu. Flops anni Himalayas ki parigettayi.', 'Samarasimha Reddy entry: cards anni nilabadi salute.', 'Narasimha Naidu cheppadu: last ga nilabadedi okkade.', 'Bhagavanth Kesari rule: aata lo discipline, gelupu lo mass.', 'Daaku Maharaaj vachadu, mee cards anni dochukunnadu.'],
+    "Ravi Teja": ['Kick kosam aadina. Gelupu bonus!', 'Jintata jita jita! Last banisa nene.', 'Idiot ani pilicharu. Last lo gelichedi ee Idiot ye.', 'Krack ichindi table ki. Mass Maharaja on duty.', 'Dhamaka! Deck motham pelipoyindi, nenu standing.', 'Neninthe! Gelichesa, next game cheppu.', 'Mass Maharaja energy ki battery levvu, break ledu.', 'Bengal Tiger garjinchindi. Mee flops ki break.', 'Dubai Seenu la deal close chesa. Gelupu naadi.', 'Vikramarkudu entry: flops anni attention lo.'],
+    "Ram Charan": ['Okkokkadini kaadu, andarni okkesari pampu. Last banisa nene!', 'Kshaminchadam matrame telusu anukunnava? Gelavadam kooda telusu.', 'Chitti Babu ki kuda whistles gattiga vinapaddayi: gelupu naadi!', 'Vanda samvatsaralu ayina, gelupu naade. Magadheera!', 'Dhruva la plan chesa. Mee cards anni naa control lo.', 'Rangasthalam lo last scene naadi.', 'Chirutha speed tho gelupu.', 'Game Changer nene. Game ni change chesi gelicha.', 'Naayak ga entry, winner ga exit.', 'Mega Power Star: table motham full charge.'],
+    "Nani": ['Jersey la last innings lo century kotta.', 'Natural ga aadina, gelupu kuda natural.', 'Dasara pandaga! Ee round lo dhoom dhaam naade.', 'Eega ayina vadalanu. Last banisa nene.', 'Anni marchipotha, gelavadam matram marchiponu. Bhale bhale!', 'Middle class abbayi, first class gelupu.', 'Nenu Local! Ee table naa area.', 'Kopam Sanivaaram matrame. Gelupu roju roju.', 'Hi Nanna! Choodu, nee abbayi gelichadu.', 'Gentleman la gelicha. No drama, only result.'],
+    "Vijay Deverakonda": ['Arjun Reddy attitude: nene gelusthanu, period.', 'Rowdy rules: rules levu, gelupe rule.', 'Pelli choopulu ki ready kaadu. Gelupu choopulu ki ready.', 'Madam… choodandi, gelichanu.', 'Taxiwaala: meter down, gelupu up.', 'Saala crossbreed! Gelupu pakka.', 'Dear Comrade la fight chesa, gelicha.', 'World Famous Lover kaadu, world famous winner.', 'Family Star: family motham ki party naadi.', 'Kingdom lo raju okkade. Nene.'],
+    "": ['Last banisa standing! Industry hit!', 'Blockbuster! Collections real, poster kuda real.', '100 days centre lo maa banner eh.', 'Silver jubilee confirmed. Flops anni OTT ki.', 'First day first show, last banisa nene.', 'Housefull board meeda naa peru.', 'Whistles please! Climax lo nene unna.', 'Interval twist kaadu, climax twist: nene winner.', 'Re-release ki ready. Ee gelupu ki repeat audience undi.', 'Box office closed. Ee table ki hero nene.']
+  };
+
   // ---------- engine ----------
   const rnd = s => { let t = (s.r = (s.r + 0x6D2B79F5) >>> 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const shuf = (s, str) => { const a = str.split(''); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd(s) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.join(''); };
@@ -4913,6 +4932,23 @@ const EB = (() => {
   const heroAs = s => [...deckCodes(s.dk)].filter(x => PLAYS.includes(x) && !'oamN'.includes(x));   // what the Hero can play as
   const deckCodes = dk => { const D = DECKS[dk] || DECKS.classic; return 'B' + (D.save || 'D') + (D.extra ? 'z' : '') + (D.dis ? 'I' : '') + (D.hvd ? 'ox' : '') + Object.keys(D.c).join(''); };
 
+  // the winner's line: the host draws it from a shuffled bag of that hero's 10 (no repeat until all 10 are used, never the last one twice
+  // in a row); s.wr keeps the bags as digit strings ('n' = neutral, else the FANS index), s.wl is the pick that every phone shows
+  function winPick(s) {
+    const w = P(s, s.win), f = w && fanOf(w.hero), fi = f ? FANS.indexOf(f) : -1, k = fi >= 0 ? String(fi) : 'n', a = WINS[fi >= 0 ? FANS[fi][0] : ''];
+    s.wr = s.wr && typeof s.wr === 'object' ? s.wr : {};
+    const cur = String(s.wr[k] || ''), last = cur ? cur[0] : '';
+    let rest = cur.slice(1).split('').filter(d => /\d/.test(d) && +d < a.length);
+    if (!rest.length) { rest = a.map((_, i) => String(i)); for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(rnd(s) * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; } if (rest[0] === last) rest.push(rest.shift()); }
+    const i = rest.shift(); s.wr[k] = i + rest.join(''); s.wl = k + ':' + i;
+  }
+  function winLine(s) {
+    const m = /^(n|\d+):(\d)$/.exec(String(s.wl || ''));
+    if (m) { const a = WINS[m[1] === 'n' ? '' : (FANS[+m[1]] || [''])[0]]; if (a && a[+m[2]]) return a[+m[2]]; }
+    const w = P(s, s.win), f = w && fanOf(w.hero), a = WINS[f ? f[0] : ''] || WINS[''];
+    return a[((s.fx && s.fx.n) || 0) % a.length];
+  }
+  const winBy = s => { const m = /^(\d+):/.exec(String(s.wl || '')), f = m ? FANS[+m[1]] : fanOf((P(s, s.win) || {}).hero); return f ? f[1] + ' dialogue' : ''; };
   function newGame(ps, seed, online, dk) {
     dk = DECKS[dk] ? dk : 'classic';
     const s = {v: DECKS[dk].v, dk, ver: 0, r: (seed >>> 0) || 7, ph: 'play', on: online ? 1 : 0, P: ps.slice(0, MAXP).map(p => ({pid: String(p.pid), name: String(p.name || 'Banisa').slice(0, 22), bot: p.bot ? 1 : 0, hero: String(p.hero || '').slice(0, 24), av: avOK(p.av), h: '', out: 0})),
@@ -4960,7 +4996,7 @@ const EB = (() => {
     s.peek = null;
     log(s, card === 'i' ? `☢️ ${poss(p.name)} banisa hit the face-up DISASTER. Out.` : `💥 ${poss(p.name)} banisa FLOPPED. Out.`); fx(s, 'boom', p.pid, card === 'i' ? 'I' : 'B');
     const al = alive(s);
-    if (al.length === 1) { s.ph = 'over'; s.win = al[0].pid; s.pend = s.pick = s.ch = s.dfz = null; log(s, `🏆 ${al[0].name} ${vb(al[0].name, 'is', 'are')} the last banisa standing!`); s.fx.w = s.win; return; }
+    if (al.length === 1) { s.ph = 'over'; s.win = al[0].pid; s.pend = s.pick = s.ch = s.dfz = null; winPick(s); log(s, `🏆 ${al[0].name} ${vb(al[0].name, 'is', 'are')} the last banisa standing!`); s.fx.w = s.win; return; }
     if (s.pick && [s.pick.by, s.pick.from, s.pick.to].includes(p.pid)) s.pick = null;
     if (s.dfz && s.dfz.pid === p.pid) s.dfz = null;
     if (s.ch) chDrop(s, p.pid, now);
@@ -5014,7 +5050,7 @@ const EB = (() => {
     flopHit(s, p, now, {end: 1});
   }
   function dryEnd(s) {   // three rounds with nothing at all to draw: the most cards wins
-    const w = alive(s).sort((a, b) => b.h.length - a.h.length)[0]; s.ph = 'over'; s.win = w.pid; s.pend = s.pick = s.ch = s.dfz = null;
+    const w = alive(s).sort((a, b) => b.h.length - a.h.length)[0]; s.ph = 'over'; s.win = w.pid; s.pend = s.pick = s.ch = s.dfz = null; winPick(s);
     log(s, `🏁 Nothing left to draw! ${w.name} ${vb(w.name, 'wins', 'win')} with the most cards`); s.fx.w = s.win;
   }
   function shuffleDeck(s) { s.deck = shuf(s, s.deck); knReset(s); s.peek = null; s.jt = null; }
@@ -5561,8 +5597,9 @@ const EB = (() => {
       .then(c => { if (closed) { c.close(); return c; } conns.set(url, c); c.sub(base + '/p/+'); send(); return c; });
     const tries = urls.map(u => connect(u).catch(() => null));
     await new Promise((ok, no) => { let left = tries.length; tries.forEach(t => t.then(c => { if (c) ok(); else if (--left === 0) no(new Error('relay')); })); });
-    const beat = setInterval(() => { send(); const t = Date.now(); let ch = false; for (const [k, v] of peers) if (t - v.seen > 20000) { peers.delete(k); ch = true; } if (ch) emit(); }, 6000);
-    return {kind: 'relay', publish(o) { mine.d = o; send(); emit(); }, close() { closed = true; clearInterval(beat); for (const c of conns.values()) { c.pub(myT, '', true); c.close(); } conns.clear(); }};
+    const beat = setInterval(() => { send(); for (const c of conns.values()) if (c.open) c.ping(); const t = Date.now(); let ch = false; for (const [k, v] of peers) if (t - v.seen > 20000) { peers.delete(k); ch = true; } if (ch) emit(); }, 6000);
+    const lastRx = () => { let t = 0; for (const c of conns.values()) if (c.open) t = Math.max(t, c.rxAt); return t; };   // a ping goes with every publish, so this stays fresh while the link works
+    return {kind: 'relay', lastRx, linkOK: () => Date.now() - lastRx() < 9000, publish(o) { mine.d = o; send(); for (const c of conns.values()) if (c.open) c.ping(); emit(); }, close() { closed = true; clearInterval(beat); for (const c of conns.values()) { c.pub(myT, '', true); c.close(); } conns.clear(); }};
   }
   async function netOpen(code, onPeers, host) {
     const name = 'eb-' + code.toLowerCase();
@@ -5607,7 +5644,7 @@ const EB = (() => {
   const myDeck = () => { const d = store.get('eb:deck', 'classic'); return DECKS[d] ? d : 'classic'; };
   const say = (k, n) => { const a = SAY[k] || ['']; return a[n % a.length]; };
   function startLocal(mode, people, dk) {
-    G = {mode, host: true, me: myPid, s: newGame(people, (Math.random() * 4294967296) >>> 0, false, dk || myDeck()), sel: [], seenFx: 0, shown: null, peekSeen: 0, botAt: Date.now() + 2800};
+    G = {mode, host: true, me: myPid, s: Object.assign(newGame(people, (Math.random() * 4294967296) >>> 0, false, dk || myDeck()), {wr: store.get('eb:wr', {})}), sel: [], seenFx: 0, shown: null, peekSeen: 0, botAt: Date.now() + 2800};
     loop(); paint();
   }
   function loop() { clearInterval(tm); tm = setInterval(step, 200); }
@@ -5625,6 +5662,7 @@ const EB = (() => {
     if (h && hereNow(h.d.pid, now)) { G.lostAt = 0; return; }
     if (!G.lostAt) G.lostAt = now;
     if (!h && now - G.lostAt < LOST_MS) return;   // gone from the room: a moment's grace for a blip
+    if (G.net.lastRx) { const base = h ? ((G.live[h.d.pid] || {}).at || 0) : G.lostAt; if (G.net.lastRx() - base < HB_MS + 1500) return; }   // only once the relay has answered us well after the host's last beat: proof it's the host that went, not our own signal
     const seated = new Set(G.s.P.filter(p => !p.bot).map(p => p.pid)), old = h && h.d.pid;
     const next = [myPid, ...(G.peers || []).filter(v => !v.me && roomOf(v)).map(v => v.d.pid)].filter((x, i, a) => a.indexOf(x) === i && x !== old && seated.has(x) && hereNow(x, now)).sort()[0];
     if (next !== myPid) return;
@@ -5660,6 +5698,10 @@ const EB = (() => {
     const now = Date.now(), gap = now - (G.lastStep || now); G.lastStep = now;
     if (G.mode === 'online' && G.net) {
       if (gap > 5000) { G.hold = now + HOLD_MS; for (const k in G.live) G.live[k].at = now; G.lostAt = 0; }   // we were frozen (a call, the app in the background)
+      if (G.net.linkOK && !G.net.linkOK()) {   // our own signal dropped: hold, so we neither take the room over with a stale table nor play moves that get thrown away
+        G.hold = now + HOLD_MS; for (const k in G.live) G.live[k].at = now; G.lostAt = 0;
+        if (!G.linkDown) { G.linkDown = 1; toast('📶 Connection lost. Reconnecting…', 4000); }
+      } else if (G.linkDown) { G.linkDown = 0; toast('📶 Back online', 1600); }
       if (now - (G.hbAt || 0) >= HB_MS) { G.hb = (G.hb || 0) + 1; G.hbAt = now; publish(); }   // a stale host's beat is harmless: phones follow the newest table
       if (G.s && !G.host && !(G.hold > now)) handover(now);
     }
@@ -6027,8 +6069,8 @@ const EB = (() => {
     const heroUI = !G.heroPick ? '' : G.heroAs ? `<div class="eb-over eb-pick"><div class="eb-card"><h3>🦸 Hero as ${esc(C[G.heroAs].n)}: on who?</h3><div class="eb-row eb-wrap">${s.P.filter(q => G.heroAs === 'f' ? q.out : !q.out && q.pid !== vp && (!'Fk'.includes(G.heroAs) || q.h.length) && (G.heroAs !== 'K' || !(s.kz || {})[q.pid])).map(q => `<button class="btn" data-ebherato="${esc(q.pid)}">${esc(q.name)}</button>`).join('')}</div><button class="btn" data-ebherox>Cancel</button></div></div>`
       : `<div class="eb-over eb-pick"><div class="eb-card"><h3>🦸 Play the Hero as…</h3><p>Any card in this deck except Cut. Then the Hero goes back beside the deck.</p><div class="eb-backs give">${heroAs(s).sort((x, y) => ORDER.indexOf(x) - ORDER.indexOf(y)).map(x => `<button class="eb-bk" data-ebheroas="${x}" aria-label="As ${esc(C[x].n)}">${cardHTML(x, {cls: 'sm'})}</button>`).join('')}</div><button class="btn" data-ebherox>Cancel</button></div></div>`;
     const jt = s.jt && me && s.jt.w.includes(vp) && G.jtSeen !== s.jt.n ? `<div class="eb-over"><div class="eb-card"><h3>🔮 Jathakam</h3><p>${s.jt.at.length > 1 ? 'The two Flops went in at' : 'The Flop went in at'} ${[...s.jt.at].sort((a, b) => a - b).map(i => i === 0 ? '<b>the top</b>' : `<b>spot ${i + 1}</b> from the top`).join(' and ')} (of ${s.jt.L} cards, when it was hidden).</p><p class="dim">Only you know. Cards drawn since then move it closer to the top.</p><button class="btn dark" data-ebjtok>Got it, keep it secret</button></div></div>` : '';
-    const over = s.ph === 'over' ? (() => { const w = P(s, s.win); return `<div class="eb-over win"><div class="eb-card">${XOK.win ? `<div class="eb-trophy pic"><img class="winart" src="${XOK.win}" alt=""><span class="wav">${avHTML(w)}</span></div>` : `<div class="eb-trophy">${avHTML(w)}<i class="cr">👑</i></div>`}<h3>🏆 ${esc(w.name)}: last banisa standing!</h3><p class="eb-say">“${esc(say('win', s.fx.n))}”</p>
-      <div class="eb-row"><a class="btn" href="${esc(wa(`🏆 ${w.name} won Exploding Banisa on GOLA 2027! ${s.P.filter(p => p.out).map(p => p.name).join(', ')} exploded 💥${inClaude() ? '' : ' Play: ' + location.origin + location.pathname + '#banisa'}`))}" target="_blank" rel="noopener">Share</a>${G.host ? '<button class="btn dark" data-ebagain>Play again</button>' : ''}<button class="btn" data-ebmenu>Menu</button></div></div></div>`; })() : '';
+    const over = s.ph === 'over' ? (() => { const w = P(s, s.win); return `<div class="eb-over win"><div class="eb-card">${XOK.win ? `<div class="eb-trophy pic"><img class="winart" src="${XOK.win}" alt=""><span class="wav">${avHTML(w)}</span></div>` : `<div class="eb-trophy">${avHTML(w)}<i class="cr">👑</i></div>`}<h3>🏆 ${esc(w.name)}: last banisa standing!</h3><p class="eb-say">“${esc(winLine(s))}”</p>${winBy(s) ? `<p class="eb-sayby">🎬 ${esc(winBy(s))}</p>` : ''}
+      <div class="eb-row"><a class="btn" href="${esc(wa(`🏆 ${w.name} won Exploding Banisa on GOLA 2027! “${winLine(s)}” ${s.P.filter(p => p.out).map(p => p.name).join(', ')} exploded 💥${inClaude() ? '' : ' Play: ' + location.origin + location.pathname + '#banisa'}`))}" target="_blank" rel="noopener">Share</a>${G.host ? '<button class="btn dark" data-ebagain>Play again</button>' : ''}<button class="btn" data-ebmenu>Menu</button></div></div></div>`; })() : '';
     const timer = G.mode === 'online' && s.ph === 'play' && !s.pend && !s.dfz && !s.pick ? `<span class="eb-timer" id="ebtimer"></span>` : '';
     return `<main class="eb-game${myTurn ? ' myturn' : ''}${G.drag ? ' dragging' : ''}"><div class="eb-rot" role="status"><i aria-hidden="true">📱</i><b>Turn your phone upright</b><p>Exploding Banisa plays best standing tall.</p></div><section class="eb-seatsr${side ? ' u' : ''}" data-k="${k}"><div class="eb-opps">${top.map(seat).join('')}</div>
       ${side ? `<div class="eb-side l">${left.map(seat).join('')}</div>` : ''}<section class="eb-table" data-drop="table"><div class="eb-deckwrap"><button class="eb-deck${myTurn && !(me && me.bl && false) ? ' live' : ''}${s.deck[0] === 'i' ? ' faceup' : ''}" data-ebdraw ${myTurn ? '' : 'disabled'} aria-label="Draw a card, ${L} left${s.deck[0] === 'i' ? '. The Disaster is face up on top!' : ''}">${s.deck[0] === 'i' ? `<div class="ebk up">${cardHTML('i', {cls: 'sm danger'})}<em>${L}</em></div>` : back(L)}</button>${odds ? `<span class="eb-odds ${risk}" title="Chance the next card is a Flop">💣 1 in ${odds}</span>` : ''}${DIR(s) < 0 ? '<span class="eb-dirn" title="Turn order is flipped">⏪ reversed</span>' : ''}</div>
@@ -6218,7 +6260,7 @@ const EB = (() => {
       show('fx-stamp fx-small', z ? `<b class="stamp">SEQUEL! 🧟</b><p>${esc(nm)} survived the Flop${back ? `, and ${esc(back.name)} is back` : ''}</p>` : `<b class="stamp">HERO SAVES 🦸</b><p>${esc(nm)} survived the Flop. The Hero goes back beside the deck.</p>`, 1650); }
     else if (f.k === 'defuse') { G.dfzWait = Date.now() + 1700; setTimeout(paint, 1750); au('D'); setTimeout(() => au('cheer'), 450); buzz(40); fly(src, disc, cardHTML('D'), {land: '.eb-disc'}); rainDown(coin, 18, '#FFC21A', {size: 24, ms: 1400, stagger: 40}); show('defuse', `<div class="poster"><small>Day 1 · Worldwide</small><b>₹500 CR</b><small>Gross (trust us)</small></div><p>${esc(nm)} survived with PR</p>${bub('defuse')}`, 1650); }
     else if (f.k === 'boom') { au('B'); setTimeout(() => au('ooh'), 800); buzz(120); shake(); const at = spot(f.pid) || disc; burst(at, 34); parts(at, 10, puff, {c: '#555', d: 90, size: 46, ms: 1600, rot: 60, s0: .3, s1: 1.6, ease: 'ease-out'}); show('boom', `${XOK.out ? `<img class="outart" src="${XOK.out}" alt="">` : '<b>💥</b>'}<h2>Flop!</h2><p>${nm === 'You' ? 'Your' : esc(nm) + '’s'} banisa exploded</p>${bub('boom')}`, 2600); }
-    if (s.ph === 'over') { setTimeout(() => { au('win'); const tr = el && el.querySelector('.eb-trophy'); burst(tr, 40); setTimeout(() => burst(el && el.querySelector('.eb-trophy'), 30), 1000); ['#FFD23F', '#E0368C', '#13A8B8', '#F48C06'].forEach((c, i) => setTimeout(() => rainDown(ppr, 14, c, {size: 16, ms: 2200, stagger: 70}), i * 250)); }, 1600); if (G.mode !== 'online' || G.host) store.set('eb:played', store.get('eb:played', 0) + 1); }
+    if (s.ph === 'over') { setTimeout(() => { au('win'); const tr = el && el.querySelector('.eb-trophy'); burst(tr, 40); setTimeout(() => burst(el && el.querySelector('.eb-trophy'), 30), 1000); ['#FFD23F', '#E0368C', '#13A8B8', '#F48C06'].forEach((c, i) => setTimeout(() => rainDown(ppr, 14, c, {size: 16, ms: 2200, stagger: 70}), i * 250)); }, 1600); if (G.mode !== 'online' || G.host) { store.set('eb:played', store.get('eb:played', 0) + 1); if (s.wr) store.set('eb:wr', s.wr); } }
     const nowTurn = s.P[s.cur].pid;
   }
   // reactions: shown as a bubble on the sender's chip; sent to the room through presence
@@ -6310,8 +6352,8 @@ const EB = (() => {
     if (d.ebcopy != null) { try { navigator.clipboard.writeText(roomLink(G.code)).then(() => toast('Room link copied. Paste it in the gang chat!'), () => toast(roomLink(G.code), 5000)); } catch (er) { toast(roomLink(G.code), 5000); } return; }
     if (d.ebrehost != null) { const hs = store.get('eb:host', null); if (!hs) return; online(hs.code, true).then(() => { if (G && G.host && !G.netFail) { G.seats = hs.seats; G.s = hs.s; G.seenFx = hs.s.fx.n; G.s.tt = Date.now(); publish(); paint(); } }); return; }
     if (d.ebaddbot != null && G && G.host && G.seats.length < MAXP) { const used = new Set(G.seats.map(x => x.name)); const pick = BOTS.find(([t]) => !used.has(t + ' Banisa')) || BOTS[0]; G.seats.push({pid: 'bot' + G.seats.length + Math.random().toString(36).slice(2, 5), name: pick[0] + ' Banisa', hero: pick[1], av: avRand(pick[0]), bot: 1}); publish(); return paint(); }
-    if (d.ebstart != null && G && G.host && G.seats.length >= 2) { G.s = newGame(G.seats, (Math.random() * 4294967296) >>> 0, true, G.dk || myDeck()); G.seenFx = 0; G.botAt = Date.now() + 2800; syncSeen(); commit(); store.set('eb:host', {code: G.code, s: G.s, seats: G.seats, at: Date.now()}); return; }
-    if (d.ebagain != null && G && G.host) { const ps = G.s.P.map(p => ({pid: p.pid, name: p.name, hero: p.hero, av: p.av, bot: p.bot})); const coachWas = G.coach; G.s = newGame(ps, (Math.random() * 4294967296) >>> 0, G.mode === 'online', G.s.dk); G.seenFx = 0; G.shown = null; G.coach = coachWas; G.bgLocal = null; G.botAt = Date.now() + 2800; if (G.mode === 'online') syncSeen(); return commit(); }
+    if (d.ebstart != null && G && G.host && G.seats.length >= 2) { G.s = newGame(G.seats, (Math.random() * 4294967296) >>> 0, true, G.dk || myDeck()); G.s.wr = store.get('eb:wr', {}); G.seenFx = 0; G.botAt = Date.now() + 2800; syncSeen(); commit(); store.set('eb:host', {code: G.code, s: G.s, seats: G.seats, at: Date.now()}); return; }
+    if (d.ebagain != null && G && G.host) { const ps = G.s.P.map(p => ({pid: p.pid, name: p.name, hero: p.hero, av: p.av, bot: p.bot})); const coachWas = G.coach; const wr = G.s.wr; G.s = newGame(ps, (Math.random() * 4294967296) >>> 0, G.mode === 'online', G.s.dk); G.s.wr = wr || store.get('eb:wr', {}); G.seenFx = 0; G.shown = null; G.coach = coachWas; G.bgLocal = null; G.botAt = Date.now() + 2800; if (G.mode === 'online') syncSeen(); return commit(); }
     if (d.ebdeck) { if (!DECKS[d.ebdeck]) return; store.set('eb:deck', d.ebdeck); if (G && G.mode === 'online' && G.host && !G.s) { G.dk = d.ebdeck; publish(); } au('tick'); return paint(); }
     if (!G || !G.s) return;
     if (d.ebrx) { const k = +d.ebrx; showRx(viewer(), k); if (G.mode === 'online') { G.rx = {n: Date.now(), k}; publish(); } else if (G.mode === 'bots' && Math.random() < .5) { const bt = G.s.P.find(p => p.bot && !p.out); if (bt) setTimeout(() => showRx(bt.pid, Math.floor(Math.random() * RX.length)), 700); } return; }
@@ -6354,7 +6396,7 @@ const EB = (() => {
     if (d.ebplace) { const v = d.ebplace === 'slider' ? +(el.querySelector('#ebpos') || {}).value || 0 : +d.ebplace; G.pos = 0; return act({t: 'place', pos: v}); }
   }
   document.addEventListener('input', e => { if (e.target && e.target.id === 'ebpos' && G && G.s) { G.pos = +e.target.value; const l = el && el.querySelector('#ebposl'); if (l) l.textContent = posLabel(G.pos, G.s.deck.length); } });
-  return {open, join: code => { open(); return online(code, false); }, icon: k => k === 'bomb' ? FLAT.B : ICON(k), _t: {newGame, apply, tick, bot, C, DECKS, deckCount, can, cue, g: () => G, paint: () => paint(), art: () => D && D.art ? D.art.available : null, FUN, au, POWER}};
+  return {open, join: code => { open(); return online(code, false); }, icon: k => k === 'bomb' ? FLAT.B : ICON(k), _t: {newGame, apply, tick, bot, C, DECKS, deckCount, can, cue, g: () => G, paint: () => paint(), art: () => D && D.art ? D.art.available : null, FUN, au, POWER, FANS, WINS, winPick, winLine}};
 })();
 window.__eb = EB._t;
 
