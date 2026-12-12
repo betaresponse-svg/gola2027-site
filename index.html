@@ -4872,6 +4872,22 @@ const EB = (() => {
     "": ['Last banisa standing! Industry hit!', 'Blockbuster! Collections real, poster kuda real.', '100 days centre lo maa banner eh.', 'Silver jubilee confirmed. Flops anni OTT ki.', 'First day first show, last banisa nene.', 'Housefull board meeda naa peru.', 'Whistles please! Climax lo nene unna.', 'Interval twist kaadu, climax twist: nene winner.', 'Re-release ki ready. Ee gelupu ki repeat audience undi.', 'Box office closed. Ee table ki hero nene.']
   };
 
+  // when a banisa explodes, the player's flop line in their hero's style (10 each; '' = no hero). Same rules: riffs, never song lyrics.
+  const FLOPS = {
+    "Prabhas": ['Kattappa, enduku ila chesav? Naa banisa ni flop chesav!', 'Rebel ki kuda okkosari reboot kavali. Next game lo vastha.', 'Darling, ee flop ki sorry. Next show housefull.', 'Varsham lo tadisina, flop lo munigina… malli vastha.', 'Mr. Perfect ki kuda okka mistake allowed, darling.', 'Baahubali ki Kattappa, naaku ee deck.', 'Cut-out padipoyindi… repu kotha cut-out kadatham.', 'Saaho range lo plan chesa. Climax lo flop.', 'Salaar ki ceasefire. Next part lo full war.', 'Bujji… battery ayipoyindi. Charge chesi vastha.'],
+    "Allu Arjun": ['Flop aina thaggedhe le! Next game lo fire.', 'Pushpa truck kuda okkosari boltha padindi.', 'Banisa padipoyindi, kani style matram thaggaledu.', 'Arya la one side love… ee deck tho.', 'Race Gurram ki kuda okkosari tyre puncture.', 'Bantu ki ee roju luck ledu. Repu chuddam.', 'Julayi la easy anukunna. Deck ki ardham kaaledu.', 'Icon Star ki kuda off day untadi, bro.', 'Sarrainodu ki ee roju sariga kaaledu.', 'Flower padipoyindi. Fire matram inka aaraledu.'],
+    "Mahesh Babu": ['Okkasari flop ayyaka… naa maata nene vinanu. Next game!', 'Evadu kodithe mind block? Ee deck kodithe naake block.', 'Padukunna puli ni nene kelikesa. Flop!', 'Athadu silent ga vachadu… silent ga out ayyadu.', 'Businessman ki loss kuda business lo part.', 'Okkadu kuda nilavaledu. Ee round naadi kaadu.', 'Superstar ki rest kavali. Next release lo chuddam.', 'Srimanthudu kuda ee deck mundu poor.', 'Bharat ane nenu… ee round ki resign chestunna.', 'Pandugadu ki ee roju pandaga ledu.'],
+    "Pawan Kalyan": ['Naaku konchem tikkundi… ee roju luck ki lekka ledu.', 'Badri ki Nanda dorikinattu, naaku Flop dorikindi.', 'Gabbar Singh gun kuda okkosari misfire.', 'Kushi lo oka scene flop ayina movie hit eh. Wait cheyyandi.', 'Simham kuda okkosari jaaripothundi. Malli lestha.', 'Jalsa ayipoyindi. Bill naa meeda padindi.', 'Attarintiki daredi? Ippudu inti daredi.', 'Thammudu la malli training ki veltha. Comeback pakka.', 'Power Star ki power cut. Generator on chestha.', 'OG ki kuda off season untadi.'],
+    "Jr NTR": ['Puli ki kuda okkosari vela tapputhundi. Malli veta.', 'Pulini dooram nunchi chudamannanu… nene daggaraki vellipoya!', 'Temper koncham ekkuvayyindi. Deck ki kopam vachindi.', 'Yamadonga lo Yamudni gelicha, ee deck ni kaadu.', 'Janatha Garage lo naa banisa ki repair kavali.', 'Aravinda Sametha la shanti ga cheptha: nenu out.', 'Jai Lava Kusa: muggurilo evaru aadina, flop ye.', 'Devara ki kuda bhayam vesindi ee deck chusi.', 'Young Tiger ki nidra time. Repu garjana.', 'Bheem la malli lestha. Ee debba gurtupettukunta.'],
+    "Chiranjeevi": ['Boss ki break kavali. Boss will be back.', 'Mokke kada ani lite teesukunna. Adhe chettu ayyi naa meeda padindi.', 'Indra la konni rojulu Kasi ki veltha. Malli vastha.', 'Gang Leader ki ee roju gang ledu.', 'Khaidi number ichindi deck. Bail kosam waiting.', 'Shankar Dada ki kuda ee flop ki treatment teliyadu.', 'Naa dictionary lo kshamapana ledu… kani flop undi.', 'Megastar ki kuda okkosari step miss.', 'Waltair Veerayya boat munigindi. Eedhi vastha.', 'Mega comeback ki script ready avtondi.'],
+    "Balakrishna": ['Simham ki kuda nidra kavali. Repu veta.', 'Flute evaro oodaru… nenu vinna. Flop!', 'Jai Balayya… ee roju matram Jai Deck.', 'Unstoppable ki kuda okkosari brake padindi.', 'Akhanda ki kuda meditation break.', 'Jungle Book chudaledu. Ippudu ardham ayyindi enduko.', 'Narasimha Naidu ki kuda okkosari train miss.', 'Samarasimha Reddy ki ee roju muhurtham ledu.', 'Bhagavanth Kesari discipline: flop ni kuda accept cheyyali.', 'Daaku Maharaaj ne dochukundi ee deck.'],
+    "Ravi Teja": ['Kick kosam aadina. Kick tagilindi.', 'Jintata… jita… flop!', 'Idiot ani pilichinappudu nammaledu. Ippudu nammuthunna.', 'Krack ichindi, kani naa banisa ki.', 'Dhamaka! Kani blast ayyindi naa banisa ye.', 'Neninthe… ee roju intavaraku.', 'Mass Maharaja battery low. Charging.', 'Vikramarkudu ki double role, naaku double flop.', 'Bengal Tiger ki kuda okkosari cage.', 'Dubai Seenu deal cancel. Refund ledu.'],
+    "Ram Charan": ['Vanda mandini okkesari pampamanna… vachindi okka Flop!', 'Kshaminchadam telusu… ee deck ni matram kshaminchanu.', 'Rangasthalam lo naa scene cut ayyindi.', 'Magadheera la vanda samvatsaralu wait chestha. Malli vastha.', 'Dhruva plan lo okka loophole: ee deck.', 'Game Changer ki game change ayyindi… naa against.', 'Naayak ki ee roju janam ledu.', 'Chirutha speed ki speed breaker.', 'Mega Power Star ki power outage.', 'Ram ki kuda okkosari target miss.'],
+    "Nani": ['Jersey lo laga, comeback story ippude start.', 'Natural ga out ayya. Drama ledu.', 'Bhale bhale… ee flop ni kuda marchipotha.', 'Eega la chinnaga ayipoya. Revenge next game.', 'Andariki Dasara pandaga, naaku flop.', 'Middle class abbayi ki budget cut.', 'Nenu Local, kani ee deck foreign.', 'Ivvala Sanivaaram kaadu kada, anduke kopam raaledu.', 'Hi Nanna… nee abbayi out.', 'Gentleman la accept chestunna. GG.'],
+    "Vijay Deverakonda": ['Arjun Reddy mode: banisa poyindi, attitude undi.', 'Rowdy ki kuda rules unnayi. Break chesa, flop ayya.', 'Madam… idi naa fault kaadu.', 'Pelli choopulu lo laga, first impression flop.', 'Taxiwaala breakdown. Mechanic ni pilavandi.', 'Saala crossbreed… flop breed ayyindi.', 'Dear Comrade, ee loss tho kuda fight chestha.', 'World Famous Lover ki world famous flop.', 'Family Star ki family motham navvuthondi.', 'Kingdom poyindi. Raju out.'],
+    "": ['Flop talk aa?! Re-release lo chuskundam…', 'Ayyo! Theatre lo whistles aagipoyayi.', 'Hero flop kaadu, naa luck flop.', 'Matinee ki ne shows cancel.', 'Review: 1/5. Banisa padipoyindi.', 'OTT ki direct ga vellipoya.', 'Interval varaku hit, interval tarvata flop.', 'Producer ki sorry cheppali ippudu.', 'Climax ki mundu ne credits paddayi.', 'Theatre khali. Popcorn matram baagundi.']
+  };
+
   // ---------- engine ----------
   const rnd = s => { let t = (s.r = (s.r + 0x6D2B79F5) >>> 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const shuf = (s, str) => { const a = str.split(''); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd(s) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.join(''); };
@@ -4934,20 +4950,23 @@ const EB = (() => {
 
   // the winner's line: the host draws it from a shuffled bag of that hero's 10 (no repeat until all 10 are used, never the last one twice
   // in a row); s.wr keeps the bags as digit strings ('n' = neutral, else the FANS index), s.wl is the pick that every phone shows
-  function winPick(s) {
-    const w = P(s, s.win), f = w && fanOf(w.hero), fi = f ? FANS.indexOf(f) : -1, k = fi >= 0 ? String(fi) : 'n', a = WINS[fi >= 0 ? FANS[fi][0] : ''];
+  const fanKey = p => { const f = p && fanOf(p.hero), fi = f ? FANS.indexOf(f) : -1; return fi >= 0 ? String(fi) : 'n'; };
+  const bankOf = (bank, k) => bank[k === 'n' ? '' : (FANS[+k] || [''])[0]] || bank[''];
+  function bagPick(s, key, n) {
     s.wr = s.wr && typeof s.wr === 'object' ? s.wr : {};
-    const cur = String(s.wr[k] || ''), last = cur ? cur[0] : '';
-    let rest = cur.slice(1).split('').filter(d => /\d/.test(d) && +d < a.length);
-    if (!rest.length) { rest = a.map((_, i) => String(i)); for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(rnd(s) * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; } if (rest[0] === last) rest.push(rest.shift()); }
-    const i = rest.shift(); s.wr[k] = i + rest.join(''); s.wl = k + ':' + i;
+    const cur = String(s.wr[key] || ''), last = cur ? cur[0] : '';
+    let rest = cur.slice(1).split('').filter(d => /\d/.test(d) && +d < n);
+    if (!rest.length) { rest = Array.from({length: n}, (_, i) => String(i)); for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(rnd(s) * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; } if (rest[0] === last) rest.push(rest.shift()); }
+    const i = rest.shift(); s.wr[key] = i + rest.join(''); return i;
   }
-  function winLine(s) {
-    const m = /^(n|\d+):(\d)$/.exec(String(s.wl || ''));
-    if (m) { const a = WINS[m[1] === 'n' ? '' : (FANS[+m[1]] || [''])[0]]; if (a && a[+m[2]]) return a[+m[2]]; }
-    const w = P(s, s.win), f = w && fanOf(w.hero), a = WINS[f ? f[0] : ''] || WINS[''];
-    return a[((s.fx && s.fx.n) || 0) % a.length];
+  function winPick(s) { const k = fanKey(P(s, s.win)); s.wl = k + ':' + bagPick(s, k, bankOf(WINS, k).length); }
+  function flopPick(s, p) { const k = fanKey(p); s.fx.l = k + ':' + bagPick(s, 'b' + k, bankOf(FLOPS, k).length); }
+  // the line a pick names ('k:i'); an older phone's state without one falls back to the player's hero, by the event counter
+  function lineOf(bank, pick, p, n) {
+    const m = /^(n|\d+):(\d)$/.exec(String(pick || '')); if (m) { const a = bankOf(bank, m[1]); if (a[+m[2]]) return a[+m[2]]; }
+    const a = bankOf(bank, fanKey(p)); return a[(n || 0) % a.length];
   }
+  const winLine = s => lineOf(WINS, s.wl, P(s, s.win), s.fx && s.fx.n);
   const winBy = s => { const m = /^(\d+):/.exec(String(s.wl || '')), f = m ? FANS[+m[1]] : fanOf((P(s, s.win) || {}).hero); return f ? f[1] + ' dialogue' : ''; };
   function newGame(ps, seed, online, dk) {
     dk = DECKS[dk] ? dk : 'classic';
@@ -4994,7 +5013,7 @@ const EB = (() => {
     delete s.kn[p.pid]; if (s.kb) delete s.kb[p.pid];
     if (s.kz) { delete s.kz[p.pid]; for (const k in s.kz) if (s.kz[k] === p.pid) delete s.kz[k]; }
     s.peek = null;
-    log(s, card === 'i' ? `☢️ ${poss(p.name)} banisa hit the face-up DISASTER. Out.` : `💥 ${poss(p.name)} banisa FLOPPED. Out.`); fx(s, 'boom', p.pid, card === 'i' ? 'I' : 'B');
+    log(s, card === 'i' ? `☢️ ${poss(p.name)} banisa hit the face-up DISASTER. Out.` : `💥 ${poss(p.name)} banisa FLOPPED. Out.`); fx(s, 'boom', p.pid, card === 'i' ? 'I' : 'B'); flopPick(s, p);
     const al = alive(s);
     if (al.length === 1) { s.ph = 'over'; s.win = al[0].pid; s.pend = s.pick = s.ch = s.dfz = null; winPick(s); log(s, `🏆 ${al[0].name} ${vb(al[0].name, 'is', 'are')} the last banisa standing!`); s.fx.w = s.win; return; }
     if (s.pick && [s.pick.by, s.pick.from, s.pick.to].includes(p.pid)) s.pick = null;
@@ -6259,7 +6278,7 @@ const EB = (() => {
       au(z ? 'z' : 'osave'); fly(src, disc, cardHTML(f.c), {land: '.eb-disc'}); if (z) { parts(disc, 6, () => ico('z'), {c: C.z.c, ang: -1.57, spread: 1.4, d: 150, size: 30, ms: 1400, stagger: 90}); if (back) ring(spot(f.x), '#8FA67E', {to: 4, delay: 500}); } else { ring(disc, '#FFD23F', {to: 6}); parts(disc, 16, spk, {c: '#FFD23F', d: 170, size: 16, ms: 900}); }
       show('fx-stamp fx-small', z ? `<b class="stamp">SEQUEL! 🧟</b><p>${esc(nm)} survived the Flop${back ? `, and ${esc(back.name)} is back` : ''}</p>` : `<b class="stamp">HERO SAVES 🦸</b><p>${esc(nm)} survived the Flop. The Hero goes back beside the deck.</p>`, 1650); }
     else if (f.k === 'defuse') { G.dfzWait = Date.now() + 1700; setTimeout(paint, 1750); au('D'); setTimeout(() => au('cheer'), 450); buzz(40); fly(src, disc, cardHTML('D'), {land: '.eb-disc'}); rainDown(coin, 18, '#FFC21A', {size: 24, ms: 1400, stagger: 40}); show('defuse', `<div class="poster"><small>Day 1 · Worldwide</small><b>₹500 CR</b><small>Gross (trust us)</small></div><p>${esc(nm)} survived with PR</p>${bub('defuse')}`, 1650); }
-    else if (f.k === 'boom') { au('B'); setTimeout(() => au('ooh'), 800); buzz(120); shake(); const at = spot(f.pid) || disc; burst(at, 34); parts(at, 10, puff, {c: '#555', d: 90, size: 46, ms: 1600, rot: 60, s0: .3, s1: 1.6, ease: 'ease-out'}); show('boom', `${XOK.out ? `<img class="outart" src="${XOK.out}" alt="">` : '<b>💥</b>'}<h2>Flop!</h2><p>${nm === 'You' ? 'Your' : esc(nm) + '’s'} banisa exploded</p>${bub('boom')}`, 2600); }
+    else if (f.k === 'boom') { au('B'); setTimeout(() => au('ooh'), 800); buzz(120); shake(); const at = spot(f.pid) || disc; burst(at, 34); parts(at, 10, puff, {c: '#555', d: 90, size: 46, ms: 1600, rot: 60, s0: .3, s1: 1.6, ease: 'ease-out'}); show('boom', `${XOK.out ? `<img class="outart" src="${XOK.out}" alt="">` : '<b>💥</b>'}<h2>Flop!</h2><p>${nm === 'You' ? 'Your' : esc(nm) + '’s'} banisa exploded</p>${who ? `<p class="eb-say">${esc(nm)}: “${esc(lineOf(FLOPS, f.l, who, f.n))}”</p>` : ''}`, 2600); }
     if (s.ph === 'over') { setTimeout(() => { au('win'); const tr = el && el.querySelector('.eb-trophy'); burst(tr, 40); setTimeout(() => burst(el && el.querySelector('.eb-trophy'), 30), 1000); ['#FFD23F', '#E0368C', '#13A8B8', '#F48C06'].forEach((c, i) => setTimeout(() => rainDown(ppr, 14, c, {size: 16, ms: 2200, stagger: 70}), i * 250)); }, 1600); if (G.mode !== 'online' || G.host) { store.set('eb:played', store.get('eb:played', 0) + 1); if (s.wr) store.set('eb:wr', s.wr); } }
     const nowTurn = s.P[s.cur].pid;
   }
@@ -6396,7 +6415,7 @@ const EB = (() => {
     if (d.ebplace) { const v = d.ebplace === 'slider' ? +(el.querySelector('#ebpos') || {}).value || 0 : +d.ebplace; G.pos = 0; return act({t: 'place', pos: v}); }
   }
   document.addEventListener('input', e => { if (e.target && e.target.id === 'ebpos' && G && G.s) { G.pos = +e.target.value; const l = el && el.querySelector('#ebposl'); if (l) l.textContent = posLabel(G.pos, G.s.deck.length); } });
-  return {open, join: code => { open(); return online(code, false); }, icon: k => k === 'bomb' ? FLAT.B : ICON(k), _t: {newGame, apply, tick, bot, C, DECKS, deckCount, can, cue, g: () => G, paint: () => paint(), art: () => D && D.art ? D.art.available : null, FUN, au, POWER, FANS, WINS, winPick, winLine}};
+  return {open, join: code => { open(); return online(code, false); }, icon: k => k === 'bomb' ? FLAT.B : ICON(k), _t: {newGame, apply, tick, bot, C, DECKS, deckCount, can, cue, g: () => G, paint: () => paint(), art: () => D && D.art ? D.art.available : null, FUN, au, POWER, FANS, WINS, FLOPS, winPick, winLine}};
 })();
 window.__eb = EB._t;
 
