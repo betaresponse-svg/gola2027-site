@@ -1,124 +1,7 @@
 {
-"updated": "2026-12-10",
+"updated": "2026-12-14",
 "source": "Wikipedia lists of Telugu, Tamil, Malayalam and Kannada films (CC BY-SA)",
 "films": [
-{
-"t": "ENE Repeat",
-"l": "te",
-"d": "2026-11-19",
-"s": [
-"Vishwak Sen",
-"Abhinav Gomatam",
-"Srinath Maganti",
-"Venkatesh"
-]
-},
-{
-"t": "Bachelor Party D'eux",
-"l": "ml",
-"d": "2026-11-19",
-"s": [
-"Naslen",
-"Kunchacko Boban",
-"Soubin Shahir",
-"Tovino Thomas"
-]
-},
-{
-"t": "Aakasamlo Oka Tara",
-"l": "te",
-"d": "2026-11-20",
-"s": [
-"Dulquer Salmaan",
-"Satvika Veeravalli",
-"Shruti Haasan"
-]
-},
-{
-"t": "Mana Doctor Babe",
-"l": "te",
-"d": "2026-11-20",
-"s": [
-"Sri Skanda",
-"Mohana Siddhi",
-"Rajeev Kanakala",
-"Ali"
-]
-},
-{
-"t": "O.M: Operation Mole",
-"l": "ta",
-"d": "2026-11-20",
-"s": [
-"Dhanush",
-"Mammootty",
-"Sai Pallavi",
-"Sreeleela"
-]
-},
-{
-"t": "Sathyavan Savithiri",
-"l": "ta",
-"d": "2026-11-20",
-"s": [
-"Keerthy Suresh",
-"Mysskin"
-]
-},
-{
-"t": "Appa Kutty",
-"l": "ta",
-"d": "2026-11-20",
-"s": [
-"Vijay Antony",
-"Preethi Asrani",
-"Lizzie Antony",
-"Bagavathi Perumal"
-]
-},
-{
-"t": "Orange Marangalude Veedu",
-"l": "ml",
-"d": "2026-11-20",
-"s": [
-"Nedumudi Venu",
-"P. Balachandran",
-"Prakash Bare",
-"Lali P M"
-]
-},
-{
-"t": "Brindavihari",
-"l": "kn",
-"d": "2026-11-20",
-"s": [
-"GaneshDevika BhatMalvika SharmaRamkumarLakshmiRangayana Raghu"
-]
-},
-{
-"t": "Maarige Daari",
-"l": "kn",
-"d": "2026-11-20",
-"s": [
-"Agastya NarasimhaCockroach SudhiAnkitha GowdaAnanth Kumar Gowda"
-]
-},
-{
-"t": "Shankarabharanna",
-"l": "kn",
-"d": "2026-11-20",
-"s": [
-"Shine ShettyTanvi RamSampath RajDeepak Rai PanajeMime Ramadas"
-]
-},
-{
-"t": "Vidooshaka",
-"l": "kn",
-"d": "2026-11-20",
-"s": [
-"Ravi SalianAmrutha UpparAravind RauYashwantha Bijoor"
-]
-},
 {
 "t": "Hail Mary",
 "l": "ml",
@@ -148,6 +31,17 @@
 "Rajath Raghav",
 "Kajal Choudhary",
 "Baby Parinitha"
+]
+},
+{
+"t": "Hey Kannamma",
+"l": "te",
+"d": "2026-11-27",
+"s": [
+"Yashwanth Master",
+"Dhanashree Verma",
+"Karthika Muralidharan",
+"Venkatesh Kakumanu"
 ]
 },
 {
@@ -370,7 +264,7 @@
 ]
 },
 {
-"t": "Mayan: Chapter-1",
+"t": "Mayan: Chapter 1 – Beyond the Shadows",
 "l": "ml",
 "d": "2026-12-03",
 "s": [
@@ -386,7 +280,8 @@
 "d": "2026-12-04",
 "s": [
 "Nithiin",
-"Aafiya Sayed"
+"Aafiya Sayed",
+"P. Sai Kumar"
 ]
 },
 {
@@ -471,7 +366,7 @@
 "d": "2026-12-04",
 "s": [
 "Aadhi Keshava",
-"Jaffer Idukki",
+"Jaffar Idukki",
 "Joy Mathew",
 "Aristo Suresh"
 ]
@@ -508,7 +403,7 @@
 "Shine Tom Chacko",
 "Rahul Madhav",
 "Devika Krishnan",
-"Ramya Suresh"
+"Remya Suresh"
 ]
 },
 {
@@ -643,7 +538,7 @@
 ]
 },
 {
-"t": "Guru The Mentor",
+"t": "Guru the Mentor",
 "l": "ta",
 "d": "2026-12-11",
 "s": [
@@ -702,13 +597,125 @@
 ]
 },
 {
+"t": "Magic Magic Moment",
+"l": "ml",
+"d": "2026-12-11",
+"s": [
+"Santhosh Keezhattoor",
+"Prarthana Nair"
+]
+},
+{
+"t": "Geng Gila Gila",
+"l": "ml",
+"d": "2026-12-11",
+"s": [
+"Santhosh Keezhattoor",
+"Manoj Guinness",
+"Akshara Raj",
+"Pramod Veliyanad"
+]
+},
+{
+"t": "Reason: Chapter 1",
+"l": "ml",
+"d": "2026-12-11",
+"s": [
+"Shivaji Guruvayoor",
+"Adwaith Anil",
+"Gowri Krishnan",
+"Kapothan Sreedharan"
+]
+},
+{
 "t": "Thevar",
 "l": "ml",
 "d": "2026-12-11",
 "s": [
 "Dhyan Sreenivasan",
 "Shaheen Siddique",
+"Aiswarya Mithun",
 "Roshan Raj"
+]
+},
+{
+"t": "1st Love Guru",
+"l": "kn",
+"d": "2026-12-11",
+"s": [
+"Yudhith ShettyRaadhya RajShobharajK. S. Sridhar"
+]
+},
+{
+"t": "Anchege Hogada Patra",
+"l": "kn",
+"d": "2026-12-11",
+"s": [
+"Praveen SutarSahana PrakashMahesh PatilSoumya Amarapurakar"
+]
+},
+{
+"t": "Baluvantha Hoove",
+"l": "kn",
+"d": "2026-12-11",
+"s": [
+"Aayur SwamiMonishaMonika K. N.Gowrav"
+]
+},
+{
+"t": "Hubballi Hunters",
+"l": "kn",
+"d": "2026-12-11",
+"s": [
+"Pramod ShettyChetan MarambeedNaman AroraVanu PatilAchyuth Kumar"
+]
+},
+{
+"t": "Kalyani",
+"l": "kn",
+"d": "2026-12-11",
+"s": [
+"Saamrat ShettySimran Kaur SandhuShamanth RaoYamuna Srinidhi"
+]
+},
+{
+"t": "Love Cocktail",
+"l": "kn",
+"d": "2026-12-11",
+"s": [
+"Harish RajPrakruti PrasadUmashreeTabla NaniAbhinaya"
+]
+},
+{
+"t": "Nadrusa",
+"l": "kn",
+"d": "2026-12-11",
+"s": [
+"Sunil JaniPrasad JakiNayana ChandraDruthi Pushi"
+]
+},
+{
+"t": "Nam Gani B.Com Pass 2",
+"l": "kn",
+"d": "2026-12-11",
+"s": [
+"Abhishek ShettyHrithika SrinivasDivya SureshSudha BelawadiManjunath Hegde"
+]
+},
+{
+"t": "Pabbar",
+"l": "kn",
+"d": "2026-12-11",
+"s": [
+"Dheeren RamkumarAmruthaa PremShiva RajkumarSayaji ShindeAchyuth KumarGopalkrishna Deshpande"
+]
+},
+{
+"t": "Vallabha",
+"l": "kn",
+"d": "2026-12-11",
+"s": [
+"Pramod ShettyVineeth RajYukta PerviSachin Siddhu"
 ]
 },
 {
@@ -756,13 +763,6 @@
 "Ruhani Sharma",
 "Niharika NM"
 ]
-},
-{
-"t": "Mysaa",
-"l": "te",
-"d": "2026-12-18",
-"s": [],
-"m": 1
 },
 {
 "t": "The Proof",
@@ -903,6 +903,25 @@
 "m": 1
 },
 {
+"t": "Mysaa",
+"l": "te",
+"d": "2027-01-01",
+"s": [
+"Rashmika Mandanna",
+"Samuthirakani",
+"Easwari Rao",
+"Rahul Ravindran"
+]
+},
+{
+"t": "Arjunan Peru Paththu",
+"l": "ta",
+"d": "2027-01-01",
+"s": [
+"Yogi Babu"
+]
+},
+{
 "t": "Navoria",
 "l": "ta",
 "d": "2027-01-01",
@@ -911,6 +930,16 @@
 "Ann Sheetal",
 "Aari Arujunan",
 "Thambi Ramaiah"
+]
+},
+{
+"t": "Vidiyum Kaathiru",
+"l": "ta",
+"d": "2027-01-01",
+"s": [
+"M. S. Bhaskar",
+"Amjada Sherin",
+"Gopi Ayothi"
 ]
 },
 {
