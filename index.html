@@ -896,7 +896,18 @@ html.print .grid .tile,html.print .grid .tile .tart,html.print .mfigs,html.print
 #eb.on{opacity:1;transform:none}
 #eb::before{content:"";position:absolute;inset:-20%;background:var(--ink-rays,none) center/cover no-repeat;opacity:.12;pointer-events:none}
 #eb>*{position:relative}
-/* theatres: a new one every game (host picks, everyone sees it), 🎨 to change */
+/* theatres: a new one every game, 🎨 to change */
+/* painted tables by the artist (v73): each phone picks its own, never the same as its last game */
+#eb[data-bg=talkies],#eb[data-bg=irani],#eb[data-bg=jatara],#eb[data-bg=dhaba],#eb[data-bg=boat],#eb[data-bg=rachabanda],#eb[data-bg=pelli],#eb[data-bg=station]{background-position:center;background-size:cover;background-repeat:no-repeat;background-color:#1B1020}
+#eb[data-bg=talkies]::before,#eb[data-bg=irani]::before,#eb[data-bg=jatara]::before,#eb[data-bg=dhaba]::before,#eb[data-bg=boat]::before,#eb[data-bg=rachabanda]::before,#eb[data-bg=pelli]::before,#eb[data-bg=station]::before{display:none}
+#eb[data-bg=talkies]{background-image:linear-gradient(#0B071480,#0B07144d 38%,#0B071459 70%,#0B071488),url(art/ebbg-talkies.webp)}
+#eb[data-bg=irani]{background-image:linear-gradient(#0B071480,#0B07144d 38%,#0B071459 70%,#0B071488),url(art/ebbg-irani.webp)}
+#eb[data-bg=jatara]{background-image:linear-gradient(#0B071480,#0B07144d 38%,#0B071459 70%,#0B071488),url(art/ebbg-jatara.webp)}
+#eb[data-bg=dhaba]{background-image:linear-gradient(#0B071480,#0B07144d 38%,#0B071459 70%,#0B071488),url(art/ebbg-dhaba.webp)}
+#eb[data-bg=boat]{background-image:linear-gradient(#0B071480,#0B07144d 38%,#0B071459 70%,#0B071488),url(art/ebbg-boat.webp)}
+#eb[data-bg=rachabanda]{background-image:linear-gradient(#0B071480,#0B07144d 38%,#0B071459 70%,#0B071488),url(art/ebbg-rachabanda.webp)}
+#eb[data-bg=pelli]{background-image:linear-gradient(#0B071480,#0B07144d 38%,#0B071459 70%,#0B071488),url(art/ebbg-pelli.webp)}
+#eb[data-bg=station]{background-image:linear-gradient(#0B071480,#0B07144d 38%,#0B071459 70%,#0B071488),url(art/ebbg-station.webp)}
 #eb[data-bg=hall]{background:var(--grain) 0 0/220px 220px,radial-gradient(70% 20% at 50% 0,#FFD9705c,transparent 70%),radial-gradient(circle at 20px -8px,#9E1F2B 0 22px,#C8962E 23px 25px,transparent 26px) 0 0/40px 32px repeat-x,repeating-linear-gradient(90deg,#4A0A12 0 8px,#8E1B25 8px 20px,#6B111B 20px 28px) 0 0/12% 100% no-repeat,repeating-linear-gradient(90deg,#6B111B 0 8px,#8E1B25 8px 20px,#4A0A12 20px 28px) 100% 0/12% 100% no-repeat,radial-gradient(90% 70% at 50% 45%,#3B0C16,#12050A 85%)}
 #eb[data-bg=night]{background:var(--grain) 0 0/220px 220px,radial-gradient(circle at 91% 40%,#FFF6D5 0 18px,#FFF6D533 20px,transparent 52px),linear-gradient(#070B2A,#16124A 55%,#2A0F3D)}
 #eb[data-bg=night]::before{background:radial-gradient(1.6px 1.6px at 13px 17px,#fff,transparent) 0 0/89px 71px,radial-gradient(1.2px 1.2px at 51px 43px,#ffffffc0,transparent) 0 0/67px 59px,radial-gradient(1px 1px at 30px 8px,#ffffffa0,transparent) 0 0/43px 53px;opacity:.9;animation:ebtw 3s ease-in-out infinite alternate}
@@ -5012,7 +5023,8 @@ const EB = (() => {
       ${must}${glass}${hair}</svg>`;
   }
   // theatres: one per game, picked from the game seed so every phone shows the same one
-  const BGS = [['classic', '💜 Classic night show'], ['hall', '🎭 Single screen'], ['night', '🌙 1 AM benefit show'], ['tent', '🎪 Touring tent'], ['plex', '🍿 Multiplex'], ['fest', '🌼 Festival release'], ['rain', '🌧️ Rainy matinee']];
+  const BGS = [['classic', '💜 Classic night show'], ['hall', '🎭 Single screen'], ['night', '🌙 1 AM benefit show'], ['tent', '🎪 Touring tent'], ['plex', '🍿 Multiplex'], ['fest', '🌼 Festival release'], ['rain', '🌧️ Rainy matinee'],
+    ['talkies', '🎬 Banisa Talkies'], ['irani', '☕ Irani cafe adda'], ['jatara', '🎆 Jatara stage'], ['dhaba', '🚚 Highway dhaba'], ['boat', '⛵ Godavari boat'], ['rachabanda', '🌳 Rachabanda adda'], ['pelli', '💐 Pelli adda'], ['station', '🚂 Railway platform']];   // v73: the last 8 are the artist's painted tables
   const SAY = {
     war: ['GODAVA! Mee hero poster kanna maa cut-out double size!', 'Trending lo maa hashtag eh number one, mama.', 'Rendu turns aadu ra. Fan war ante ide.'],
     nope: ['CENSOR CUT! Ee scene release avvadhu.', 'Board ki kuda maa hero ante bhayam.', 'Cut! Re-shoot cheyyi.'],
@@ -5831,7 +5843,7 @@ const EB = (() => {
   const myDeck = () => { const d = store.get('eb:deck', 'classic'); return DECKS[d] ? d : 'classic'; };
   const say = (k, n) => { const a = SAY[k] || ['']; return a[n % a.length]; };
   function startLocal(mode, people, dk) {
-    G = {mode, host: true, me: myPid, s: Object.assign(newGame(people, (Math.random() * 4294967296) >>> 0, false, dk || myDeck()), {wr: store.get('eb:wr', {})}), sel: [], seenFx: 0, shown: null, peekSeen: 0, botAt: Date.now() + 2800};
+    G = {mode, host: true, me: myPid, s: tableFor(Object.assign(newGame(people, (Math.random() * 4294967296) >>> 0, false, dk || myDeck()), {wr: store.get('eb:wr', {})})), sel: [], seenFx: 0, shown: null, peekSeen: 0, botAt: Date.now() + 2800};
     loop(); paint();
   }
   function loop() { clearInterval(tm); tm = setInterval(step, 200); }
@@ -6038,7 +6050,27 @@ const EB = (() => {
     requestAnimationFrame(() => el.classList.add('on')); paint();
   }
   const G0 = {intro: null, help: 0, bg: Math.floor(Math.random() * 7)};
-  const bgNow = () => { const v = G && G.bgLocal != null ? G.bgLocal : G && G.s && G.s.bg != null ? G.s.bg : G0.bg; return ((v | 0) % BGS.length + BGS.length) % BGS.length; };   // screens outside a game: intro slide index, rules sheet
+  // Painted tables: every new game takes the next one from the host phone's shuffle bag (kept in storage), so the table
+  // is never the same as the last game and all of them come round before any repeats. Online, the host's pick is everyone's
+  // table, so the whole room moves to a new table together on Play again.
+  const bgPaint = () => BGS.map((b, i) => i).filter(i => i >= 7 && artOK('ebbg-' + BGS[i][0]));
+  const bgMine = {g0: null, n: null};   // 🎨 on this phone, for this game only
+  const bgNext = () => {
+    const all = bgPaint(); if (!all.length) return null;
+    const last = store.get('eb:bglast', -1);
+    let bag = store.get('eb:bgbag', []); bag = (Array.isArray(bag) ? bag : []).filter(i => all.includes(i));
+    if (!bag.length) { bag = all.slice(); for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; } }
+    if (bag[0] === last && bag.length > 1) bag.push(bag.shift());
+    const n = bag.shift(); store.set('eb:bgbag', bag); store.set('eb:bglast', n);
+    if (bag.length) { const im = new Image(); im.src = D.art.base + 'ebbg-' + BGS[bag[0]][0] + D.art.ext; }   // warm up the next table
+    return n;
+  };
+  const tableFor = s => { const n = bgNext(); if (n != null) s.bg = n; return s; };   // host only: a new game's table
+  const bgNow = () => {
+    let v = G0.bg;
+    if (G && G.s && G.s.g0 != null) v = bgMine.g0 === G.s.g0 ? bgMine.n : G.s.bg != null ? G.s.bg : G0.bg;
+    else if (G && G.bgLocal != null) v = G.bgLocal;
+    return ((v | 0) % BGS.length + BGS.length) % BGS.length; };   // screens outside a game: intro slide index, rules sheet
   function paint() {
     if (!el) return;
     preArt(G && G.s ? G.s.dk : (G && G.dk) || myDeck());
@@ -6522,7 +6554,7 @@ const EB = (() => {
     const b = e.target.closest('button, a, [data-ebi]'); if (!b || !el.contains(b)) return;
     const d = b.dataset;
     if (d.ebhelp != null) { G0.help = 1; return paint(); }
-    if (d.ebbg != null) { const n = (bgNow() + 1) % BGS.length; if (G) G.bgLocal = n; else G0.bg = n; el.dataset.bg = BGS[n][0]; au('pop'); return toast(BGS[n][1]); }
+    if (d.ebbg != null) { const n = (bgNow() + 1) % BGS.length; if (G && G.s && G.s.g0 != null) { bgMine.g0 = G.s.g0; bgMine.n = n; store.set('eb:bglast', n); } else if (G) G.bgLocal = n; else G0.bg = n; el.dataset.bg = BGS[n][0]; au('pop'); return toast(BGS[n][1]); }
     if (d.ebsnd != null) { sfxOn = !sfxOn; store.set('sfx', sfxOn); const sb = document.getElementById('sfxb'); if (sb) sb.setAttribute('aria-pressed', sfxOn); b.textContent = sfxOn ? '🔊' : '🔇'; b.setAttribute('aria-pressed', sfxOn); if (sfxOn) au('whistles'); return toast(sfxOn ? 'Sounds on: whistles ready 😗' : 'Muted'); }
     if (d.ebpart) { const c = avParse(myAv()); if (d.ebpart === 'r') { store.set('eb:av', avRand(Math.random())); au('flip'); } else { const i = +d.ebpart; c[i] = (c[i] + 1) % AVP[i][1]; store.set('eb:av', c.join('')); au('tick'); } const bx = el.querySelector('.eb-avbig'); if (bx) bx.outerHTML = avHTML({pid: myPid, av: myAv(), hero: myHero()}, 'eb-avbig'); return; }
     if (d.ebfan) { const was = myHero(), n = was === d.ebfan ? '' : d.ebfan; store.set('eb:hero', n); el.querySelectorAll('[data-ebfan]').forEach(x => { const on = x.dataset.ebfan === n; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); const bx = el.querySelector('.eb-avbig'); if (bx) bx.style.setProperty('--fc', fanCol(n)); if (n) au('whistles'); return toast(n ? `${fanTitle(n)} 🔥` : 'No fan club. Neutral and brave.'); }
@@ -6546,8 +6578,8 @@ const EB = (() => {
     if (d.ebcopy != null) { try { navigator.clipboard.writeText(roomLink(G.code)).then(() => toast('Room link copied. Paste it in the gang chat!'), () => toast(roomLink(G.code), 5000)); } catch (er) { toast(roomLink(G.code), 5000); } return; }
     if (d.ebrehost != null) { const hs = store.get('eb:host', null); if (!hs) return; online(hs.code, true).then(() => { if (G && G.host && !G.netFail) { G.seats = hs.seats; G.s = hs.s; G.seenFx = hs.s.fx.n; G.s.tt = Date.now(); publish(); paint(); } }); return; }
     if (d.ebaddbot != null && G && G.host && G.seats.length < MAXP) { const used = new Set(G.seats.map(x => x.name)); const pick = BOTS.find(([t]) => !used.has(t + ' Banisa')) || BOTS[0]; G.seats.push({pid: 'bot' + G.seats.length + Math.random().toString(36).slice(2, 5), name: pick[0] + ' Banisa', hero: pick[1], av: avRand(pick[0]), bot: 1}); publish(); return paint(); }
-    if (d.ebstart != null && G && G.host && G.seats.length >= 2) { G.s = newGame(G.seats, (Math.random() * 4294967296) >>> 0, true, G.dk || myDeck()); G.s.wr = store.get('eb:wr', {}); G.seenFx = 0; G.botAt = Date.now() + 2800; syncSeen(); commit(); store.set('eb:host', {code: G.code, s: G.s, seats: G.seats, at: Date.now()}); return; }
-    if (d.ebagain != null && G && G.host) { const ps = G.s.P.map(p => ({pid: p.pid, name: p.name, hero: p.hero, av: p.av, bot: p.bot})); const coachWas = G.coach; const wr = G.s.wr; G.s = newGame(ps, (Math.random() * 4294967296) >>> 0, G.mode === 'online', G.s.dk); G.s.wr = wr || store.get('eb:wr', {}); G.seenFx = 0; G.shown = null; G.coach = coachWas; G.bgLocal = null; G.botAt = Date.now() + 2800; if (G.mode === 'online') syncSeen(); return commit(); }
+    if (d.ebstart != null && G && G.host && G.seats.length >= 2) { G.s = tableFor(newGame(G.seats, (Math.random() * 4294967296) >>> 0, true, G.dk || myDeck())); G.s.wr = store.get('eb:wr', {}); G.seenFx = 0; G.botAt = Date.now() + 2800; syncSeen(); commit(); store.set('eb:host', {code: G.code, s: G.s, seats: G.seats, at: Date.now()}); return; }
+    if (d.ebagain != null && G && G.host) { const ps = G.s.P.map(p => ({pid: p.pid, name: p.name, hero: p.hero, av: p.av, bot: p.bot})); const coachWas = G.coach; const wr = G.s.wr; G.s = tableFor(newGame(ps, (Math.random() * 4294967296) >>> 0, G.mode === 'online', G.s.dk)); G.s.wr = wr || store.get('eb:wr', {}); G.seenFx = 0; G.shown = null; G.coach = coachWas; G.bgLocal = null; G.botAt = Date.now() + 2800; if (G.mode === 'online') syncSeen(); return commit(); }
     if (d.ebdeck) { if (!DECKS[d.ebdeck]) return; store.set('eb:deck', d.ebdeck); if (G && G.mode === 'online' && G.host && !G.s) { G.dk = d.ebdeck; publish(); } au('tick'); return paint(); }
     if (!G || !G.s) return;
     if (d.ebrx) { const k = +d.ebrx; showRx(viewer(), k); if (G.mode === 'online') { G.rx = {n: Date.now(), k}; publish(); } else if (G.mode === 'bots' && Math.random() < .5) { const bt = G.s.P.find(p => p.bot && !p.out); if (bt) setTimeout(() => showRx(bt.pid, Math.floor(Math.random() * RX.length)), 700); } return; }
