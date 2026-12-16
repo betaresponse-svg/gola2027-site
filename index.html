@@ -1782,6 +1782,8 @@ function iplSheet() {
    <h3 class="relh">Leaderboard${g ? ` · ${esc(g.name)}` : ''}</h3>${lb}${all}
    <p class="fine">Times: IST for Hyderabad, CT for Dallas. Team names and colours only; no official logos.</p>`, team ? IPL_T[team][1] : '#F26522');
 }
+// picking your team: the stadium sting (bat on ball, the crowd, two horn notes; original, tools/make_notif_sounds.py)
+const iplSting = () => { if (!sfxOn) return; try { const a = new Audio('gola_ipl.wav'); a.volume = .8; a.play().catch(() => {}); } catch (e) {} };
 // keep the sheet where it was when a tap re-renders it
 function iplRefresh() { const y = shb.scrollTop; iplSheet(); shb.scrollTop = y; }
 // the sticky note: on match days, on auction day, and in the two weeks before the season
@@ -3073,7 +3075,7 @@ document.addEventListener('click', e => {
   if (el.dataset.qvote) { el.disabled = true; return quizVote(el.dataset.qgang, el.dataset.qvote); }
   if (el.dataset.movies != null) return releasesSheet();
   if (el.dataset.ipl != null) return iplSheet();
-  if (el.dataset.iplteam) { if (iplSetTeam(el.dataset.iplteam)) { toast(`🏏 ${IPL_T[el.dataset.iplteam][0]} fan! The gang will know.`); try { play('whistle'); } catch (e) {} } return iplRefresh(); }
+  if (el.dataset.iplteam) { if (iplSetTeam(el.dataset.iplteam)) { toast(`🏏 ${IPL_T[el.dataset.iplteam][0]} fan! The gang will know.`); iplSting(); } return iplRefresh(); }
   if (el.dataset.iplpick) { const [mid, t] = el.dataset.iplpick.split(':'); if (!iplPick(mid, t)) toast('Picks are closed: the match has started'); return iplRefresh(); }
   if (el.dataset.iplres) { const [mid, t] = el.dataset.iplres.split(':'); if (iplResSet(mid, t)) toast(t === 'NR' ? 'Saved: no result' : `Saved: ${t} won`); return iplRefresh(); }
   if (el.dataset.wish) { const bd = document.getElementById('bdto'); if (bd) bd.remove(); if ($('#entry').classList.contains('on')) closeEntry(); return wishSheet(el.dataset.wish); }
@@ -4546,7 +4548,7 @@ async function notifSheet() {
    ${ln ? '' : '<p class="sub">While GOLA is open in your browser, alarms still ring with sound.</p>'}`, '#111');
 }
 if (NATIVE) setTimeout(() => { radarSync(false); dailySync(); extraSync(); }, 3000);
-window.__gola = {ll: LLX, ipl: {data: () => IPL, load: () => iplLoad(), team: () => iplTeam(), setTeam: t => iplSetTeam(t), pick: (m, t) => iplPick(m, t), myPick: m => iplMine(m), picks: m => iplPicks(m), result: (m, w) => w === undefined ? (iplResOf(m) || {}).win || null : iplResSet(m, w), board: () => iplBoard(), sheet: () => iplSheet(), notifs: n => iplNotifs(n)}, nye: {open: o => nyeStage(o), fw: () => (NYE.fw ? NYE.fw.count() : 0), card: () => nyeCanvas()}, extraNotifs, music: () => ({state: OM.state, loop: !!(OM.src && OM.src.loop), dur: OM.buf ? OM.buf.duration : 0, gain: OM.g ? OM.g.gain.value : 0}), push: {seal: o => wpSeal(o), plan: () => wpPlan(), sync: () => wpSync()}, uiSoundFor, notifSheet, closeSheet: () => closeSheet(), sfx: () => Object.keys(SFX),   // test hooks
+window.__gola = {ll: LLX, sound: v => { sfxOn = !!v; }, ipl: {data: () => IPL, load: () => iplLoad(), team: () => iplTeam(), setTeam: t => iplSetTeam(t), pick: (m, t) => iplPick(m, t), myPick: m => iplMine(m), picks: m => iplPicks(m), result: (m, w) => w === undefined ? (iplResOf(m) || {}).win || null : iplResSet(m, w), board: () => iplBoard(), sheet: () => iplSheet(), notifs: n => iplNotifs(n)}, nye: {open: o => nyeStage(o), fw: () => (NYE.fw ? NYE.fw.count() : 0), card: () => nyeCanvas()}, extraNotifs, music: () => ({state: OM.state, loop: !!(OM.src && OM.src.loop), dur: OM.buf ? OM.buf.duration : 0, gain: OM.g ? OM.g.gain.value : 0}), push: {seal: o => wpSeal(o), plan: () => wpPlan(), sync: () => wpSync()}, uiSoundFor, notifSheet, closeSheet: () => closeSheet(), sfx: () => Object.keys(SFX),   // test hooks
   gang: {nWeekly: () => nWeekly(), reactSet, reactsFor, quizOptions, quizWeek, quizPeople, quizWeekCanvas, quizVote, widgetSync, devId, gangNewCode, gangIdOf, gangKeyOf, gSeal, gOpen, gAdminNew, gSign, gVerify, gangsList, gangsSave, gState, gStateSave, gMerge, cardOf, gangPeople, people: () => people(), bdayMembers: () => bdayMembers(), GS, startGang, joinGang, gangLeave, gangRemove, mqtt: mqttConn, gangsSheet: n => gangsSheet(n), cdLabel, countdown: () => countdown(), wishSheet: n => wishSheet(n), bdayNotifs, extraSync: () => extraSync(), quizFor, quizVotes: (g, d) => quizVotes(g, d), quizSheet: g => quizSheet(g), quizStreak: () => quizStreak(), releasesSheet: () => releasesSheet(), renderNow: () => render(), pub: (id, path, o) => GS.pub(id, path, o)}};
 if (NATIVE) setTimeout(async () => { const ln = LN(); if (!ln || store.get('nAsked', false) || document.querySelector('.sheet.on') || document.getElementById('intro') || document.getElementById('bdto')) return;
   try { if ((await ln.checkPermissions()).display === 'granted') return store.set('nAsked', true); } catch (e) { return; } store.set('nAsked', true); notifSheet(); }, 9000);
