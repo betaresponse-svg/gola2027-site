@@ -735,6 +735,20 @@ textarea[name=wish]{width:100%;box-sizing:border-box;font:600 16px GolaSans,sans
 .qq{font-size:24px;line-height:1.15;margin:4px 0 12px}.qopts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.qverdict{font-size:18px;margin:4px 0 8px}
 .qres{display:grid;gap:6px;margin:6px 0}.qrow{display:grid;grid-template-columns:minmax(70px,auto) 1fr 24px;align-items:center;gap:8px;font-weight:700}.qrow.me span::after{content:" ✓"}
 .qbar{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,#FF7A1A var(--w),rgba(0,0,0,.08) var(--w))}.qstreak{margin:10px 0 0;font-weight:800}
+/* IPL 2027 (v69): team chips in each team's colour, match cards, the leaderboard */
+.tnote.ti{background:#FFD3B0;rotate:.8deg}
+.iplteams{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0 6px}
+.iplt{border:2px solid #1b1b1b;border-radius:8px;background:var(--tc);color:var(--tx);padding:9px 0;font:inherit;font-weight:800;font-size:13px;letter-spacing:.02em;box-shadow:2px 2px 0 #1b1b1b;cursor:pointer}
+.iplt.on{outline:3px solid var(--tc);outline-offset:2px;box-shadow:0 0 0 2px #fff,2px 2px 0 4px #1b1b1b}
+.ipltag{display:inline-block;font-style:normal;font-weight:800;font-size:12px;line-height:1;padding:3px 6px;border-radius:5px;background:var(--tc);color:var(--tx);border:1.5px solid #1b1b1b}
+.iplm{border:2px solid #1b1b1b;border-radius:10px;padding:10px 12px;margin:8px 0;background:#fff;color:#1b1b1b}
+.iplm.mine{box-shadow:inset 5px 0 0 var(--tc)}
+.iplm .vs{display:flex;align-items:center;gap:8px;font-weight:800}.iplm .vs small{margin-left:auto;font-weight:600;opacity:.6}
+.iplm .when{margin:4px 0 0;font-size:12.5px;opacity:.8}
+.iplpick{display:flex;gap:8px;margin-top:8px}.iplpick .iplt{flex:1}.iplpick .btn{flex:1}
+.iplwon{margin:8px 0 0;font-weight:800}.iplwho{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 0;font-size:12.5px}
+.iplfans p{margin:4px 0;font-size:14px}.iplrow{margin:6px 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.iplbd{margin:6px 0;padding-left:22px}.iplbd li{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #0002}.iplbd li.me b{text-decoration:underline}
 .relh{margin:14px 0 2px;font-size:18px}.reld{margin:8px 0 4px;font-size:13px;opacity:.7;text-transform:none}
 .rel{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:7px 0;border-top:1px dashed rgba(0,0,0,.15)}.rel b{font-size:15px}.rel small{flex-basis:100%;opacity:.7;font-size:12px}
 .rel em{font-style:normal;font-size:11px;font-weight:800;background:#FFD23F;border-radius:999px;padding:1px 7px}.rel.mine{background:rgba(255,210,63,.18);border-radius:8px;padding:7px 6px}
@@ -1344,7 +1358,7 @@ async function gSign(priv, text) { const k = await crypto.subtle.importKey('jwk'
 // ---- Gangs on this phone: the list, each gang's state (meta, member cards, wishes, removals), merging ----
 const gangsList = () => store.get('gangs', []);
 const gangsSave = xs => store.set('gangs', xs);
-const gState = id => { const s = store.get('gang:' + id, null) || {}; return {meta: s.meta || null, members: s.members || {}, wishes: s.wishes || {}, removed: s.removed || {}, votes: s.votes || {}, reacts: s.reacts || {}, nye: s.nye || {}}; };
+const gState = id => { const s = store.get('gang:' + id, null) || {}; return {meta: s.meta || null, members: s.members || {}, wishes: s.wishes || {}, removed: s.removed || {}, votes: s.votes || {}, reacts: s.reacts || {}, nye: s.nye || {}, picks: s.picks || {}, res: s.res || {}}; };
 const gStateSave = (id, st) => store.set('gang:' + id, st);
 const MID = /^[a-z0-9]{8}$/, MMDD = /^\d\d-\d\d$/;
 const ymd8 = (n = 0) => isoOf(new Date(parse(TODAY).getTime() + n * 864e5 + 36e5)).replace(/-/g, '');
@@ -1369,11 +1383,27 @@ function gMerge(st, kind, key, o) {
     if (day < keep) return false; st.reacts[key] = {v: 1, day, who, nick: String(o.nick || '').slice(0, 20), e: o.e, at: at(o.at)}; return true; }
   if (kind === 'n') { if (!MID.test(key) || o.who !== key || typeof o.text !== 'string' || !o.text.trim() || gone(key)) return false; const old = (st.nye = st.nye || {})[key]; if (old && at(old.at) >= at(o.at)) return false;
     st.nye[key] = {v: 1, who: key, nick: String(o.nick || '').slice(0, 20), text: o.text.slice(0, 100), at: at(o.at)}; return true; }
+  // IPL: a pick counts only if made before the match starts (when this phone knows the schedule); newest wins.
+  if (kind === 'p') { const [mid, voter] = String(key).split('/'); if (!IPL_MID.test(mid || '') || !MID.test(voter || '') || o.match !== mid || o.voter !== voter || !IPL_T[o.pick] || gone(voter)) return false;
+    const m = iplMatch(mid); if (m && at(o.at) >= iplStart(m)) return false; const old = (st.picks = st.picks || {})[key]; if (old && at(old.at) >= at(o.at)) return false;
+    st.picks[key] = {v: 1, match: mid, voter, pick: o.pick, nick: String(o.nick || '').slice(0, 20), at: at(o.at)}; return true; }
+  // IPL result: home, away or NR; entered after the start; the newest entry wins, so a wrong tap can be fixed
+  if (kind === 'o') { if (!IPL_MID.test(key) || o.match !== key || !(IPL_T[o.win] || o.win === 'NR')) return false; const m = iplMatch(key); if (m && at(o.at) < iplStart(m)) return false;
+    const old = (st.res = st.res || {})[key]; if (old && at(old.at) >= at(o.at)) return false;
+    st.res[key] = {v: 1, match: key, win: o.win, by: MID.test(o.by || '') ? o.by : '', nick: String(o.nick || '').slice(0, 20), at: at(o.at)}; return true; }
   if (kind === 'x') { if (!MID.test(key) || o.id !== key) return false; const old = st.removed[key]; if (old && at(old.at) >= at(o.at)) return false;
     st.removed[key] = o; if (st.members[key] && at(st.members[key].updated) <= at(o.at)) delete st.members[key];
     for (const [k, w] of Object.entries(st.wishes)) if ((w.from === key || w.to === key) && at(w.at) <= at(o.at)) delete st.wishes[k]; return true; }
   return false;
 }
+// ---- IPL 2027 (v69): the ten teams (names and colours only, no logos), the season file, match ids ----
+const IPL_T = {CSK: ['Chennai Super Kings', '#F9CD05', '#1b1b1b'], MI: ['Mumbai Indians', '#004BA0', '#fff'], RCB: ['Royal Challengers Bengaluru', '#C8102E', '#fff'], KKR: ['Kolkata Knight Riders', '#3A225D', '#F2C14E'], SRH: ['Sunrisers Hyderabad', '#F26522', '#1b1b1b'],
+  RR: ['Rajasthan Royals', '#E4147C', '#fff'], DC: ['Delhi Capitals', '#17449B', '#fff'], PBKS: ['Punjab Kings', '#DD1F2D', '#fff'], GT: ['Gujarat Titans', '#1B2133', '#E3C26B'], LSG: ['Lucknow Super Giants', '#0057B8', '#fff']};
+const IPL_CODES = Object.keys(IPL_T), IPL_MID = /^[a-z0-9]{1,6}$/;
+let IPL = null;
+const iplMatch = mid => ((IPL && IPL.matches) || []).find(m => m.id === mid);
+// match times are IST in the file; this is the moment the match starts
+const iplStart = m => { const [y, mo, d] = String(m.date).split('-').map(Number), [h, mi] = String(m.time || '19:30').split(':').map(Number); return Date.UTC(y, mo - 1, d, h, mi) - 330 * 6e4; };
 // Cards from the relay are cleaned before anything uses them: text stays text, with the casting call's lengths.
 const CARD_LEN = {nick: 20, alias: 20, based: 20, hero: 30, film: 40, dialogue: 60, comfort: 40, move: 50};
 function cleanCard(o) {
@@ -1381,11 +1411,12 @@ function cleanCard(o) {
   for (const [k, n] of Object.entries(CARD_LEN)) if (k !== 'nick' && typeof o[k] === 'string' && o[k].trim()) c[k] = o[k].slice(0, n);
   if (Array.isArray(o.vibes)) c.vibes = o.vibes.filter(v => typeof v === 'string').slice(0, 2).map(v => v.slice(0, 20));
   const lv = Math.round(+o.level); if (lv >= 1 && lv <= 5) c.level = lv; if (/^\d{6}$/.test(String(o.av || ''))) c.av = String(o.av);
+  if (IPL_T[o.ipl]) c.ipl = o.ipl;
   return c;
 }
 // What the gang sees of you: never your pet peeve or "off-limits".
 const CARD_KEYS = ['nick', 'alias', 'birthday', 'based', 'hero', 'vibes', 'film', 'dialogue', 'comfort', 'move', 'level'];
-const cardOf = me => { const c = {v: 1, id: devId(), updated: Date.now()}; for (const k of CARD_KEYS) if (me && me[k] != null && me[k] !== '') c[k] = me[k]; const av = store.get('eb:av', ''); if (/^\d{6}$/.test(String(av))) c.av = String(av); return c; };
+const cardOf = me => { const c = {v: 1, id: devId(), updated: Date.now()}; for (const k of CARD_KEYS) if (me && me[k] != null && me[k] !== '') c[k] = me[k]; const av = store.get('eb:av', ''); if (/^\d{6}$/.test(String(av))) c.av = String(av); const it = store.get('ipl:team', ''); if (IPL_T[it]) c.ipl = it; return c; };
 const pKey = p => String(p.nick || '').toLowerCase() + '|' + (p.birthday || '');
 // Everyone in every gang you're in, once each (same nick + birthday = same person), without you.
 function gangPeople() {
@@ -1396,7 +1427,7 @@ function gangPeople() {
       const p = {nick: c.nick.slice(0, 20), birthday: c.birthday === '02-29' ? '02-28' : c.birthday}, k = pKey(p);
       if (me && pKey(me) === k) continue;
       const have = out.get(k); if (have) { if (!have.gangs.includes(gname)) have.gangs.push(gname); continue; }
-      out.set(k, {...p, alias: c.alias || undefined, fan: c.hero || undefined, roast: ccFill(CC().roastByLevel[Math.min(4, Math.max(0, (+c.level || 3) - 1))], c), refs: [], gangs: [gname], gid: g.id, mid, av: c.av, synced: true}); } }
+      out.set(k, {...p, alias: c.alias || undefined, fan: c.hero || undefined, roast: ccFill(CC().roastByLevel[Math.min(4, Math.max(0, (+c.level || 3) - 1))], c), refs: [], gangs: [gname], gid: g.id, mid, av: c.av, ipl: c.ipl || undefined, synced: true}); } }
   return [...out.values()];
 }
 // ---- new in the cast: a friend joins a gang -> every phone in it gets a whistle and a toast, once; Meet the cast marks them NEW for 3 days.
@@ -1433,7 +1464,7 @@ GS.connect = url => mqttConn(url, {clientId: 'golag-' + devId() + '-' + Math.ran
 // a gang joined or started while connected: subscribe now
 GS.ensure = id => { if (GS.closed) return GS.start(); for (const c of GS.conns.values()) if (c.open) c.sub(GANG_T + id + '/#'); };
 const gangOf = id => gangsList().find(g => g.id === id);
-const gPath = path => { const p = String(path).split('/'); return p[0] === 'meta' && p.length === 1 ? ['meta', 'meta'] : (p[0] === 'm' || p[0] === 'x' || p[0] === 'n') && p.length === 2 ? [p[0], p[1]] : (p[0] === 'w' || p[0] === 'v' || p[0] === 'r') && p.length === 3 ? [p[0], p[1] + '/' + p[2]] : null; };
+const gPath = path => { const p = String(path).split('/'); return p[0] === 'meta' && p.length === 1 ? ['meta', 'meta'] : (p[0] === 'm' || p[0] === 'x' || p[0] === 'n' || p[0] === 'o') && p.length === 2 ? [p[0], p[1]] : (p[0] === 'w' || p[0] === 'v' || p[0] === 'r' || p[0] === 'p') && p.length === 3 ? [p[0], p[1] + '/' + p[2]] : null; };
 GS.merge = (id, kind, key, o) => { const st = gState(id); if (!gMerge(st, kind, key, o)) return false; gStateSave(id, st);
   if (kind === 'meta') { const xs = gangsList(), g = xs.find(x => x.id === id); if (g && g.name !== st.meta.name) { g.name = st.meta.name; gangsSave(xs); } }
   clearTimeout(GS.ct); GS.ct = setTimeout(() => GS.onChange.forEach(f => { try { f(id); } catch (e) {} }), 300); return true; };
@@ -1464,6 +1495,8 @@ GS.repair = async () => { for (const g of gangsList()) { const st = gState(g.id)
     for (const [k, x] of Object.entries(st.removed)) items.push(['x/' + k, x]);
     for (const [k, v] of Object.entries(st.votes || {})) if (k.slice(0, 8) >= ymd8(-1)) items.push(['v/' + k, v]);
     for (const [k, r] of Object.entries(st.reacts || {})) if (k.slice(0, 8) >= ymd8(-7)) items.push(['r/' + k, r]);
+    for (const [k, x] of Object.entries(st.picks || {})) items.push(['p/' + k, x]);
+    for (const [k, x] of Object.entries(st.res || {})) items.push(['o/' + k, x]);
     for (const [path, o] of items) if (!GS.seen.has(T + path)) { const txt = await gSeal(await gangKeyOf(g.code), o); for (const c of GS.conns.values()) if (c.open) c.pub(T + path, txt, true); GS.seen.add(T + path); } } };
 async function startGang(name) {
   const code = gangNewCode(), id = await gangIdOf(code), admin = await gAdminNew(), nm = String(name || '').trim().slice(0, 30) || 'Our gang';
@@ -1670,6 +1703,110 @@ function releasesSheet() {
    ${!REL ? '<p class="sub">Loading the list…</p>' : block('This week', relWeek(0)) + block('Next week', relWeek(1)) + (later.length ? block('Coming up', later) : '')}
    <p class="fine">From Wikipedia's film lists, refreshed every Monday${REL && REL.updated ? ` (last: ${esc(REL.updated)})` : ''}.</p>`, '#111');
 }
+/* ---------- IPL 2027 (v69): your team, the schedule in Hyderabad and Dallas times, gang predictions ----------
+   ipl-2027.json carries the season; phones fetch it from the web link, so the fixtures arrive without an app update.
+   Your team rides on your gang card; picks (p/<match>/<member>) and results (o/<match>) travel sealed like every gang message. */
+async function iplLoad() {
+  const urls = NATIVE ? [GOLA_WEB + 'ipl-2027.json', 'ipl-2027.json'] : ['ipl-2027.json'];
+  for (const u of urls) { try { const r = await fetch(u + '?h=' + Math.floor(Date.now() / 36e5), {cache: 'no-store'}); if (!r.ok) continue; const j = await r.json(); if (j && Array.isArray(j.matches)) { IPL = j; store.set('ipl', j); break; } } catch (e) {} }
+  if (!IPL) IPL = store.get('ipl', null); todayRefresh(); if (NATIVE) extraSync(); else wpSoon();
+}
+const iplTeam = () => { const t = store.get('ipl:team', ''); return IPL_T[t] ? t : ''; };
+function iplSetTeam(t) { if (!IPL_T[t]) return false; store.set('ipl:team', t); try { GS.hello(); } catch (e) {} todayRefresh(); if (NATIVE) extraSync(); else wpSoon(); return true; }
+const iplFmt = (t, tz) => new Date(t).toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit', timeZone: tz});
+const iplWhen = m => { const t = iplStart(m); return `${iplFmt(t, 'Asia/Kolkata')} IST · ${iplFmt(t, 'America/Chicago')} CT`; };
+const iplDay = iso => parse(iso).toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'});
+const iplTag = t => IPL_T[t] ? `<i class="ipltag" style="--tc:${IPL_T[t][1]};--tx:${IPL_T[t][2]}">${t}</i>` : esc(t);
+const iplMine = mid => { const p = (store.get('ipl:picks', {}) || {})[mid]; return p && IPL_T[p.pick] ? p.pick : null; };
+const iplNick = () => (meGet() || {}).nick || 'You';
+// pick a winner: only a team in the match, only before it starts; goes to every gang you're in
+function iplPick(mid, team) {
+  const m = iplMatch(mid); if (!m || (team !== m.home && team !== m.away) || Date.now() >= iplStart(m)) return false;
+  const at = Date.now(), ps = store.get('ipl:picks', {}) || {}; ps[mid] = {pick: team, at}; store.set('ipl:picks', ps);
+  for (const g of gangsList()) GS.pub(g.id, `p/${mid}/${devId()}`, {v: 1, match: mid, voter: devId(), pick: team, nick: iplNick(), at});
+  return true;
+}
+// the gang's picks for a match (your first gang), or just yours without a gang
+function iplPicks(mid) {
+  const g = gangsList()[0], mine = iplMine(mid);
+  if (!g) return mine ? [{voter: devId(), nick: iplNick(), pick: mine}] : [];
+  const st = gState(g.id); return Object.values(st.picks).filter(p => p.match === mid && !st.removed[p.voter]).map(p => ({voter: p.voter, nick: p.voter === devId() ? iplNick() : ((st.members[p.voter] || {}).nick || p.nick), pick: p.pick}));
+}
+// who won: anyone can enter it once the match has started; the newest entry (from any of your gangs) wins
+function iplResSet(mid, win) {
+  const m = iplMatch(mid); if (!m || !(win === 'NR' || win === m.home || win === m.away) || Date.now() < iplStart(m)) return false;
+  const at = Date.now(), rs = store.get('ipl:res', {}) || {}; rs[mid] = {win, at, nick: iplNick()}; store.set('ipl:res', rs);
+  for (const g of gangsList()) GS.pub(g.id, 'o/' + mid, {v: 1, match: mid, win, by: devId(), nick: iplNick(), at});
+  return true;
+}
+function iplResOf(mid) { let best = (store.get('ipl:res', {}) || {})[mid] || null; for (const g of gangsList()) { const r = gState(g.id).res[mid]; if (r && (!best || r.at > best.at)) best = r; } return best; }
+// season leaderboard for your first gang: a point per correct pick; no result scores nobody
+function iplBoard() {
+  const g = gangsList()[0]; if (!g) return []; const st = gState(g.id), rows = new Map();
+  for (const p of Object.values(st.picks)) { if (st.removed[p.voter]) continue; const r = iplResOf(p.match); if (!r || r.win === 'NR') continue;
+    const row = rows.get(p.voter) || {id: p.voter, nick: p.voter === devId() ? iplNick() : ((st.members[p.voter] || {}).nick || p.nick), pts: 0, n: 0}; row.n++; if (r.win === p.pick) row.pts++; rows.set(p.voter, row); }
+  return [...rows.values()].sort((a, b) => b.pts - a.pts || a.n - b.n || a.nick.localeCompare(b.nick));
+}
+function iplMatchHTML(m, now) {
+  const t0 = iplStart(m), team = iplTeam(), started = now >= t0, mine = iplMine(m.id), r = iplResOf(m.id), ps = iplPicks(m.id);
+  const ours = team && (m.home === team || m.away === team), chip = (t, attr, on) => `<button class="iplt${on ? ' on' : ''}" ${attr} style="--tc:${IPL_T[t][1]};--tx:${IPL_T[t][2]}">${t}</button>`;
+  let act = '';
+  if (!started) act = `<div class="iplpick">${[m.home, m.away].map(t => chip(t, `data-iplpick="${m.id}:${t}" aria-pressed="${mine === t}"`, mine === t)).join('')}</div><p class="sub">${mine ? `Your pick: ${esc(IPL_T[mine][0])}` : 'Pick your winner before the toss'}${ps.length ? ` · ${ps.length} picked` : ''}</p>`;
+  else if (!r) act = `<p class="sub"><b>Who won?</b> Anyone in the gang can tap it.</p><div class="iplpick">${[m.home, m.away].map(t => chip(t, `data-iplres="${m.id}:${t}"`)).join('')}<button class="btn" data-iplres="${m.id}:NR">No result</button></div>`;
+  else act = `<p class="iplwon">${r.win === 'NR' ? 'No result' : `Won by ${r.win}`}<span class="sub"> · entered by ${esc(r.nick || 'the gang')}</span></p>`;
+  const who = ps.length ? `<p class="iplwho">${ps.map(p => `<span>${r && r.win !== 'NR' ? (p.pick === r.win ? '✅' : '❌') : '🎯'} ${esc(p.nick)}: ${p.pick}</span>`).join('')}</p>` : '';
+  return `<div class="iplm${ours ? ' mine' : ''}"${ours ? ` style="--tc:${IPL_T[team][1]}"` : ''}><div class="vs">${iplTag(m.home)}<span>vs</span>${iplTag(m.away)}<small>${m.no ? 'Match ' + m.no : esc(m.stage || '')}</small></div>
+    <p class="when">${esc(iplDay(m.date))} · ${esc(iplWhen(m))}${m.venue ? ' · ' + esc(m.venue) : ''}</p>${act}${started ? who : ''}</div>`;
+}
+function iplSheet() {
+  const team = iplTeam(), ms = ((IPL && IPL.matches) || []).slice().sort((a, b) => iplStart(a) - iplStart(b)), now = Date.now(), g = gangsList()[0];
+  const w = IPL && IPL.window, auction = IPL && IPL.auction && IPL.auction.date === TODAY;
+  let top = '';
+  if (!ms.length) top = `<div class="blk"><b>Schedule not out yet</b><p class="sub" style="margin:4px 0 0">The planned window is ${w ? `${esc(iplDay(w.from).replace(/^\w+, /, ''))} to ${esc(iplDay(w.to).replace(/^\w+, /, ''))}` : 'March to May'}, and the season may start in late March. Every match lands here, in Hyderabad and Dallas times, the day it's announced.</p></div>`;
+  else { const first = ms[0], d = Math.round((parse(first.date) - parse(TODAY)) / 864e5); if (d >= 0 && now < iplStart(first)) top = `<div class="blk"><b>Season starts ${d ? esc(iplDay(first.date)) : 'today'}</b><p class="sub" style="margin:4px 0 0">${d ? `${d} day${d === 1 ? '' : 's'} to go · ` : ''}${ms.length} matches</p></div>`; }
+  if (auction) top += `<div class="blk"><b>🔨 Auction day</b><p class="sub" style="margin:4px 0 0">The IPL 2027 auction is today in ${esc(IPL.auction.place || 'India')}. Squads get filled; pick your team below.</p></div>`;
+  const fans = {}; if (team) (fans[team] = fans[team] || []).push(iplNick()); for (const p of gangPeople()) if (IPL_T[p.ipl]) (fans[p.ipl] = fans[p.ipl] || []).push(p.nick);
+  const gangTeams = Object.keys(fans).length ? `<h3 class="relh">The gang's teams</h3><div class="iplfans">${IPL_CODES.filter(t => fans[t]).map(t => `<p>${iplTag(t)} ${fans[t].map(esc).join(', ')}</p>`).join('')}</div>` : '';
+  const next = ms.filter(m => now < iplStart(m)).slice(0, 8), recent = ms.filter(m => now >= iplStart(m) && now < iplStart(m) + 3 * 864e5).reverse();
+  const board = iplBoard();
+  const lb = !g ? `<p class="sub">Start a gang or join one to play predictions with friends.</p>` : !board.length ? `<p class="sub">Picks score once results are in. One point per correct pick.</p>`
+    : `<ol class="iplbd">${board.map((r, i) => `<li${r.id === devId() ? ' class="me"' : ''}><b>${i === 0 && r.pts ? '👑 ' : ''}${esc(r.nick)}</b><span>${r.pts} of ${r.n}</span></li>`).join('')}</ol>`;
+  const all = ms.length ? `<details class="relmore"><summary>Full schedule (${ms.length} matches)</summary>${ms.map(m => `<p class="iplrow"><span>${esc(iplDay(m.date))}</span> ${iplTag(m.home)} vs ${iplTag(m.away)} <span class="sub">${esc(iplWhen(m))}</span></p>`).join('')}</details>` : '';
+  openSheet(`<div class="shd iplsheet"><h2 id="sht">🏏 IPL 2027<span class="te">ఐపీఎల్ 2027</span></h2><button class="x" aria-label="Close">×</button></div>
+   ${top}<h3 class="relh">Your team</h3><div class="iplteams">${IPL_CODES.map(t => `<button class="iplt${t === team ? ' on' : ''}" data-iplteam="${t}" aria-pressed="${t === team}" aria-label="${esc(IPL_T[t][0])}" style="--tc:${IPL_T[t][1]};--tx:${IPL_T[t][2]}">${t}</button>`).join('')}</div>
+   <p class="sub">${team ? `You back <b>${esc(IPL_T[team][0])}</b>. ${g ? 'The gang sees it on your card.' : ''}` : 'Pick once. It shows on your gang card, and you get a reminder an hour before your team plays.'}</p>
+   ${gangTeams}${recent.length ? `<h3 class="relh">Results</h3>${recent.map(m => iplMatchHTML(m, now)).join('')}` : ''}${next.length ? `<h3 class="relh">Next up</h3>${next.map(m => iplMatchHTML(m, now)).join('')}` : ''}
+   <h3 class="relh">Leaderboard${g ? ` · ${esc(g.name)}` : ''}</h3>${lb}${all}
+   <p class="fine">Times: IST for Hyderabad, CT for Dallas. Team names and colours only; no official logos.</p>`, team ? IPL_T[team][1] : '#F26522');
+}
+// keep the sheet where it was when a tap re-renders it
+function iplRefresh() { const y = shb.scrollTop; iplSheet(); shb.scrollTop = y; }
+// the sticky note: on match days, on auction day, and in the two weeks before the season
+function iplNote() {
+  const ms = (IPL && IPL.matches) || [], team = iplTeam(), note = (b, s) => `<button class="tnote ti" data-ipl><b>${b}</b><span>${esc(s)}</span></button>`;
+  const today = ms.filter(m => m.date === TODAY);
+  if (today.length) { const m = today.find(x => x.home === team || x.away === team) || today[0], t = iplStart(m);
+    return note(`🏏 ${m.home} vs ${m.away}`, `${iplFmt(t, 'America/Chicago')} Dallas · ${iplFmt(t, 'Asia/Kolkata')} HYD${today.length > 1 ? ` · +${today.length - 1} more` : ''}`); }
+  if (IPL && IPL.auction && IPL.auction.date === TODAY) return note('🏏 IPL 2027', 'Auction day! Pick your team');
+  if (ms.length) { const first = ms.reduce((a, b) => iplStart(a) <= iplStart(b) ? a : b), d = Math.round((parse(first.date) - parse(TODAY)) / 864e5); if (d > 0 && d <= 14) return note('🏏 IPL 2027', `Starts in ${d} day${d === 1 ? '' : 's'}`); }
+  return '';
+}
+// a date's sheet: that day's matches
+function iplBlock(iso) {
+  const ms = ((IPL && IPL.matches) || []).filter(m => m.date === iso); if (!ms.length) return '';
+  return `<div class="blk iplday"><b>🏏 IPL 2027</b>${ms.map(m => `<p class="iplrow">${iplTag(m.home)} vs ${iplTag(m.away)} <span class="sub">${esc(iplWhen(m))}${m.venue ? ' · ' + esc(m.venue) : ''}</span></p>`).join('')}<div class="tools" style="margin-top:6px"><button class="btn dark" data-ipl>🎯 Predict the winner</button></div></div>`;
+}
+// an hour before each of your team's matches in the next 8 days (2 at most: iOS keeps 64 pending per app)
+function iplNotifs(now = Date.now()) {
+  const team = iplTeam(); if (!team || !IPL) return []; const out = [];
+  for (const m of IPL.matches.slice().sort((a, b) => iplStart(a) - iplStart(b))) {
+    if (m.home !== team && m.away !== team) continue; const t = iplStart(m) - 36e5; if (t <= now + 6e4 || t > now + 8 * 864e5) continue;
+    const mine = iplMine(m.id);
+    out.push({id: 2000600 + out.length, title: `🏏 ${m.home} vs ${m.away} in 1 hour`, body: `${mine ? `You picked ${mine}.` : 'Pick your winner before the toss.'} ${iplWhen(m)}`, schedule: {at: new Date(t), allowWhileIdle: true}, extra: {ipl: 1}, ...nOpts('ipl')});
+    if (out.length >= 2) break;
+  }
+  return out;
+}
 // ---- the two sticky notes above the calendar: today's question and this week's films ----
 function todayInner() {
   const xs = gangsList(), g = xs[0];
@@ -1680,7 +1817,7 @@ function todayInner() {
   const line = n == null ? 'In theatres' : big ? `${big.t}${n > 1 ? ` + ${n - 1} more` : ''}${mine ? ' · your hero!' : ''}` : !n ? (nxt ? `Next: ${nxt.t}` : 'Nothing listed yet') : `${n} new film${n === 1 ? '' : 's'}${nxt ? ` · ${nxt.t} ${parse(nxt.d).toLocaleDateString('en-US', {month: 'short', day: 'numeric'})}` : ''}`;
   const m = `<button class="tnote tm${mine ? ' hot' : ''}" data-movies><b>🎟️ This week</b><span>${esc(line)}</span></button>`;
   const w = !wpNoteWanted() ? '' : `<div class="twrap"><button class="tnote tw" ${wpIOSNeedsHome() ? 'data-notif' : 'data-wpon'}><b>${wpIOSNeedsHome() ? '📲 Add GOLA to your Home Screen' : '🔔 Turn on GOLA alerts'}</b><span>${wpIOSNeedsHome() ? 'then alerts work on iPhone' : 'cards, gang question, birthdays'}</span></button><button class="twx" data-wpnote aria-label="Hide">×</button></div>`;
-  return q + m + w;
+  return q + m + iplNote() + w;
 }
 const todayStrip = () => (typeof PRINT !== 'undefined' && PRINT) ? '' : `<div class="today">${todayInner()}</div>`;
 const todayRefresh = () => { const h = todayInner(); document.querySelectorAll('.today').forEach(el => { el.innerHTML = h; }); };
@@ -2003,7 +2140,7 @@ const badge = e => `<div class="badges"><span class="bdg">${esc(KIND[e.kind] || 
 
 function dateSheet(iso) {
   const m = D.months[parse(iso).getMonth()], es = byDate[iso] || [], op = officePanchang(iso);
-  const radar = (typeof radarBlock === 'function' ? radarBlock(iso) : '') + (typeof releaseBlock === 'function' ? releaseBlock(iso) : '') + (typeof bdayPlay === 'function' ? bdayPlay(iso) : '');
+  const radar = (typeof radarBlock === 'function' ? radarBlock(iso) : '') + (typeof releaseBlock === 'function' ? releaseBlock(iso) : '') + iplBlock(iso) + (typeof bdayPlay === 'function' ? bdayPlay(iso) : '');
   const head = `<div class="shd"><h2 id="sht">${esc(parse(iso).toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'}))}${es.map(e => e.label.te).filter(Boolean).map(t => `<span class="te">${esc(t)}</span>`).join('')}</h2><button class="x" aria-label="Close">×</button></div>`;
   let body = radar;
   for (const e of es) {
@@ -2483,7 +2620,7 @@ const LN = () => NPlug('LocalNotifications');
 // ---- notifications in the phone app: one sound and one Android channel per kind ----
 const NKIND = {alarm: ['Alarms', 'Your GOLA alarms: vitamins, gym, bills', 4], card: ['Card of the day', 'The day’s meme card, every morning', 3], bday: ['Gang birthdays', 'The night before and the morning of', 4],
   radar: ['Long weekend radar', '3 weeks and 1 week before a PTO deal', 3], month: ['New month', 'The 1st: whose month it is', 3], game: ['Friday game night', 'Exploding Banisa, Fridays 8 PM', 3],
-  quiz: ['Gang question', 'One ping a day with the question and yesterday’s verdict; a nudge only when your streak is at risk', 4], movies: ['This week in theatres', 'Thursday releases and your hero’s release day', 3]};
+  quiz: ['Gang question', 'One ping a day with the question and yesterday’s verdict; a nudge only when your streak is at risk', 4], ipl: ['IPL match day', 'An hour before your team plays', 3], movies: ['This week in theatres', 'Thursday releases and your hero’s release day', 3]};
 const isAndroid = () => NATIVE && typeof window.Capacitor.getPlatform === 'function' && window.Capacitor.getPlatform() === 'android';
 let nChan = null;
 const nChannels = () => nChan || (nChan = (async () => { const ln = LN(); if (!ln || !isAndroid() || !ln.createChannel) return;
@@ -2932,6 +3069,10 @@ document.addEventListener('click', e => {
   if (el.dataset.quiz != null) return quizSheet(el.dataset.quiz);
   if (el.dataset.qvote) { el.disabled = true; return quizVote(el.dataset.qgang, el.dataset.qvote); }
   if (el.dataset.movies != null) return releasesSheet();
+  if (el.dataset.ipl != null) return iplSheet();
+  if (el.dataset.iplteam) { if (iplSetTeam(el.dataset.iplteam)) { toast(`🏏 ${IPL_T[el.dataset.iplteam][0]} fan! The gang will know.`); try { play('whistle'); } catch (e) {} } return iplRefresh(); }
+  if (el.dataset.iplpick) { const [mid, t] = el.dataset.iplpick.split(':'); if (!iplPick(mid, t)) toast('Picks are closed: the match has started'); return iplRefresh(); }
+  if (el.dataset.iplres) { const [mid, t] = el.dataset.iplres.split(':'); if (iplResSet(mid, t)) toast(t === 'NR' ? 'Saved: no result' : `Saved: ${t} won`); return iplRefresh(); }
   if (el.dataset.wish) { const bd = document.getElementById('bdto'); if (bd) bd.remove(); if ($('#entry').classList.contains('on')) closeEntry(); return wishSheet(el.dataset.wish); }
   if (el.dataset.wstart) { const ta = shb.querySelector('textarea[name=wish]'); if (ta) { ta.value = WISH_STARTERS[+el.dataset.wstart] || ''; ta.focus(); } return; }
   if (el.dataset.wsend) return wishSend(el.dataset.wsend);
@@ -3057,7 +3198,7 @@ const ro = new ResizeObserver(() => { if (D) pager.scrollTo({left: cur * pager.c
 const deepDate = () => { const m = /^#d(2027-\d\d-\d\d)$/.exec(location.hash); if (!m || !byDate) return false; const i = +m[1].slice(5, 7) - 1; setCur(i, true); dateSheet(m[1]); return true; };
 // The phone widget's tap: open a 2027 day's card (native MainActivity retries until this returns true).
 window.__golaOpen = iso => { if (!D || !/^2027-\d\d-\d\d$/.test(String(iso))) return false; closeSheet(); history.replaceState(null, '', '#d' + iso); return deepDate(); };
-window.addEventListener('hashchange', () => { if ((location.hash === '#quiz' || location.hash === '#movies' || location.hash === '#nye') && D) return golaRoute(location.hash); if (location.hash === '#banisa' && D) return EB.open(); const rm = /^#banisa-([a-z]{4})$/i.exec(location.hash); if (rm && D) return EB.join(rm[1]); const jm = /^#(?:join|gang)=([^&]+)/i.exec(location.hash); if (jm && D) return acceptInvite(decodeURIComponent(jm[1])); if (location.hash === '#gang' && D) return joined() ? castReveal() : gangsList().length ? gangsSheet() : gangLock('The gang'); if (location.hash === '#alarms' && D) return alarmsSheet(); if (location.hash === '#excuse') return excuseSheet(); if (location.hash === '#creator') { store.set('creator', !store.get('creator', false)); toast(store.get('creator', false) ? 'Creator mode on' : 'Creator mode off'); const y = pager.children[cur].scrollTop; render(); pager.children[cur].scrollTop = y; return; } if (location.hash === '#bingo') return bingoSheet(); if (location.hash === '#pinni') return pinniSheet(); if (location.hash === '#dle') return dleSheet(); if (location.hash === '#awards') return awSheet(); if (location.hash === '#awards-preview') { awPreview = true; return awSheet(); } if (deepDate()) return; const i = SLUG.indexOf(location.hash.slice(1)); if (i > -1 && i !== cur) go(i); });
+window.addEventListener('hashchange', () => { if ((location.hash === '#quiz' || location.hash === '#movies' || location.hash === '#nye' || location.hash === '#ipl') && D) return golaRoute(location.hash); if (location.hash === '#banisa' && D) return EB.open(); const rm = /^#banisa-([a-z]{4})$/i.exec(location.hash); if (rm && D) return EB.join(rm[1]); const jm = /^#(?:join|gang)=([^&]+)/i.exec(location.hash); if (jm && D) return acceptInvite(decodeURIComponent(jm[1])); if (location.hash === '#gang' && D) return joined() ? castReveal() : gangsList().length ? gangsSheet() : gangLock('The gang'); if (location.hash === '#alarms' && D) return alarmsSheet(); if (location.hash === '#excuse') return excuseSheet(); if (location.hash === '#creator') { store.set('creator', !store.get('creator', false)); toast(store.get('creator', false) ? 'Creator mode on' : 'Creator mode off'); const y = pager.children[cur].scrollTop; render(); pager.children[cur].scrollTop = y; return; } if (location.hash === '#bingo') return bingoSheet(); if (location.hash === '#pinni') return pinniSheet(); if (location.hash === '#dle') return dleSheet(); if (location.hash === '#awards') return awSheet(); if (location.hash === '#awards-preview') { awPreview = true; return awSheet(); } if (deepDate()) return; const i = SLUG.indexOf(location.hash.slice(1)); if (i > -1 && i !== cur) go(i); });
 
 // Box-office run: consecutive days the app was opened, with TFI milestone toasts.
 const RUN_MILES = {3: 'Hat-trick opening', 7: 'First week full', 25: 'Silver screen run', 50: '50 days centre', 100: '100 days centre 🎉', 175: 'Silver Jubilee 🏆', 365: 'Industry record. 365 days.'};
@@ -3119,9 +3260,9 @@ async function calFetch() {
     const jm = /^#(?:join|gang)=([^&]+)/i.exec(location.hash), saved = store.get('invite', '');
     if (!jm && saved) { vault = await openVault(saved); if (!vault) store.set('invite', ''); }
     await gangMigrate();
-    GS.onChange.push(() => { if (!D) return; indexEvents(); countdown(); reactRefresh(); widgetSync(); wpSoon(); if (sheet.classList.contains('on') && shb.querySelector('.qq')) { const t = shb.querySelector('[data-quiz][aria-pressed=true]'); quizSheet(t ? t.dataset.quiz : undefined); } const pg = pager.children[cur], y = pg ? pg.scrollTop : 0; render(); if (pager.children[cur]) pager.children[cur].scrollTop = y; if (NATIVE && typeof extraSync === 'function') { extraSync(); dailySync(); } });
+    GS.onChange.push(() => { if (!D) return; indexEvents(); countdown(); reactRefresh(); widgetSync(); wpSoon(); if (sheet.classList.contains('on') && shb.querySelector('.qq')) { const t = shb.querySelector('[data-quiz][aria-pressed=true]'); quizSheet(t ? t.dataset.quiz : undefined); } if (sheet.classList.contains('on') && shb.querySelector('.iplsheet')) iplRefresh(); const pg = pager.children[cur], y = pg ? pg.scrollTop : 0; render(); if (pager.children[cur]) pager.children[cur].scrollTop = y; if (NATIVE && typeof extraSync === 'function') { extraSync(); dailySync(); } });
     GS.onChange.push(() => { try { castNew(); } catch (e) {} });
-    GS.start(); relLoad(); try { castNew(); } catch (e) {} widgetSync(); wpSoon();
+    GS.start(); relLoad(); iplLoad(); try { castNew(); } catch (e) {} widgetSync(); wpSoon();
     applyVault();
     if (store.get('sfx', null) === null) sfxOn = D.sfx.default !== 'off';
     $('#sfxb').setAttribute('aria-pressed', sfxOn);
@@ -3132,7 +3273,7 @@ async function calFetch() {
     if (jm) { await acceptInvite(decodeURIComponent(jm[1])); return; }
     if (h0 === '#gang') { joined() ? castReveal() : gangsList().length ? gangsSheet() : gangLock('The gang'); return; }
     if (h0 === '#alarms') { alarmsSheet(); return; }
-    if (h0 === '#quiz' || h0 === '#movies' || h0 === '#nye') { golaRoute(h0); return; }
+    if (h0 === '#quiz' || h0 === '#movies' || h0 === '#nye' || h0 === '#ipl') { golaRoute(h0); return; }
     if (h0 === '#excuse') excuseSheet(); else if (h0 === '#banisa') EB.open(); else if (/^#banisa-[a-z]{4}$/i.test(h0)) EB.join(h0.slice(8)); else if (h0 === '#creator') { store.set('creator', !store.get('creator', false)); toast(store.get('creator', false) ? 'Creator mode on' : 'Creator mode off'); render(); } else if (h0 === '#bingo') bingoSheet(); else if (h0 === '#pinni') pinniSheet(); else if (h0 === '#dle') dleSheet(); else if (h0 === '#awards') awSheet(); else if (h0 === '#awards-preview') { awPreview = true; awSheet(); } else deepDate();
     const bd = people().find(p => p.birthday === TODAY.slice(5) && !bdayMembers().some(m => pKey(m) === pKey(p)) && !(isMe(p) && gangsList().length));   // gang members get the takeover instead
     if (bd && !store.get('entry:' + TODAY, false)) { store.set('entry:' + TODAY, true); heroEntry(bd.nick); }
@@ -3388,7 +3529,7 @@ function xtraSheet(kind, i) {
   if (kind === 'radar') return radarSheet(i);
   if (kind === 'gags') { const t = document.querySelector(`template[data-gags="${i}"]`); return openSheet(sheetHead(`${esc(m.name.en)} gags`) + (t ? t.innerHTML : ''), m.theme.highlight); }
   if (kind === 'panch') { const t = document.querySelector(`template[data-panch="${i}"]`); return openSheet(sheetHead('Office panchangam') + (t ? t.innerHTML : ''), m.theme.highlight); }
-  if (kind === 'games') return openSheet(sheetHead('Gola games') + `<div class="gamegrid"><button class="game eb-feat" data-eb><i>${EB.icon('bomb')}</i><b>Exploding Banisa</b><small>Fan-war card game · vs bots, pass the phone, or an online room</small></button><button class="game" data-bingo><i>${gIcon('bingo', '🎲')}</i><b>Postponement Bingo</b><small>Who cancels first?</small></button><button class="game" data-pinni><i>${gIcon('pinni', '👵')}</i><b>Pinni Simulator</b><small>Survive the interrogation</small></button><button class="game" data-dle><i>${gIcon('dle', '🎬')}</i><b>GOLA-DLE</b><small>Guess today’s film from the clues</small></button><button class="game" data-quiz=""><i>${gIcon('quiz', '🎯')}</i><b>Gang question</b><small>Today’s question about the gang. Vote, then the verdict</small></button><button class="game" data-excuse><i>${gIcon('excuse', '🤞')}</i><b>Excuse generator</b><small>Your next excuse to skip a plan</small></button><button class="game" data-aw><i>${gIcon('awards', '🏆')}</i><b>GOLA Awards</b><small>The gang’s year-end awards and votes</small></button></div>`, m.theme.highlight);
+  if (kind === 'games') return openSheet(sheetHead('Gola games') + `<div class="gamegrid"><button class="game eb-feat" data-eb><i>${EB.icon('bomb')}</i><b>Exploding Banisa</b><small>Fan-war card game · vs bots, pass the phone, or an online room</small></button><button class="game" data-ipl><i>🏏</i><b>IPL 2027</b><small>Your team, every match in HYD and Dallas times, gang predictions</small></button><button class="game" data-bingo><i>${gIcon('bingo', '🎲')}</i><b>Postponement Bingo</b><small>Who cancels first?</small></button><button class="game" data-pinni><i>${gIcon('pinni', '👵')}</i><b>Pinni Simulator</b><small>Survive the interrogation</small></button><button class="game" data-dle><i>${gIcon('dle', '🎬')}</i><b>GOLA-DLE</b><small>Guess today’s film from the clues</small></button><button class="game" data-quiz=""><i>${gIcon('quiz', '🎯')}</i><b>Gang question</b><small>Today’s question about the gang. Vote, then the verdict</small></button><button class="game" data-excuse><i>${gIcon('excuse', '🤞')}</i><b>Excuse generator</b><small>Your next excuse to skip a plan</small></button><button class="game" data-aw><i>${gIcon('awards', '🏆')}</i><b>GOLA Awards</b><small>The gang’s year-end awards and votes</small></button></div>`, m.theme.highlight);
 }
 
 /* ---------- talking heroes ---------- */
@@ -3993,8 +4134,8 @@ async function wpSeal(obj) {
 // The next 8 days of reminders, as the sender wants them: {i: id, at: ms, t: title, b: body, u: where a tap goes, g: tag}
 function wpPlan(now = Date.now()) {
   if (!D) return []; const end = now + 8 * 864e5, out = [], seen = new Set();
-  const route = x => x.nye ? '#nye' : x.daily ? '#d' + x.iso : x.quiz ? '#quiz' : x.movies ? '#movies' : x.bday ? '#gang' : x.month != null ? '#' + SLUG[x.month] : x.game ? '#banisa' : '#';
-  const kind = x => x.nye ? 'nye' : x.daily ? 'card' : x.quiz ? 'quiz' : x.movies ? 'movies' : x.bday ? 'bday' : x.month != null ? 'month' : x.game ? 'game' : 'gola';
+  const route = x => x.nye ? '#nye' : x.daily ? '#d' + x.iso : x.quiz ? '#quiz' : x.movies ? '#movies' : x.ipl ? '#ipl' : x.bday ? '#gang' : x.month != null ? '#' + SLUG[x.month] : x.game ? '#banisa' : '#';
+  const kind = x => x.nye ? 'nye' : x.daily ? 'card' : x.quiz ? 'quiz' : x.movies ? 'movies' : x.ipl ? 'ipl' : x.bday ? 'bday' : x.month != null ? 'month' : x.game ? 'game' : 'gola';
   const add = (n, t) => { if (!t || t <= now || t > end) return; const i = (hash(n.title + '|' + t) >>> 0).toString(36) + '-' + n.id; if (seen.has(i)) return; seen.add(i);
     out.push({i, at: t, t: String(n.title).slice(0, 120), b: String(n.body || '').slice(0, 300), u: route(n.extra || {}), g: kind(n.extra || {}) + (n.extra && n.extra.bday ? n.id : ''), ...(n.extra && n.extra.nye ? {x: 15} : {})}); };   // "5 minutes to 2027" is pointless 15 minutes late
   for (const n of [...(nIsOn('card') ? cardNotifs(now) : []), ...extraNotifs(now, 7)]) {
@@ -4048,7 +4189,7 @@ const wpNoteWanted = () => !NATIVE && !inClaude() && !wpOn() && meGet() && (wpOK
 function golaRoute(u) {
   if (!D || !u) return; const m = /^#d(2027-\d\d-\d\d)$/.exec(u);
   if (m) return window.__golaOpen(m[1]);
-  if (u === '#nye') return nyeStage(); if (u === '#quiz') return quizSheet(); if (u === '#movies') return releasesSheet(); if (u === '#banisa') return EB.open();
+  if (u === '#nye') return nyeStage(); if (u === '#quiz') return quizSheet(); if (u === '#movies') return releasesSheet(); if (u === '#ipl') return iplSheet(); if (u === '#banisa') return EB.open();
   if (u === '#gang') return joined() ? castReveal() : gangsList().length ? gangsSheet() : gangLock('The gang');
   const i = SLUG.indexOf(u.slice(1)); if (i > -1) setCur(i, true);
 }
@@ -4296,7 +4437,7 @@ function nWeekly() {
   for (let k = 0; k < 7; k++) { const iso = isoOf(new Date(parse(TODAY).getTime() + k * 864e5 + 36e5));
     if (nIsOn('card') && cardFor(iso)) n++; else if (g && nIsOn('quiz')) n++;
     if (nIsOn('month') && /^2027-\d\d-01$/.test(iso)) n++; }
-  if (nIsOn('movies')) n++; if (nIsOn('game')) n++;
+  if (nIsOn('movies')) n++; if (nIsOn('game')) n++; if (nIsOn('ipl')) n += iplNotifs().filter(x => x.schedule.at.getTime() < end).length;
   if (nIsOn('radar')) n += radarReminders().filter(r => r.at.getTime() < end).length;
   return n;
 }
@@ -4323,6 +4464,7 @@ function extraNotifs(now = Date.now(), quizDays = 2) {
       out.push({id: 2000100 + k, title: `🗓️ ${m.name.en} 2027 is here · ${m.hero.season}`, body: m.hero.caption.teLatn, largeBody: m.hero.caption.teLatn, schedule: {at: t, allowWhileIdle: true}, extra: {month: mi}, ...nOpts('month')}); k++; } }
     if (nIsOn('quiz')) out.push(...quizNotifs(now, quizDays));
     if (nIsOn('movies')) out.push(...relNotifs(now));
+    if (nIsOn('ipl')) out.push(...iplNotifs(now));
     const nyeT = new Date(2026, 11, 31, 23, 55);
     if (nIsOn('month') && nyeT.getTime() > soon && store.get('nye', 0) !== 1) out.push({id: 2000500, title: '🎆 5 minutes to 2027!', body: 'GOLA lo countdown start ayyindi. Open chesi gang tho kalisi count cheyyi 🎇', schedule: {at: nyeT, allowWhileIdle: true}, extra: {nye: 1}, ...nOpts('month')});
     if (nIsOn('game')) out.push({id: 2000200, title: '💣 Friday game night', body: 'Exploding Banisa room ready. Evaru Flop ni tappinchukuntaro chuddam 😈', schedule: {on: {weekday: 6, hour: 20, minute: 0}, allowWhileIdle: true}, extra: {game: 1}, ...nOpts('game')});
@@ -4333,7 +4475,7 @@ async function extraSync() {
   try {
     const pm = await ln.checkPermissions(); if (pm.display !== 'granted') return;
     await nChannels();
-    const pend = await ln.getPending(), ours = (pend.notifications || []).filter(n => n.extra && (n.extra.bday || n.extra.month != null || n.extra.game || n.extra.quiz || n.extra.movies || n.extra.nye));
+    const pend = await ln.getPending(), ours = (pend.notifications || []).filter(n => n.extra && (n.extra.bday || n.extra.month != null || n.extra.game || n.extra.quiz || n.extra.movies || n.extra.nye || n.extra.ipl));
     if (ours.length) await ln.cancel({notifications: ours.map(n => ({id: n.id}))});
     const out = extraNotifs(Date.now());
     if (out.length) await ln.schedule({notifications: out});
@@ -4350,6 +4492,7 @@ function nOpen(ev) {
   if (x.game) { closeSheet(); return EB.open(); }
   if (x.quiz) return quizSheet(x.gid);
   if (x.movies) return releasesSheet();
+  if (x.ipl) return iplSheet();
   if (x.month != null && D.months[+x.month]) { closeSheet(); return setCur(+x.month, true); }
   if (x.bday && x.nick) { const p = bdayMembers().find(m => m.nick === x.nick) || personBy(x.nick); if (p) { closeSheet(); if (x.iso === TODAY || p.birthday === todayMMDD()) return takeover(p, true); if (p.mid && !isMe(p)) return wishSheet(p); return heroEntry(x.nick); } }
   if (x.iso && /^2027-\d\d-\d\d$/.test(x.iso)) { const mi = +x.iso.slice(5, 7) - 1; if (mi !== cur) setCur(mi, true); return dateSheet(x.iso); }
@@ -4361,6 +4504,7 @@ function nSample(k) {
     return p ? {title: `🎉 Happy birthday ${String(p.nick).toUpperCase()}! 🎂`, body: roastFor(p), extra: {bday: 1, nick: p.nick, iso: '2027-' + p.birthday}} : {title: '🎉 Happy birthday BANISA! 🎂', body: 'Cake fund ready cheyyandi. Roast loading… 🎤', extra: {}}; }
   if (k === 'month') { const mi = (cur + 1) % 12, m = D.months[mi]; return {title: `🗓️ ${m.name.en} 2027 is here · ${m.hero.season}`, body: m.hero.caption.teLatn, extra: {month: mi}}; }
   if (k === 'radar') { const r = radarReminders()[0]; return r ? {title: pick(RADAR[r.kind + 'T'], r.x.take), body: fill(pick(RADAR[r.kind + 'B'], r.x.take + r.kind), radarVars(r.x)), extra: {radar: 1, iso: r.x.take}} : {title: '🏖 Long weekend loading…', body: 'Okka PTO pettu, 4 rojulu free. Manager ki cousin pelli story ready.', extra: {}}; }
+  if (k === 'ipl') { const n = iplNotifs()[0]; return n ? {title: n.title, body: n.body, extra: {ipl: 1}} : {title: '🏏 SRH vs CSK in 1 hour', body: 'Pick your winner before the toss. 7:30 PM IST · 9:00 AM CT', extra: {ipl: 1}}; }
   if (k === 'game') return {title: '💣 Friday game night', body: 'Exploding Banisa room ready. Evaru Flop ni tappinchukuntaro chuddam 😈', extra: {game: 1}};
   const a = alList()[0]; return a ? {title: `${alPre(a.cat).emoji} ${alName(a)}`, body: alLine(a, TODAY), extra: {}} : {title: '💊 Vitamins', body: 'Hero entry ki muscles kavali. Tablet veskondi, interval lo samosa tarvata.', extra: {}};
 }
@@ -4380,9 +4524,9 @@ async function nTest(k) {
   await ln.schedule({notifications: [{id: 98, title: n.title, body: n.body, largeBody: n.body, schedule: {at: new Date(Date.now() + 5000)}, extra: n.extra, ...nOpts(k, false)}]});
   toast('Lock your phone. It rings in 5 seconds 🔔');
 }
-const NLIST = [['quiz', '🎯'], ['bday', '🎂'], ['movies', '🎟️'], ['card', '🎬'], ['month', '🗓️'], ['radar', '🏖'], ['game', '💣'], ['alarm', '⏰']];
+const NLIST = [['quiz', '🎯'], ['bday', '🎂'], ['movies', '🎟️'], ['ipl', '🏏'], ['card', '🎬'], ['month', '🗓️'], ['radar', '🏖'], ['game', '💣'], ['alarm', '⏰']];
 const nDesc = k => ({card: `At ${nice12(nCardAt())} on days with a meme card (about 2 a week).`, bday: 'A week before (9:03 AM), the night before (8:33 PM), midnight and the morning of (9:03 AM). Whistles and claps.', month: 'The 1st of every month at 9:03 AM: whose month it is.',
-  radar: '3 weeks and 1 week before a long-weekend deal, at 9:07 AM.', quiz: '12:30 PM: today’s question plus yesterday’s verdict (on card days it rides along with the morning card). 8 PM only if a 3+ day streak is about to break.', movies: 'Thursdays 7:03 PM: what releases this Friday. 8:03 AM on your hero’s release day.', game: 'Fridays at 8 PM: an Exploding Banisa room call. Off until you turn it on.', alarm: `${alList().filter(a => a.on).length} alarm${alList().filter(a => a.on).length === 1 ? '' : 's'} on. Each rings with a new roast.`})[k];
+  radar: '3 weeks and 1 week before a long-weekend deal, at 9:07 AM.', ipl: 'An hour before each of your IPL team\u2019s matches, once the schedule is out. Pick your team in IPL 2027.', quiz: '12:30 PM: today’s question plus yesterday’s verdict (on card days it rides along with the morning card). 8 PM only if a 3+ day streak is about to break.', movies: 'Thursdays 7:03 PM: what releases this Friday. 8:03 AM on your hero’s release day.', game: 'Fridays at 8 PM: an Exploding Banisa room call. Off until you turn it on.', alarm: `${alList().filter(a => a.on).length} alarm${alList().filter(a => a.on).length === 1 ? '' : 's'} on. Each rings with a new roast.`})[k];
 const nice12 = hm => { const [h, m] = hm.split(':').map(Number); return `${(h % 12) || 12}:${pad2(m)} ${h < 12 ? 'AM' : 'PM'}`; };
 async function notifSheet() {
   const ln = LN(); let perm = 'web', exact = true;
@@ -4399,8 +4543,8 @@ async function notifSheet() {
    ${ln ? '' : '<p class="sub">While GOLA is open in your browser, alarms still ring with sound.</p>'}`, '#111');
 }
 if (NATIVE) setTimeout(() => { radarSync(false); dailySync(); extraSync(); }, 3000);
-window.__gola = {ll: LLX, nye: {open: o => nyeStage(o), fw: () => (NYE.fw ? NYE.fw.count() : 0), card: () => nyeCanvas()}, extraNotifs, music: () => ({state: OM.state, loop: !!(OM.src && OM.src.loop), dur: OM.buf ? OM.buf.duration : 0, gain: OM.g ? OM.g.gain.value : 0}), push: {seal: o => wpSeal(o), plan: () => wpPlan(), sync: () => wpSync()}, uiSoundFor, notifSheet, closeSheet: () => closeSheet(), sfx: () => Object.keys(SFX),   // test hooks
-  gang: {nWeekly: () => nWeekly(), reactSet, reactsFor, quizOptions, quizWeek, quizPeople, quizWeekCanvas, quizVote, widgetSync, devId, gangNewCode, gangIdOf, gangKeyOf, gSeal, gOpen, gAdminNew, gSign, gVerify, gangsList, gangsSave, gState, gStateSave, gMerge, cardOf, gangPeople, people: () => people(), bdayMembers: () => bdayMembers(), GS, startGang, joinGang, gangLeave, gangRemove, mqtt: mqttConn, gangsSheet: n => gangsSheet(n), cdLabel, countdown: () => countdown(), wishSheet: n => wishSheet(n), bdayNotifs, extraSync: () => extraSync(), quizFor, quizVotes: (g, d) => quizVotes(g, d), quizSheet: g => quizSheet(g), quizStreak: () => quizStreak(), releasesSheet: () => releasesSheet(), renderNow: () => render()}};
+window.__gola = {ll: LLX, ipl: {data: () => IPL, load: () => iplLoad(), team: () => iplTeam(), setTeam: t => iplSetTeam(t), pick: (m, t) => iplPick(m, t), myPick: m => iplMine(m), picks: m => iplPicks(m), result: (m, w) => w === undefined ? (iplResOf(m) || {}).win || null : iplResSet(m, w), board: () => iplBoard(), sheet: () => iplSheet(), notifs: n => iplNotifs(n)}, nye: {open: o => nyeStage(o), fw: () => (NYE.fw ? NYE.fw.count() : 0), card: () => nyeCanvas()}, extraNotifs, music: () => ({state: OM.state, loop: !!(OM.src && OM.src.loop), dur: OM.buf ? OM.buf.duration : 0, gain: OM.g ? OM.g.gain.value : 0}), push: {seal: o => wpSeal(o), plan: () => wpPlan(), sync: () => wpSync()}, uiSoundFor, notifSheet, closeSheet: () => closeSheet(), sfx: () => Object.keys(SFX),   // test hooks
+  gang: {nWeekly: () => nWeekly(), reactSet, reactsFor, quizOptions, quizWeek, quizPeople, quizWeekCanvas, quizVote, widgetSync, devId, gangNewCode, gangIdOf, gangKeyOf, gSeal, gOpen, gAdminNew, gSign, gVerify, gangsList, gangsSave, gState, gStateSave, gMerge, cardOf, gangPeople, people: () => people(), bdayMembers: () => bdayMembers(), GS, startGang, joinGang, gangLeave, gangRemove, mqtt: mqttConn, gangsSheet: n => gangsSheet(n), cdLabel, countdown: () => countdown(), wishSheet: n => wishSheet(n), bdayNotifs, extraSync: () => extraSync(), quizFor, quizVotes: (g, d) => quizVotes(g, d), quizSheet: g => quizSheet(g), quizStreak: () => quizStreak(), releasesSheet: () => releasesSheet(), renderNow: () => render(), pub: (id, path, o) => GS.pub(id, path, o)}};
 if (NATIVE) setTimeout(async () => { const ln = LN(); if (!ln || store.get('nAsked', false) || document.querySelector('.sheet.on') || document.getElementById('intro') || document.getElementById('bdto')) return;
   try { if ((await ln.checkPermissions()).display === 'granted') return store.set('nAsked', true); } catch (e) { return; } store.set('nAsked', true); notifSheet(); }, 9000);
 
