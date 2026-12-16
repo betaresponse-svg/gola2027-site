@@ -3810,10 +3810,11 @@ function livingLogo(host, opt = {}) {
 }
 document.addEventListener('visibilitychange', () => LLX.list.forEach(i => (document.hidden ? i.stop() : i.wrap.getClientRects().length && i.start())));
 
-/* ---------- the opening's music (v34) ----------
-   An original loop (opening-loop.mp4, made by tools/opening_music.py) plays from "Tap to start the show" until the birthday
-   is submitted, then fades out. It also fades if the show closes another way. Only with sound on, and only after a tap. */
-const OPEN_MUSIC = 'opening-loop.mp4', OPEN_LOOP = 9.6;
+/* ---------- the opening's music (v34; v68: the gang's own composition) ----------
+   opening-intro.mp4, a friend's composition for GOLA (9.04 s, plus a short breath before it repeats), plays from "Tap to start
+   the show" until the birthday is submitted, then fades out. It also fades if the show closes another way. Only with sound on,
+   and only after a tap. (The v34 synthesized loop, tools/opening_music.py, is retired.) */
+const OPEN_MUSIC = 'opening-intro.mp4', OPEN_LOOP = 9.6;
 const OM = {state: 'idle', src: null, g: null, ab: null, buf: null, loading: null};
 const omPreload = () => OM.loading || (OM.loading = fetch(OPEN_MUSIC).then(r => (r.ok ? r.arrayBuffer() : null)).then(ab => (OM.ab = ab)).catch(() => null));
 async function omPlay() {
@@ -5885,14 +5886,20 @@ const EB = (() => {
     if (window.scrollX || document.body.scrollLeft || el.scrollLeft) { window.scrollTo(0, window.scrollY); document.body.scrollLeft = 0; el.scrollLeft = 0; }   // a sheet never leaves the game panned sideways
     const s = G && G.s;
     el.dataset.bg = BGS[bgNow()][0];
-    if (G0.help) return (root.innerHTML = top() + helpSheet());
-    if (!G && G0.intro != null) return (root.innerHTML = top() + intro());
-    if (!G) return (root.innerHTML = top() + menu());
-    if (G.mode === 'online' && !s) return (root.innerHTML = top() + lobby());
-    if (G.mode === 'pass' && G.setup) return (root.innerHTML = top() + passSetup());
-    root.innerHTML = top() + game();
+    if (G0.help) return put(top() + helpSheet());
+    if (!G && G0.intro != null) return put(top() + intro());
+    if (!G) return put(top() + menu());
+    if (G.mode === 'online' && !s) return put(top() + lobby());
+    if (G.mode === 'pass' && G.setup) return put(top() + passSetup());
+    put(top() + game());
     animateFx();
   }
+  // v68: rebuild the screen only when it would look different. Every heartbeat from every phone (and each relay delivers
+  // it again) used to rebuild the whole game: pictures re-decoded, animations restarted, the button under your finger
+  // replaced. That was the flicker and the lag. Same markup + same first node = nothing to do.
+  let putH = '', putN = null;
+  function put(h) { if (h === putH && root.firstElementChild && root.firstElementChild === putN) return; root.innerHTML = h; putH = h; putN = root.firstElementChild;
+    const now = Date.now(); root.querySelectorAll('.bar[data-until]').forEach(b => b.style.setProperty('--ms', Math.max(0, b.dataset.until - now) + 'ms')); }   // countdown bars: time left is set here, so the markup stays the same while they run
   const top = () => `<header class="eb-top"><b class="eb-logo">Exploding <span>Banisa</span></b>${G && G.code ? `<span class="eb-code">Room <b>${esc(G.code)}</b></span>` : ''}<span class="eb-tb"><button class="eb-q" data-ebbg aria-label="Change the theatre">🎨</button><button class="eb-q" data-ebsnd aria-pressed="${sfxOn}" aria-label="${sfxOn ? 'Mute sounds' : 'Turn sounds on'}">${sfxOn ? '🔊' : '🔇'}</button><button class="eb-q" data-ebhelp aria-label="All the cards and rules">?</button><button class="eb-x" data-ebx aria-label="Close">✕</button></span></header>`;
   // ---- first-time intro: 5 swipeable slides ----
   const SLIDES = [
@@ -6037,7 +6044,7 @@ const EB = (() => {
     const pend = s.pend ? (() => {
       const by = P(s, s.pend.by), cut = s.pend.nopes.length % 2 === 1, ln = lastNoper(s);
       const cutters = G.mode === 'pass' ? s.P.filter(p => (!p.out || zm) && p.pid !== ln) : (me && (!me.out || zm) && me.pid !== ln && me.h.includes('N') ? [me] : []);
-      return `<div class="eb-pend" data-pend="${s.pend.id}-${s.pend.nopes.length}"><div class="pc">${cardHTML(s.pend.c[0], {cls: 'xs'})}</div><div class="pt"><b>${by.pid === vp ? 'You play' : esc(by.name) + ' plays'} ${esc(C[s.pend.c[0]].n)}${s.pend.as ? ' as ' + esc(C[s.pend.as].n) : ''}${s.pend.c.length === 2 ? ' pair' : s.pend.c.length === 3 ? ' ×3' : ''}${s.pend.to ? ' on ' + esc(s.pend.to === vp ? 'YOU' : P(s, s.pend.to).name) : ''}${s.pend.want && C[s.pend.want] ? `, asking for ${esc(C[s.pend.want].n)}` : ''}</b>${cut ? '<span class="cutst">✂️ CUT! (cut it back to bring it back)</span>' : `<small>${esc(s.pend.c.length === 2 ? 'Pair: they pick one of the cards' : s.pend.c.length === 3 ? 'Three of a kind: get it if they have it' : JOB[s.pend.c[0]])}</small>`}</div><i class="bar" style="--ms:${Math.max(0, s.pend.until - Date.now())}ms"></i>
+      return `<div class="eb-pend" data-pend="${s.pend.id}-${s.pend.nopes.length}"><div class="pc">${cardHTML(s.pend.c[0], {cls: 'xs'})}</div><div class="pt"><b>${by.pid === vp ? 'You play' : esc(by.name) + ' plays'} ${esc(C[s.pend.c[0]].n)}${s.pend.as ? ' as ' + esc(C[s.pend.as].n) : ''}${s.pend.c.length === 2 ? ' pair' : s.pend.c.length === 3 ? ' ×3' : ''}${s.pend.to ? ' on ' + esc(s.pend.to === vp ? 'YOU' : P(s, s.pend.to).name) : ''}${s.pend.want && C[s.pend.want] ? `, asking for ${esc(C[s.pend.want].n)}` : ''}</b>${cut ? '<span class="cutst">✂️ CUT! (cut it back to bring it back)</span>' : `<small>${esc(s.pend.c.length === 2 ? 'Pair: they pick one of the cards' : s.pend.c.length === 3 ? 'Three of a kind: get it if they have it' : JOB[s.pend.c[0]])}</small>`}</div><i class="bar" data-until="${s.pend.until}"></i>
         ${cutters.length ? `<div class="eb-row eb-cuts">${cutters.map(p => `<button class="btn eb-cut" data-ebnope="${esc(p.pid)}">✂️ ${G.mode === 'pass' ? esc(p.name) + ': ' : ''}Cut!</button>`).join('')}</div>` : ''}</div>`;
     })() : '';
     // the fanned hand
@@ -6080,7 +6087,7 @@ const EB = (() => {
     const pk5 = s.peek && s.peek.cards.length > 3, pkAll = s.peek && s.peek.pid === '*', pkFromP = s.peek && s.peek.from && P(s, s.peek.from);
     const peek = s.peek && (s.peek.pid === vp || pkAll) && G.peekSeen !== s.peek.n ? `<div class="eb-over"><div class="eb-card"><h3>${pkAll ? '🎞️ Trailer: everyone sees the next 3 cards' : pkFromP ? `🗣️ ${esc(pkFromP.name)} gossiped the next 3 cards to you` : `👀 ${pk5 ? 'Preview' : 'Spoiler'}: the next ${s.peek.cards.length} cards`}</h3><p>The first one is what gets drawn next.</p><div class="eb-peekrow${pk5 ? ' five' : ''}">${[...s.peek.cards].map((c, i) => `<div><small>${['Next', '2nd', '3rd', '4th', '5th'][i]}</small>${cardHTML(c, {cls: (pk5 ? 'xs' : 'sm') + (BOMB(c) ? ' danger' : '')})}</div>`).join('')}</div>${BOMB(s.peek.cards[0]) ? `<p class="why">💣 ${C[s.peek.cards[0]].n} is next!${s.P[s.cur].pid === vp ? ' Dodge it before you draw.' : ''}</p>` : ''}<button class="btn dark" data-ebpeekok>${pkAll ? 'Got it' : 'Got it, keep it secret'}</button></div></div>` : '';
     // a card's question for me: Edit / Recut / Reshoot / Gossip (order), Comeback (keep or top), Retake (keep or next), Vindu / Chanda (give a card)
-    const chBar = ch ? `<i class="bar" style="--ms:${Math.max(0, ch.until - Date.now())}ms"></i>` : '';
+    const chBar = ch ? `<i class="bar" data-until="${ch.until}"></i>` : '';
     if (ch && ch.k === 'order' && G.ordFor !== ch.id) { G.ordFor = ch.id; G.ord = [...'0123456789'.slice(0, ch.n)]; G.ordSel = -1; }
     const chUI = !ch || !me || (me.out && !(zm && ch.rob)) || !chMine(s, vp) ? '' : ch.k === 'order' ? `<div class="eb-over eb-pick"><div class="eb-card"><h3>✂️ Put the next ${ch.n} cards in order</h3><p>Tap two cards to swap them. The left one gets drawn next.${ch.sh ? ` Then ${esc(s.P[nextIdx(s, idxOf(s, vp))].name)} sees them too.` : ''}</p><div class="eb-peekrow eb-ord${ch.n > 3 ? ' five' : ''}">${G.ord.map((o, i) => `<button class="eb-bk${G.ordSel === i ? ' on' : ''}" data-ebord="${i}"><small>${['Next', '2nd', '3rd', '4th', '5th'][i]}</small>${cardHTML(s.deck[+o], {cls: (ch.n > 3 ? 'xs' : 'sm') + (BOMB(s.deck[+o]) ? ' danger' : '')})}</button>`).join('')}</div><button class="btn dark eb-wide" data-eborder>Done</button>${chBar}</div></div>`
       : ch.k === 'hv' ? `<div class="eb-over eb-pick"><div class="eb-card"><h3>💥 Pralayam!</h3><p>You and ${esc((P(s, ch.a) || {}).name || '')} each get one card, face down: the <b>Hero</b> or the <b>Villain</b>. Keep yours, or swap?</p><div class="eb-backs">${[0, 1].map(i => `<div class="eb-bk" style="--i:${i}">${back()}</div>`).join('')}</div>${me.h.includes('D') ? '<p class="dim">You have a PR, so the Villain can’t knock you out.</p>' : '<p class="why">💣 No PR: the Villain would knock you out.</p>'}<div class="eb-row"><button class="btn dark" data-ebkeep="1">Keep mine</button><button class="btn" data-ebkeep="0">🔁 Swap</button></div>${chBar}</div></div>`
