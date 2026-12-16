@@ -966,6 +966,16 @@ html.print .grid .tile,html.print .grid .tile .tart,html.print .mfigs,html.print
 #eb[data-bg=rachabanda]{background-image:linear-gradient(#0B071480,#0B07144d 38%,#0B071459 70%,#0B071488),url(art/ebbg-rachabanda.webp)}
 #eb[data-bg=pelli]{background-image:linear-gradient(#0B071480,#0B07144d 38%,#0B071459 70%,#0B071488),url(art/ebbg-pelli.webp)}
 #eb[data-bg=station]{background-image:linear-gradient(#0B071480,#0B07144d 38%,#0B071459 70%,#0B071488),url(art/ebbg-station.webp)}
+/* v78: seven more painted tables; the daytime ones get a slightly darker wash so white text stays readable */
+#eb[data-bg=rachabanda2],#eb[data-bg=boat2],#eb[data-bg=dhaba2],#eb[data-bg=pelli2],#eb[data-bg=beach],#eb[data-bg=set],#eb[data-bg=terrace]{background-position:center;background-size:cover;background-repeat:no-repeat;background-color:#1B1020}
+#eb[data-bg=rachabanda2]::before,#eb[data-bg=boat2]::before,#eb[data-bg=dhaba2]::before,#eb[data-bg=pelli2]::before,#eb[data-bg=beach]::before,#eb[data-bg=set]::before,#eb[data-bg=terrace]::before{display:none}
+#eb[data-bg=rachabanda2]{background-image:linear-gradient(#0B071499,#0B071466 38%,#0B071485 62%,#0B0714b8),url(art/ebbg-rachabanda2.webp)}
+#eb[data-bg=boat2]{background-image:linear-gradient(#0B071499,#0B071466 38%,#0B071485 62%,#0B0714b8),url(art/ebbg-boat2.webp)}
+#eb[data-bg=dhaba2]{background-image:linear-gradient(#0B071499,#0B071466 38%,#0B071485 62%,#0B0714b8),url(art/ebbg-dhaba2.webp)}
+#eb[data-bg=pelli2]{background-image:linear-gradient(#0B071499,#0B071466 38%,#0B071485 62%,#0B0714b8),url(art/ebbg-pelli2.webp)}
+#eb[data-bg=beach]{background-image:linear-gradient(#0B071499,#0B071466 38%,#0B071485 62%,#0B0714b8),url(art/ebbg-beach.webp)}
+#eb[data-bg=set]{background-image:linear-gradient(#0B071499,#0B071466 38%,#0B071485 62%,#0B0714b8),url(art/ebbg-set.webp)}
+#eb[data-bg=terrace]{background-image:linear-gradient(#0B071499,#0B071466 38%,#0B071485 62%,#0B0714b8),url(art/ebbg-terrace.webp)}
 #eb[data-bg=hall]{background:var(--grain) 0 0/220px 220px,radial-gradient(70% 20% at 50% 0,#FFD9705c,transparent 70%),radial-gradient(circle at 20px -8px,#9E1F2B 0 22px,#C8962E 23px 25px,transparent 26px) 0 0/40px 32px repeat-x,repeating-linear-gradient(90deg,#4A0A12 0 8px,#8E1B25 8px 20px,#6B111B 20px 28px) 0 0/12% 100% no-repeat,repeating-linear-gradient(90deg,#6B111B 0 8px,#8E1B25 8px 20px,#4A0A12 20px 28px) 100% 0/12% 100% no-repeat,radial-gradient(90% 70% at 50% 45%,#3B0C16,#12050A 85%)}
 #eb[data-bg=night]{background:var(--grain) 0 0/220px 220px,radial-gradient(circle at 91% 40%,#FFF6D5 0 18px,#FFF6D533 20px,transparent 52px),linear-gradient(#070B2A,#16124A 55%,#2A0F3D)}
 #eb[data-bg=night]::before{background:radial-gradient(1.6px 1.6px at 13px 17px,#fff,transparent) 0 0/89px 71px,radial-gradient(1.2px 1.2px at 51px 43px,#ffffffc0,transparent) 0 0/67px 59px,radial-gradient(1px 1px at 30px 8px,#ffffffa0,transparent) 0 0/43px 53px;opacity:.9;animation:ebtw 3s ease-in-out infinite alternate}
@@ -2820,7 +2830,9 @@ async function alNativeTest(id) {
 async function shareCard(iso) {
   const slow = setTimeout(() => toast('Card ready avuthondi…', 3000), 600);   // a big card can take a few seconds on an old phone
   try {
-    const img = new Image(); img.src = D.art.base + 'cardc-' + iso + D.art.ext; await img.decode();
+    // the share card (drawing + caption strip); if it can't load (the Claude page leaves these out to stay under its file limit), the drawing itself
+    const load = async k => { const im = new Image(); im.src = D.art.base + k + D.art.ext; await im.decode(); return im; }, e = cardFor(iso);
+    let img; try { img = await load('cardc-' + iso); } catch (x) { img = await load(artOK('cardl-' + iso) ? 'cardl-' + iso : cutKey(iso) || (e && e.callout.artKey) || 'card-' + iso); }
     const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
     const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0);
     const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.9)), name = `GOLA-${iso}.jpg`, file = new File([blob], name, {type: 'image/jpeg'});
@@ -5192,7 +5204,8 @@ const EB = (() => {
   }
   // theatres: one per game, picked from the game seed so every phone shows the same one
   const BGS = [['classic', '💜 Classic night show'], ['hall', '🎭 Single screen'], ['night', '🌙 1 AM benefit show'], ['tent', '🎪 Touring tent'], ['plex', '🍿 Multiplex'], ['fest', '🌼 Festival release'], ['rain', '🌧️ Rainy matinee'],
-    ['talkies', '🎬 Banisa Talkies'], ['irani', '☕ Irani cafe adda'], ['jatara', '🎆 Jatara stage'], ['dhaba', '🚚 Highway dhaba'], ['boat', '⛵ Godavari boat'], ['rachabanda', '🌳 Rachabanda adda'], ['pelli', '💐 Pelli adda'], ['station', '🚂 Railway platform']];   // v73: the last 8 are the artist's painted tables
+    ['talkies', '🎬 Banisa Talkies'], ['irani', '☕ Irani cafe adda'], ['jatara', '🎆 Jatara stage'], ['dhaba', '🚚 Highway dhaba'], ['boat', '⛵ Godavari boat'], ['rachabanda', '🌳 Rachabanda adda'], ['pelli', '💐 Pelli adda'], ['station', '🚂 Railway platform'],
+    ['rachabanda2', '🌳 Rachabanda, morning'], ['boat2', '⛵ Godavari boat, morning'], ['dhaba2', '🚚 Highway dhaba, afternoon'], ['pelli2', '💐 Pelli adda, daytime'], ['beach', '🏖️ Vizag beach adda'], ['set', '🎥 Tollywood set'], ['terrace', '🪁 Terrace adda']];   // v73: 7-14 are the artist's painted tables; v78 adds 15-21 (day versions and three new places)
   const SAY = {
     war: ['GODAVA! Mee hero poster kanna maa cut-out double size!', 'Trending lo maa hashtag eh number one, mama.', 'Rendu turns aadu ra. Fan war ante ide.'],
     nope: ['CENSOR CUT! Ee scene release avvadhu.', 'Board ki kuda maa hero ante bhayam.', 'Cut! Re-shoot cheyyi.'],
@@ -6171,8 +6184,11 @@ const EB = (() => {
   const chMine = (s, vp) => { const ch = s.ch; return !!ch && (ch.q ? ch.q[0] === vp : ch.wait ? ch.wait.includes(vp) && !(vp in ch.got) : ch.by === vp); };
   const RX = ['😂', '🔥', '🫡', '💀', 'Thaggedhe le!', 'Mind block!', 'Jai Balayya!', 'Ayyo!', 'Super!', 'Arey!', 'Mass entry!', 'Treat!'];
   // v76: the artist's four stickers are reactions 8-11. They pop big over the table for everyone; an older phone ignores the number it doesn't know
-  const STK = {8: 'eb-stk-super', 9: 'eb-stk-arey', 10: 'eb-stk-mass', 11: 'eb-stk-treat'}, stkSrc = k => STK[k] && artOK(STK[k]) ? 'art/' + STK[k] + '.webp' : '';
-  const rxIn = k => stkSrc(k) ? `<img src="${stkSrc(k)}" alt="${esc(RX[k])}">` : esc(RX[k]);
+  const STK = {8: 'eb-stk-super', 9: 'eb-stk-arey', 10: 'eb-stk-mass', 11: 'eb-stk-treat'};
+  // a sticker shows the sender's own banisa: the girl for a women's look, else the boy (eb-stk-<name>-boy) once his drawing is in
+  const stkSrc = (k, p) => { if (!STK[k]) return ''; const b = STK[k] + '-boy', f = p && !isHer(p) && artOK(b) ? b : artOK(STK[k]) ? STK[k] : artOK(b) ? b : ''; return f ? 'art/' + f + '.webp' : ''; };
+  const rxIn = (k, p) => stkSrc(k, p) ? `<img src="${stkSrc(k, p)}" alt="${esc(RX[k])}">` : esc(RX[k]);
+  const rxWho = pid => (G && G.s && P(G.s, pid)) || (pid === myPid ? {av: myAv()} : null);
   // the artist's drawings (Part 4): art/ebc-<name>.webp, listed in D.art.available by tools/add_eb_art.py. A card shows its drawing only once
   // the picture has loaded (ARTOK), so a slow or missing file leaves the icon card, never an empty frame. Tiny (xs) cards always stay icons.
   const ARTK = c => 'ebc-' + (C[c] || C.B).n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -6180,7 +6196,7 @@ const EB = (() => {
   const XA = {yt: 'eb-yourturn', win: 'eb-winner', out: 'eb-out', ivl: 'eb-interval', wait: 'eb-waiting', sv: 'eb-survive'}, XOK = {};
   // v76: girl banisas (artist brief, round 3). A player whose look is a women's look (long hair styles or a bindi) gets the girl
   // version of Your turn, Winner and Out once those drawings are in; six deck cards also come in a girl version, dealt to every other slot.
-  const XG = {yt: 'eb-yourturn-girl', win: 'eb-winner-girl', win2: 'eb-trophy-girl', out: 'eb-out-girl', sv: 'eb-survive-girl'}, GIRLOK = new Set();
+  const XG = {yt: 'eb-yourturn-girl', win: 'eb-winner-girl', win2: 'eb-trophy-girl', out: 'eb-out-girl', sv: 'eb-survive-girl', ivl: 'eb-interval-girl', wait: 'eb-waiting-girl'}, GIRLOK = new Set();
   const isHer = p => { const a = avParse(avOK(p && p.av) || ''); return a[1] >= 6 || a[6] > 0; };
   const xa = (k, p, n) => (p && isHer(p) && ((k === 'win' && (n | 0) % 2 && XOK.win2G) || XOK[k + 'G'])) || XOK[k];   // n: the shared win-line number, so every phone shows the same winner drawing   // moment drawings: your turn, the winner, blown up, interval, waiting room, survived a Flop
   const artLater = () => { clearTimeout(artT); artT = setTimeout(() => { if (el && el.classList.contains('on')) paint(); }, 80); };
@@ -6379,7 +6395,7 @@ const EB = (() => {
   function lobby() {
     const seats = G.seats || [], link = roomLink(G.code);
     const share = `🎬💣 Exploding Banisa! Join my room ${G.code}${link ? ': ' + link : ' (Open GOLA → Games → Exploding Banisa → Join)'}`;
-    return `<main class="eb-menu"><section class="eb-box eb-lobby">${XOK.wait ? `<img class="waitart" src="${XOK.wait}" alt="">` : ''}<h3>${G.host ? 'Your room' : 'Joining room'}</h3>
+    return `<main class="eb-menu"><section class="eb-box eb-lobby">${(w => w ? `<img class="waitart" src="${w}" alt="">` : '')(xa('wait', {av: myAv()}))}<h3>${G.host ? 'Your room' : 'Joining room'}</h3>
       <div class="eb-bigcode">${esc(G.code)}</div>${G.netFail ? '' : `<p class="eb-lab">Deck</p>${deckPick(G.host ? (G.dk || myDeck()) : (G.dk || 'classic'), G.host)}`}
       ${G.status ? `<p class="eb-warn">${esc(G.status)}</p>` : ''}${G.netFail && inClaude() ? `<a class="btn dark eb-wide" href="${WEB}#banisa-${esc(String(G.code || '').toLowerCase())}" target="_blank" rel="noopener">Open this room on the GOLA web link ↗</a>` : ''}
       ${G.netFail ? '' : `<ol class="eb-seats">${seats.map(x => `<li>${avHTML(x)}<span>${esc(x.name)}${x.bot ? ' 🤖' : ''}${x.pid === myPid && x.name !== 'You' ? ' <em>you</em>' : ''}${fanTitle(x.hero) ? `<br><small>${esc(fanTitle(x.hero))}</small>` : ''}</span></li>`).join('') || '<li class="dim">Waiting for the host…</li>'}</ol>`}
@@ -6496,7 +6512,7 @@ const EB = (() => {
         <div class="eb-disc">${tc ? cardHTML(tc, {cls: 'sm'}) : '<div class="ebk empty">discard</div>'}</div>${s.hv != null ? (() => { const hp = s.P.find(q => q.h.includes('o')); return `<div class="eb-hvs" aria-label="Beside the deck">${s.hv.includes('o') ? cardHTML('o', {cls: 'xs'}) : `<span class="hvw" title="Holds the Hero">🦸 ${esc(hp ? (hp.pid === vp ? 'You' : hp.name.replace(/ Banisa$/, '')) : '…')}</span>`}${s.hv.includes('x') ? cardHTML('x', {cls: 'xs'}) : '<span class="hvw">😈 …</span>'}</div>`; })() : ''}</section>
       ${side ? `<div class="eb-side r">${right.map(seat).join('')}</div>` : ''}</section>
       ${gone}<p class="eb-log" aria-live="polite">${esc(s.log[s.log.length - 1] || '')}${timer}</p>
-      <div class="eb-rx">${RX.map((r, k) => STK[k] && !stkSrc(k) ? '' : `<button data-ebrx="${k}"${stkSrc(k) ? ' class="stk"' : ''} aria-label="React ${esc(r)}">${rxIn(k)}</button>`).join('')}</div>
+      <div class="eb-rx">${RX.map((r, k) => STK[k] && !stkSrc(k, {av: myAv()}) ? '' : `<button data-ebrx="${k}"${STK[k] ? ' class="stk"' : ''} aria-label="React ${esc(r)}">${rxIn(k, {av: myAv()})}</button>`).join('')}</div>
       <div class="eb-me${turnMine ? ' mine' : s.ph === 'play' && me && !me.out ? ' wait' : ''}">${me ? avHTML(me) : ''}<b>${esc(me ? me.name : '')}</b>${me && !me.out ? `<small>${turnMine ? `<span class="yt">▶ YOUR TURN${s.turns > 1 ? ` ×${s.turns}` : ''}</span> · ${me.bl ? '🧿 blind: tap a card to play it' : 'play cards, then draw'}` : `${s.ph === 'play' ? `⏳ Waiting for ${esc(curP.name.replace(/ Banisa$/, ''))} · ` : ''}${me.bl ? '🧿 blind' : me.h.length + (me.h.length === 1 ? ' card' : ' cards')}`}</small>${meMarks(s, me)}` : ''}${rxSpan(vp)}</div>
       <section class="eb-fan" data-n="${me ? me.h.length : 0}">${fan}</section><div class="eb-bar">${bar}</div>${peek}${jt}${dfz}${pickUI}${chUI}${heroUI}${askUI}${over}</main>`;
   }
@@ -6650,7 +6666,7 @@ const EB = (() => {
     if (!f || f.n === G.seenFx) return;
     const first = G.seenFx == null, prevTurn = G.turnSeen; G.seenFx = f.n; G.turnSeen = s.P[s.cur].pid + ':' + s.ver; if (first) { G.ivlSeen = s.ivl ? s.g0 + ':' + s.ivl : null; return; }
     const box = fxNode; const who = f.pid && P(s, f.pid), nm = who ? who.name : '', vp = viewer();
-    if (s.ivl && G.ivlSeen !== s.g0 + ':' + s.ivl) { G.ivlSeen = s.g0 + ':' + s.ivl; const g0 = s.g0; setTimeout(() => { if (!G || !G.s || G.s.g0 !== g0 || G.s.ph !== 'play') return; au('interval'); fxShow('ivl', `${XOK.ivl ? `<img class="ivlart" src="${XOK.ivl}" alt="">` : ''}<b class="stamp">INTERVAL 🍿</b><p>Half the deck is gone. Samosa break, then the second half gets worse.</p>`, XOK.ivl ? 2400 : 2000); }, f.k === 'boom' || f.k === 'defuse' ? 2700 : 1100); }
+    if (s.ivl && G.ivlSeen !== s.g0 + ':' + s.ivl) { G.ivlSeen = s.g0 + ':' + s.ivl; const g0 = s.g0; setTimeout(() => { if (!G || !G.s || G.s.g0 !== g0 || G.s.ph !== 'play') return; au('interval'); fxShow('ivl', `${(v => v ? `<img class="ivlart" src="${v}" alt="">` : '')(xa('ivl', G.s.P.find(p => p.pid === G.me) || {av: myAv()}))}<b class="stamp">INTERVAL 🍿</b><p>Half the deck is gone. Samosa break, then the second half gets worse.</p>`, XOK.ivl ? 2400 : 2000); }, f.k === 'boom' || f.k === 'defuse' ? 2700 : 1100); }
     const deck = el.querySelector('.eb-deck'), disc = el.querySelector('.eb-disc');
     const show = fxShow;
     const bub = k => who && who.bot ? `<p class="eb-say">${esc(nm)}: “${esc(say(k, f.n))}”</p>` : '';
@@ -6684,13 +6700,13 @@ const EB = (() => {
     const nowTurn = s.P[s.cur].pid;
   }
   // reactions: shown as a bubble on the sender's chip; sent to the room through presence
-  const rxSpan = pid => { const r = G && G.rxShow && G.rxShow[pid], on = r && r.until > Date.now(); return `<span class="rxb${on ? ' on' : ''}${on && stkSrc(r.k) ? ' stk' : ''}" data-rxfor="${esc(pid)}">${on ? rxIn(r.k) : ''}</span>`; };
+  const rxSpan = pid => { const r = G && G.rxShow && G.rxShow[pid], on = r && r.until > Date.now(); return `<span class="rxb${on ? ' on' : ''}${on && stkSrc(r.k, rxWho(pid)) ? ' stk' : ''}" data-rxfor="${esc(pid)}">${on ? rxIn(r.k, rxWho(pid)) : ''}</span>`; };
   function showRx(pid, k) {
     if (!G || RX[k] == null) return; G.rxShow = G.rxShow || {}; G.rxShow[pid] = {k, until: Date.now() + 1800}; au('pop');
-    const big = stkSrc(k); if (big && animNode) { animNode.querySelectorAll('.eb-stk').forEach(x => x.remove()); const who = G.s && P(G.s, pid), z = document.createElement('div'); z.className = 'eb-stk';
+    const big = stkSrc(k, rxWho(pid)); if (big && animNode) { animNode.querySelectorAll('.eb-stk').forEach(x => x.remove()); const who = G.s && P(G.s, pid), z = document.createElement('div'); z.className = 'eb-stk';
       z.innerHTML = `<img src="${big}" alt=""><small>${esc(who ? who.name : '')}</small>`; animNode.appendChild(z); setTimeout(() => z.remove(), 1750); }
     const b = el && el.querySelector(`.rxb[data-rxfor="${CSS.escape(pid)}"]`); if (!b) return;
-    b.innerHTML = rxIn(k); b.classList.toggle('stk', !!big); b.classList.remove('on', 'pop'); void b.offsetWidth; b.classList.add('on', 'pop');
+    b.innerHTML = rxIn(k, rxWho(pid)); b.classList.toggle('stk', !!big); b.classList.remove('on', 'pop'); void b.offsetWidth; b.classList.add('on', 'pop');
     clearTimeout(showRx[pid]); showRx[pid] = setTimeout(() => { if (G && G.rxShow && G.rxShow[pid] && G.rxShow[pid].until <= Date.now() + 50) b.classList.remove('on'); }, 1820);
   }
   // ---- drag to play ----
@@ -6819,7 +6835,7 @@ const EB = (() => {
     if (d.ebplace) { const v = d.ebplace === 'slider' ? +(el.querySelector('#ebpos') || {}).value || 0 : +d.ebplace; G.pos = 0; return act({t: 'place', pos: v}); }
   }
   document.addEventListener('input', e => { if (e.target && e.target.id === 'ebpos' && G && G.s) { G.pos = +e.target.value; const l = el && el.querySelector('#ebposl'); if (l) l.textContent = posLabel(G.pos, G.s.deck.length); } });
-  return {open, join: code => { open(); return online(code, false); }, icon: k => k === 'bomb' ? FLAT.B : ICON(k), _t: {heroPics: m => Object.assign(HERO_PICS, m), avRand, avRandF, avatarSVG, BOTS, xa, isHer, ARTK, newGame, apply, tick, bot, C, DECKS, deckCount, can, cue, g: () => G, paint: () => paint(), art: () => D && D.art ? D.art.available : null, FUN, au, POWER, FANS, WINS, FLOPS, winPick, winLine}};
+  return {open, join: code => { open(); return online(code, false); }, icon: k => k === 'bomb' ? FLAT.B : ICON(k), _t: {heroPics: m => Object.assign(HERO_PICS, m), avRand, avRandF, avatarSVG, BOTS, xa, isHer, ARTK, showRx, newGame, apply, tick, bot, C, DECKS, deckCount, can, cue, g: () => G, paint: () => paint(), art: () => D && D.art ? D.art.available : null, FUN, au, POWER, FANS, WINS, FLOPS, winPick, winLine}};
 })();
 window.__eb = EB._t;
 
