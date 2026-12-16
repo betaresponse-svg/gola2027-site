@@ -1465,13 +1465,13 @@ function cleanCard(o) {
   const c = {v: 1, id: o.id, updated: +o.updated || 0, nick: String(o.nick).slice(0, 20), birthday: o.birthday};
   for (const [k, n] of Object.entries(CARD_LEN)) if (k !== 'nick' && typeof o[k] === 'string' && o[k].trim()) c[k] = o[k].slice(0, n);
   if (Array.isArray(o.vibes)) c.vibes = o.vibes.filter(v => typeof v === 'string').slice(0, 2).map(v => v.slice(0, 20));
-  const lv = Math.round(+o.level); if (lv >= 1 && lv <= 5) c.level = lv; if (/^\d{6}$/.test(String(o.av || ''))) c.av = String(o.av);
+  const lv = Math.round(+o.level); if (lv >= 1 && lv <= 5) c.level = lv; if (/^\d{6}(\d\d)?$/.test(String(o.av || ''))) c.av = String(o.av);
   if (IPL_T[o.ipl]) c.ipl = o.ipl;
   return c;
 }
 // What the gang sees of you: never your pet peeve or "off-limits".
 const CARD_KEYS = ['nick', 'alias', 'birthday', 'based', 'hero', 'vibes', 'film', 'dialogue', 'comfort', 'move', 'level'];
-const cardOf = me => { const c = {v: 1, id: devId(), updated: Date.now()}; for (const k of CARD_KEYS) if (me && me[k] != null && me[k] !== '') c[k] = me[k]; const av = store.get('eb:av', ''); if (/^\d{6}$/.test(String(av))) c.av = String(av); const it = store.get('ipl:team', ''); if (IPL_T[it]) c.ipl = it; return c; };
+const cardOf = me => { const c = {v: 1, id: devId(), updated: Date.now()}; for (const k of CARD_KEYS) if (me && me[k] != null && me[k] !== '') c[k] = me[k]; const av = store.get('eb:av', ''); if (/^\d{6}(\d\d)?$/.test(String(av))) c.av = String(av); const it = store.get('ipl:team', ''); if (IPL_T[it]) c.ipl = it; return c; };
 const pKey = p => String(p.nick || '').toLowerCase() + '|' + (p.birthday || '');
 // Everyone in every gang you're in, once each (same nick + birthday = same person), without you.
 function gangPeople() {
@@ -2585,8 +2585,8 @@ function castSheet() {
       <select name="bm" aria-label="Birth month"><option value="">Month</option>${Array.from({length: 12}, (_, i) => `<option value="${pad(i + 1)}"${bm === pad(i + 1) ? ' selected' : ''}>${new Date(2027, i, 1).toLocaleDateString('en-US', {month: 'long'})}</option>`).join('')}</select>
       <select name="bd" aria-label="Birth day"><option value="">Day</option>${Array.from({length: 31}, (_, i) => `<option value="${pad(i + 1)}"${bd === pad(i + 1) ? ' selected' : ''}>${i + 1}</option>`).join('')}</select></div></fieldset>
     <fieldset class="fld"><legend>Where are you based?</legend><div class="chips">${C.based.map(x => chip('radio', 'based', x, x, me.based === x)).join('')}</div></fieldset>
-    <fieldset class="fld"><legend>Your TFI hero *</legend><div class="chips">${C.heroes.map(x => chip('radio', 'hero', x, x, me.hero === x)).join('')}</div>
-      <input name="heroOther" maxlength="30" placeholder="Or type another hero" aria-label="Another hero" value="${esc(me.hero && !C.heroes.includes(me.hero) ? me.hero : '')}"></fieldset>
+    <fieldset class="fld"><legend>Your TFI hero or heroine *</legend><div class="chips">${C.heroes.map(x => chip('radio', 'hero', x, x, me.hero === x)).join('')}</div>
+      <input name="heroOther" maxlength="30" placeholder="Or type another star" aria-label="Another hero or heroine" value="${esc(me.hero && !C.heroes.includes(me.hero) ? me.hero : '')}"></fieldset>
     <details class="more"${['alias', 'film', 'dialogue', 'comfort', 'peeve', 'move'].some(k => me[k]) || (me.vibes || []).length ? ' open' : ''}><summary>✨ Make it personal <span class="sub">optional · sharper roasts and birthday packs</span></summary>
     <label class="fld">Alias (optional)<input name="alias" maxlength="20" placeholder="like Ravi alias Rocket" value="${v('alias')}"></label>
     <fieldset class="fld"><legend>Your movie vibe <span class="sub">up to 2</span></legend><div class="chips">${C.vibes.map(x => chip('checkbox', 'vibe', x, x, (me.vibes || []).includes(x))).join('')}</div></fieldset>
@@ -4194,7 +4194,8 @@ Object.assign(SFX, {
     n.connect(f).connect(ng).connect(a.destination); n.start(t); }
 });
 const FANDOM = {'Prabhas': 'Darling', 'Allu Arjun': 'Icon Star', 'Mahesh Babu': 'Superstar', 'Pawan Kalyan': 'Power Star', 'Jr NTR': 'Young Tiger', 'NTR': 'Young Tiger',
-  'Chiranjeevi': 'Megastar', 'Balakrishna': 'Balayya', 'Ram Charan': 'Mega Power Star', 'Nani': 'Natural Star', 'Vijay Deverakonda': 'Rowdy', 'Ravi Teja': 'Mass Maharaja', 'Nagarjuna': 'King'};
+  'Chiranjeevi': 'Megastar', 'Balakrishna': 'Balayya', 'Ram Charan': 'Mega Power Star', 'Nani': 'Natural Star', 'Vijay Deverakonda': 'Rowdy', 'Ravi Teja': 'Mass Maharaja', 'Nagarjuna': 'King',
+  'Rashmika': 'National Crush', 'Nayanthara': 'Lady Superstar', 'Anushka': 'Sweety', 'Samantha': 'Sam', 'Sai Pallavi': 'Bhanumathi', 'Keerthy Suresh': 'Mahanati', 'Sreeleela': 'Dhamaka', 'Vijayashanti': 'Lady Amitabh'};
 
 /* ---------- canvas kit ---------- */
 const loadImg = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
@@ -5082,15 +5083,22 @@ const EB = (() => {
   };
   const VAL = {B: -1, x: -1, D: 10, z: 10, o: 9, s: 8, a: 5, h: 6, j: 4, f: 3, r: 3, N: 7, H: 7, A: 6, S: 6, t: 6, L: 6, E: 6, G: 6, e: 6, Z: 6, T: 5, P: 5, U: 5, Q: 5, X: 5, C: 5, Y: 5, O: 5, g: 5, R: 4, F: 4, K: 4, V: 4, W: 4, m: 4, k: 3, d: 3, b: 3, J: 3, v: 2, c: 2, 1: 2, 2: 2, 3: 2, 4: 2, 5: 2};
   const ORDER = 'DzosNAhaSHtQUXLCYMWTPVEGeORgjFfrKkdmZbvcJ12345xB', WIN = 4000, TURN_MS = 45000, PICK_MS = 15000, MAXP = 10;
-  const BOTS = [['Darling', 'Prabhas'], ['Icon Star', 'Allu Arjun'], ['Superstar', 'Mahesh Babu'], ['Power Star', 'Pawan Kalyan'], ['Young Tiger', 'Jr NTR'], ['Megastar', 'Chiranjeevi'], ['Balayya', 'Balakrishna'], ['Mass Maharaja', 'Ravi Teja'], ['Mega Power Star', 'Ram Charan'], ['Natural Star', 'Nani'], ['Rowdy', 'Vijay Deverakonda'], ['King', 'Nagarjuna']];
+  // v75: heroes and heroine fans take turns, so tables are never all men
+  const BOTS = [['Darling', 'Prabhas'], ['National Crush', 'Rashmika'], ['Icon Star', 'Allu Arjun'], ['Lady Superstar', 'Nayanthara'], ['Superstar', 'Mahesh Babu'], ['Sweety', 'Anushka'], ['Power Star', 'Pawan Kalyan'], ['Sam', 'Samantha'], ['Young Tiger', 'Jr NTR'], ['Bhanumathi', 'Sai Pallavi'], ['Megastar', 'Chiranjeevi'], ['Mahanati', 'Keerthy Suresh'], ['Balayya', 'Balakrishna'], ['Dhamaka', 'Sreeleela'], ['Mass Maharaja', 'Ravi Teja'], ['Lady Amitabh', 'Vijayashanti'], ['Mega Power Star', 'Ram Charan'], ['Natural Star', 'Nani'], ['Rowdy', 'Vijay Deverakonda'], ['King', 'Nagarjuna']];
+  const HEROINES = new Set(['Rashmika', 'Nayanthara', 'Anushka', 'Samantha', 'Sai Pallavi', 'Keerthy Suresh', 'Sreeleela', 'Vijayashanti']);
   // ---- your banisa: an original caricature built from parts. Only this short code travels, never a photo. ----
-  const SKIN = ['#F2C9A0', '#D9A06F', '#B97A4B', '#8A5532'], SHIRT = ['#FFD23F', '#E5322D', '#13A8B8', '#7C3AED', '#16A34A', '#FF7A1A', '#2563EB', '#F4F1EA'];
+  const SKIN = ['#F2C9A0', '#D9A06F', '#B97A4B', '#8A5532'], SHIRT = ['#FFD23F', '#E5322D', '#13A8B8', '#7C3AED', '#16A34A', '#FF7A1A', '#2563EB', '#F4F1EA', '#DB2777', '#9D174D'];
   // fan clubs: name shown as the club title only (no star photos), one colour each
   const FANS = [['Prabhas', 'Darling', '#E0368C'], ['Allu Arjun', 'Icon Star', '#E5322D'], ['Mahesh Babu', 'Superstar', '#2563EB'], ['Pawan Kalyan', 'Power Star', '#FFC21A'], ['Jr NTR', 'Young Tiger', '#16A34A'], ['Chiranjeevi', 'Megastar', '#FF7A1A'],
-    ['Balakrishna', 'Balayya', '#B91C1C'], ['Ravi Teja', 'Mass Maharaja', '#7C3AED'], ['Ram Charan', 'Mega Power Star', '#13A8B8'], ['Nani', 'Natural Star', '#84CC16'], ['Vijay Deverakonda', 'Rowdy', '#F4F1EA'], ['Nagarjuna', 'King', '#9CA3AF']];   // v70: King joins at the end, so older indices stay
-  const AVP = [['Skin', 4], ['Hair', 6], ['Mustache', 4], ['Beard', 3], ['Glasses', 3], ['Shirt', 8]];
+    ['Balakrishna', 'Balayya', '#B91C1C'], ['Ravi Teja', 'Mass Maharaja', '#7C3AED'], ['Ram Charan', 'Mega Power Star', '#13A8B8'], ['Nani', 'Natural Star', '#84CC16'], ['Vijay Deverakonda', 'Rowdy', '#F4F1EA'], ['Nagarjuna', 'King', '#9CA3AF'],   // v70: King joins at the end, so older indices stay
+    ['Rashmika', 'National Crush', '#FB7185'], ['Nayanthara', 'Lady Superstar', '#A21CAF'], ['Anushka', 'Sweety', '#B45309'], ['Samantha', 'Sam', '#0EA5E9'], ['Sai Pallavi', 'Bhanumathi', '#059669'], ['Keerthy Suresh', 'Mahanati', '#CA8A04'], ['Sreeleela', 'Dhamaka', '#0F766E'], ['Vijayashanti', 'Lady Amitabh', '#9F1239']];   // v75: the heroines, after the heroes
+  // v75: women's looks: hair 6-9 (long, jada with jasmine, bun, ponytail), tops 8-9 (kurti, saree), a bindi and jhumkas.
+  // Codes are 8 digits now; a 6-digit code reads as no bindi, no earrings and draws exactly as before.
+  const AVP = [['Skin', 4], ['Hair', 10], ['Mustache', 4], ['Beard', 3], ['Glasses', 3], ['Shirt', 10], ['Bindi', 3], ['Earrings', 3]];
   const avParse = a => { const d = String(a || '').split('').map(Number); return AVP.map(([, n], i) => Number.isFinite(d[i]) ? d[i] % n : 0); };
-  const avRand = seed => { let x = 2166136261; for (const ch of String(seed)) x = Math.imul(x ^ ch.charCodeAt(0), 16777619) >>> 0; return AVP.map(([, n]) => { x = (Math.imul(x, 1103515245) + 12345) >>> 0; return (x >>> 16) % n; }).join(''); };
+  const avSeed = seed => { let x = 2166136261; for (const ch of String(seed)) x = Math.imul(x ^ ch.charCodeAt(0), 16777619) >>> 0; return () => { x = (Math.imul(x, 1103515245) + 12345) >>> 0; return x >>> 16; }; };
+  const avRand = seed => { const r = avSeed(seed); return [4, 6, 4, 3, 3, 8].map(n => r() % n).join('') + '00'; };   // the old ranges: a default look never changes
+  const avRandF = seed => { const r = avSeed(seed); return [r() % 4, 6 + r() % 4, 0, 0, r() % 3 === 2 ? 1 : 0, r() % 10, 1 + r() % 2, 1 + r() % 2].join(''); };   // a women's look
   const fanOf = h => { h = h === 'NTR' ? 'Jr NTR' : h; return h ? FANS.find(([n, t]) => h === n || h === t) || null : null; };
   // v70: the artist's hero drawings: art/hero-NN.webp (figure) and art/heroh-NN.webp (head). Which hero each one shows
   // is filled in here once Yusuf names them; a hero without one keeps the coloured dot and the plain win card.
@@ -5102,13 +5110,13 @@ const EB = (() => {
     return xs.length ? `<img class="eb-herofig" src="art/hero-${pad2(xs[+m[2] % xs.length])}.webp" alt="${esc(f[0])}" decoding="async" data-drop>` : ''; };
   const fanCol = h => { const f = fanOf(h); return f ? f[2] : '#FFD23F'; };
   const fanTitle = h => { const f = fanOf(h); return f ? f[1] + ' fan' : ''; };
-  const myAv = () => { const v = String(store.get('eb:av', '') || ''); return /^\d{6}$/.test(v) ? v : avRand(myPid); };
+  const myAv = () => { const v = String(store.get('eb:av', '') || ''); return /^\d{6}(\d\d)?$/.test(v) ? v : avRand(myPid); };   // a 6-digit look stays 6 digits until it is changed
   const myHero = () => { const v = store.get('eb:hero', null); if (v !== null) return fanOf(v) ? fanOf(v)[0] : ''; try { const me = meGet(), f = me && fanOf(me.hero); if (f) return f[0]; } catch (e) {} return ''; };
-  const avOK = a => /^\d{6}$/.test(String(a || '')) ? String(a) : '';
+  const avOK = a => /^\d{6}(\d\d)?$/.test(String(a || '')) ? String(a) : '';
   const AVC = {};
   const avHTML = (p, cls = '') => { const code = avOK(p && p.av) || avRand((p && (p.pid + p.name)) || 'x'); return `<span class="ebav ${cls}${p && p.out ? ' out' : ''}" style="--fc:${fanCol(p && p.hero)}">${AVC[code] || (AVC[code] = avatarSVG(code))}${p && p.out ? '<i>💥</i>' : ''}</span>`; };
   function avatarSVG(code) {   // an original cartoon face; hair 0 is the Banisa mascot's curls
-    const [sk, hr, mu, be, gl, sh] = avParse(code), skin = SKIN[sk], shirt = SHIRT[sh], ink = '#1b1410';
+    const [sk, hr, mu, be, gl, sh, bi, ea] = avParse(code), skin = SKIN[sk], shirt = SHIRT[sh], ink = '#1b1410', gold = '#E0A526';
     const curls = (cx, cy, rx, ry, n, r) => Array.from({length: n}, (_, i) => { const a = Math.PI * (1.08 + .84 * i / (n - 1)); return `<circle cx="${(cx + rx * Math.cos(a)).toFixed(1)}" cy="${(cy + ry * Math.sin(a)).toFixed(1)}" r="${r}" fill="${ink}"/>`; }).join('');
     const hair = [
       `${curls(50, 40, 21, 21, 9, 8)}<ellipse cx="50" cy="27" rx="17" ry="9" fill="${ink}"/>`,                                         // curly (the mascot)
@@ -5116,8 +5124,23 @@ const EB = (() => {
       `<path d="M30 42 Q28 22 48 20 Q68 19 70 38 Q60 28 44 30 Q36 31 30 42z" fill="${ink}"/>`,                                          // side part
       `<path d="M29 58 Q24 24 50 20 Q76 24 71 58 L66 58 Q68 34 50 32 Q32 34 34 58z" fill="${ink}"/>`,                                    // long
       `<path d="M30 36 Q31 18 50 17 Q69 18 70 36z" fill="${shirt}"/><path d="M30 36 Q50 31 80 37 Q70 41 50 38 Q38 38 30 40z" fill="${shirt}" style="filter:brightness(.8)"/><circle cx="50" cy="18" r="2.5" fill="${shirt}"/>`, // cap
-      `${curls(50, 40, 21, 21, 9, 8)}<ellipse cx="50" cy="27" rx="17" ry="9" fill="${ink}"/><path d="M29 33 Q50 24 71 33 L71 38 Q50 29 29 38z" fill="#fff"/><path d="M70 34 l8 -3 l-2 7z" fill="#fff"/>` // curly + headband
+      `${curls(50, 40, 21, 21, 9, 8)}<ellipse cx="50" cy="27" rx="17" ry="9" fill="${ink}"/><path d="M29 33 Q50 24 71 33 L71 38 Q50 29 29 38z" fill="#fff"/><path d="M70 34 l8 -3 l-2 7z" fill="#fff"/>`, // curly + headband
+      `<path d="M30 42 Q30 21 50 20 Q70 21 70 42 Q66 29 56 27 Q50 31 44 27 Q34 29 30 42z" fill="${ink}"/>`,                              // long, open (back layer below)
+      `<path data-l="jada" d="M30 41 Q30 21 50 20 Q70 21 70 41 Q65 28 50 27 Q35 28 30 41z" fill="${ink}"/>${[24, 31, 38, 45].map((y, k) => `<circle cx="${(72 + k * 1.5).toFixed(1)}" cy="${y}" r="2.2" fill="#fff" stroke="#e9e2cf" stroke-width=".6"/>`).join('')}`, // jada with jasmine
+      `<path d="M30 40 Q30 21 50 20 Q70 21 70 40 Q63 27 50 27 Q37 27 30 40z" fill="${ink}"/><circle cx="50" cy="16" r="8.5" fill="${ink}"/><path d="M44 18 Q50 21 56 18" stroke="${gold}" stroke-width="1.6" fill="none"/>`, // bun
+      `<path d="M30 41 Q30 21 50 20 Q70 21 70 41 Q64 28 50 27 Q36 28 30 41z" fill="${ink}"/><path d="M69 27 Q84 34 80 62 Q76 50 71 40z" fill="${ink}"/><circle cx="70.5" cy="29" r="2.4" fill="${SHIRT[(sh + 3) % 10]}"/>` // ponytail
     ][hr];
+    // long hair falls behind the face and over the shoulders: drawn before the face
+    const hairBack = hr === 6 ? `<path d="M28 44 Q24 22 50 19 Q76 22 72 44 L76 84 Q66 90 60 78 L40 78 Q34 90 24 84z" fill="${ink}"/>`
+      : hr === 7 ? `<path d="M29 46 Q26 24 50 20 Q74 24 71 46 L69 60 L31 60z" fill="${ink}"/><g data-l="braid" fill="${ink}">${[62, 69, 76, 83, 90].map((y, k) => `<ellipse cx="${(70 + k * .8).toFixed(1)}" cy="${y}" rx="${4.4 - k * .3}" ry="4.2"/>`).join('')}</g><circle cx="73.5" cy="95" r="2.2" fill="${gold}"/>`
+      : hr === 8 ? `<path d="M29 46 Q27 24 50 20 Q73 24 71 46 L69 58 L31 58z" fill="${ink}"/>`
+      : hr === 9 ? `<path d="M29 46 Q27 24 50 20 Q73 24 71 46 L69 58 L31 58z" fill="${ink}"/>` : '';
+    const bindi = ['', `<circle data-l="bindi" cx="50" cy="33.6" r="2" fill="#C1121F"/>`, `<path data-l="bindi" d="M50 30.2 Q52.2 33.4 50 36.4 Q47.8 33.4 50 30.2z" fill="#9D0208"/><circle cx="50" cy="29" r=".9" fill="${gold}"/>`][bi];
+    const ears = ['', `<g data-l="jhumka" fill="${gold}">${[30.5, 69.5].map(x => `<circle cx="${x}" cy="51.5" r="1.6"/><path d="M${x - 3.2} 58 Q${x} 51.5 ${x + 3.2} 58z"/><circle cx="${x}" cy="59.3" r="1.1"/>`).join('')}</g>`,
+      `<g data-l="studs" fill="${gold}"><circle cx="30.5" cy="50.5" r="1.8"/><circle cx="69.5" cy="50.5" r="1.8"/></g>`][ea];
+    // tops: 8 kurti (neckline and a gold border), 9 saree (the pallu over the left shoulder)
+    const top = sh === 8 ? `<path d="M43 72 L50 83 L57 72" stroke="${gold}" stroke-width="2" fill="none"/><path d="M14 96 Q50 92 86 96" stroke="${gold}" stroke-width="2.4" fill="none"/>`
+      : sh === 9 ? `<path d="M30 75 Q44 72 58 76 L78 100 L60 100 L40 80z" fill="#F59E0B"/><path d="M30 75 Q44 72 58 76" stroke="${gold}" stroke-width="1.6" fill="none"/>` : '';
     const must = ['', `<path d="M42 55 Q50 52 58 55" stroke="${ink}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
       `<path d="M39 56 Q50 49 61 56 Q55 55 50 56.5 Q45 55 39 56z" fill="${ink}"/>`,
       `<path d="M36 58 Q38 51 50 52 Q62 51 64 58 Q60 54 50 56 Q40 54 36 58z" fill="${ink}"/>`][mu];
@@ -5126,12 +5149,12 @@ const EB = (() => {
     const glass = ['', `<g fill="none" stroke="${ink}" stroke-width="2"><circle cx="42" cy="44" r="6"/><circle cx="58" cy="44" r="6"/><path d="M48 44h4M36 43l-5-2M64 43l5-2"/></g>`,
       `<g fill="${ink}"><rect x="34.5" y="39.5" width="13" height="9" rx="3"/><rect x="52.5" y="39.5" width="13" height="9" rx="3"/><path d="M47 42h6v2h-6z"/></g><path d="M37 42l4-1" stroke="#fff" stroke-width="1.2" opacity=".7"/>`][gl];
     return `<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-      <path d="M12 100 C14 80 30 71 50 71 C70 71 86 80 88 100z" fill="${shirt}"/><path d="M50 79 l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="${sh === 7 ? ink : 'rgba(0,0,0,.28)'}"/>
+      <path d="M12 100 C14 80 30 71 50 71 C70 71 86 80 88 100z" fill="${shirt}"/>${sh < 8 ? `<path d="M50 79 l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="${sh === 7 ? ink : 'rgba(0,0,0,.28)'}"/>` : top}${hairBack}
       <path d="M43 60h14v14q-7 4-14 0z" fill="${skin}" style="filter:brightness(.9)"/>
       <circle cx="30.5" cy="46" r="4.5" fill="${skin}"/><circle cx="69.5" cy="46" r="4.5" fill="${skin}"/>
       <ellipse cx="50" cy="45" rx="19.5" ry="22" fill="${skin}"/>
       ${beard}
-      <path d="M37 37.5q5-3 9 0M54 37.5q5-3 9 0" stroke="${ink}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <path d="M37 37.5q5-3 9 0M54 37.5q5-3 9 0" stroke="${ink}" stroke-width="2.6" fill="none" stroke-linecap="round"/>${bindi}${ears}
       <ellipse cx="42" cy="44" rx="3.6" ry="4" fill="#fff"/><ellipse cx="58" cy="44" rx="3.6" ry="4" fill="#fff"/><circle cx="42.8" cy="44.6" r="2" fill="${ink}"/><circle cx="58.8" cy="44.6" r="2" fill="${ink}"/>
       <path d="M48 49q2 3 4 0" stroke="${ink}" stroke-width="1.6" fill="none" opacity=".5" stroke-linecap="round"/>
       <path d="M43 59q7 6 14 0" stroke="${ink}" stroke-width="2.2" fill="#fff" stroke-linecap="round"/>
@@ -5163,6 +5186,14 @@ const EB = (() => {
     "Nani": ['Jersey la last innings lo century kotta.', 'Natural ga aadina, gelupu kuda natural.', 'Dasara pandaga! Ee round lo dhoom dhaam naade.', 'Eega ayina vadalanu. Last banisa nene.', 'Anni marchipotha, gelavadam matram marchiponu. Bhale bhale!', 'Middle class abbayi, first class gelupu.', 'Nenu Local! Ee table naa area.', 'Kopam Sanivaaram matrame. Gelupu roju roju.', 'Hi Nanna! Choodu, nee abbayi gelichadu.', 'Gentleman la gelicha. No drama, only result.'],
     "Vijay Deverakonda": ['Arjun Reddy attitude: nene gelusthanu, period.', 'Rowdy rules: rules levu, gelupe rule.', 'Pelli choopulu ki ready kaadu. Gelupu choopulu ki ready.', 'Madam… choodandi, gelichanu.', 'Taxiwaala: meter down, gelupu up.', 'Saala crossbreed! Gelupu pakka.', 'Dear Comrade la fight chesa, gelicha.', 'World Famous Lover kaadu, world famous winner.', 'Family Star: family motham ki party naadi.', 'Kingdom lo raju okkade. Nene.'],
     "Nagarjuna": ['Cycle chain teesa, table antha silent. Shiva gelichadu!', 'King ante title kaadu, result. Last banisa nene.', 'Manmadhudu smile tho vachadu, gelupu tho velladu.', 'Bigg Boss house lo eviction meeku, trophy naaku!', 'Hello Brother: okkadu gelichina, iddaru gelichinattu undi.', 'Manam la moodu tharalu chusina, ee gelupu matram evergreen.', 'Oopiri pilchukondi… game ayipoyindi. King gelichadu.', 'Soggade style lo cheppali ante: gelupu naade, flops meeve.', 'Naa Saami Ranga! Ee table ki owner nene.', 'Mass ki mass, class ki class. Last lo nilichedi King.'],
+    "Rashmika": ['National Crush gelichindi. Mee hearts tho paatu cards kuda naave!', 'Srivalli smile ki Pushpa padipoyadu. Meeru flops ki padipoyaru.', 'Geetha Govindam la, madam gelichindi. Sorry cheppandi!', 'Chalo! Ee table lo last banisa nene.', 'Crush aa? Kaadu, champion. Last banisa nene!', 'Dear Comrade, ee game naadi. Fight chesi gelicha.', 'Afreen la letter rasa: "Dear table, nenu gelicha."', 'Pan-India range: Hyderabad nunchi Dallas daaka naa gelupe.', 'Geetanjali gelichindi. Animal range lo aadina!', 'Expression queen eh kaadu, winning queen kuda nene.'],
+    "Nayanthara": ['Lady Superstar entry, lady superstar exit. Table naadi.', 'Hero avasaram ledu. Ee game ni nene carry chesa.', 'Jawan lo Narmada la, calm ga undi gelicha.', 'Sye Raa yudham lo Siddhamma, ee table lo nene raani.', 'Simha ki kuda naa permission kavali. Last banisa nene!', 'Hero entry kosam wait chese rojulu poyayi. Gelupu naadi.', 'Collector la order isthunna: flops anni meeke.', 'Superstar title ki "Lady" add chesindi naa gelupe.', 'Coco la calm ga aadina, cards matram full mass.', 'Twenty years industry. Ee table lo kuda number one.'],
+    "Anushka": ['Devasena ni tease chesthe deck ne narikesta. Last banisa nene!', 'Jejamma ni evaru odinchaleru. Arundhati gelichindi!', 'Moodu baanaalu okesari, moodu flops meeke. Devasena gelupu.', 'Bhaagamathie bangala lo dhairyam chupincha. Ee table naadi.', 'Rudhramadevi la rajyam elesa. Ee table ki raani nene.', 'Sweety ane per sweet, gelupu matram spicy.', 'Size Zero kaadu, score full. Last banisa nene.', 'Vedam la nijam cheptha: ee game naadi.', 'Mahishmathi aina, Banisa table aina, raani nene.', 'Kunthala yuvarani entry. Flops anni bow chesayi.'],
+    "Samantha": ['Ye maaya chesave? Last banisa nene ayyanu!', 'Eega lo Bindu la, chinna help tho pedda gelupu.', 'Rangasthalam lo Ramalakshmi, ee table lo nene raani.', 'Oh! Baby, chusava? Ee age lo kuda gelupu naade!', 'Jessie ki kuda dakkani gelupu, naaku dakkindi.', 'Majili lo wait chesa, ee game lo gelicha.', 'Yashoda la planning. Flops anni mee vaipu.', 'Sam ane per short, gelupu matram long run.', 'Raji la mission complete. Table clear!', 'Kushi kushi ga gelicha. Meeku matram flops.'],
+    "Sai Pallavi": ['Bhanumathi okkate piece. Last banisa kuda okkate piece!', 'Hybrid pilla gelichindi. Banswada nunchi Dallas daaka!', 'Fidaa avvakandi, flops ki ready avvandi. Game naadi.', 'Makeup ledu, drama ledu, gelupe undi.', 'Love Story lo Mounika, ee table lo topper nene.', 'Vennela la dhairyam ga nilicha. Last banisa nene.', 'Maitreyi la poorvajanma lo kuda nene gelicha.', 'Dance step okati, gelupu okati. Rendu perfect.', 'Natural ga aadina, natural ga gelicha.', 'Malar teacher class chepthunna: ila gelavali!'],
+    "Keerthy Suresh": ['Mahanati gelichindi. Savitri garu kuda clap kodataru!', 'Nenu Sailaja kaadu, nenu champion ippudu.', 'Vennela la Dasara ki gelupu tecchina.', 'National award oka sari, ee gelupu inkoka sari.', 'Good Luck Sakhi? Luck kaadu, skill tho gelicha.', 'Miss India title kaadu, Miss Banisa title naadi.', 'Kalaavathi ki kalisochindi. Table clean!', 'Mahanati expressions tho flops ni bayapetta.', 'Silent ga vachi, sign chesi vellipotha. Gelupu naadi.', 'Classic heroine, mass gelupu.'],
+    "Sreeleela": ['Dhamaka! Last banisa nene, meeranthaa out!', 'Vijji papa strong ayyindi. Table ni gelichindi!', 'Dance floor lo okay, ee table lo kuda fire.', 'Ammu gelichindi. Guntur Kaaram kanna spicy gelupu.', 'Pelli SandaD kaadu, gelupu sandadi.', 'Doctor chaduvutu kuda gelustha. Multi-tasking!', 'Step okati, card okati, gelupu full.', 'Kesari training ichadu, nenu gelicha.', 'Young energy, old records anni break.', 'Dhamaka ante sound kaadu, result!'],
+    "Vijayashanti": ['Lady Amitabh gelichindi. Table ki salute kottandi!', 'Karthavyam lo IPS, ee table lo nene law.', 'Osey Ramulamma ante ento ippudu telisindi kada!', 'Hero kosam wait cheyyanu. Nene hero, nene winner.', 'Vyjayanthi IPS arrest chesindi: flops anni lock-up lo.', 'Eighties lo kuda nene, ippudu kuda nene.', 'Fight scene naade, final card kuda naade.', 'Lady Amitabh ki body double avasaram ledu.', 'Pratighatana! Flops ki counter attack.', 'Mee generation ki cheptha: idi asalaina mass.'],
     "": ['Last banisa standing! Industry hit!', 'Blockbuster! Collections real, poster kuda real.', '100 days centre lo maa banner eh.', 'Silver jubilee confirmed. Flops anni OTT ki.', 'First day first show, last banisa nene.', 'Housefull board meeda naa peru.', 'Whistles please! Climax lo nene unna.', 'Interval twist kaadu, climax twist: nene winner.', 'Re-release ki ready. Ee gelupu ki repeat audience undi.', 'Box office closed. Ee table ki hero nene.']
   };
 
@@ -5180,6 +5211,14 @@ const EB = (() => {
     "Nani": ['Jersey lo laga, comeback story ippude start.', 'Natural ga out ayya. Drama ledu.', 'Bhale bhale… ee flop ni kuda marchipotha.', 'Eega la chinnaga ayipoya. Revenge next game.', 'Andariki Dasara pandaga, naaku flop.', 'Middle class abbayi ki budget cut.', 'Nenu Local, kani ee deck foreign.', 'Ivvala Sanivaaram kaadu kada, anduke kopam raaledu.', 'Hi Nanna… nee abbayi out.', 'Gentleman la accept chestunna. GG.'],
     "Vijay Deverakonda": ['Arjun Reddy mode: banisa poyindi, attitude undi.', 'Rowdy ki kuda rules unnayi. Break chesa, flop ayya.', 'Madam… idi naa fault kaadu.', 'Pelli choopulu lo laga, first impression flop.', 'Taxiwaala breakdown. Mechanic ni pilavandi.', 'Saala crossbreed… flop breed ayyindi.', 'Dear Comrade, ee loss tho kuda fight chestha.', 'World Famous Lover ki world famous flop.', 'Family Star ki family motham navvuthondi.', 'Kingdom poyindi. Raju out.'],
     "Nagarjuna": ['Cycle chain tegipoyindi. Next game lo kotha chain tho vastha.', 'King ki kuda okkosari check-mate.', 'Manmadhudu ki ee deck tho love failure.', 'Bigg Boss nannu evict chesadu. Wild card entry tho malli vastha!', 'Hello Brother… nenu out, naa twin next game aaduthadu.', 'The Ghost la vachina, ghost la poyina.', 'Soggade ki kuda okka roju bad hair day untadi.', 'Bangarraju part 2 kosam wait cheyyandi. Akkada gelupu.', 'Mass entry ichanu, class exit ayyindi.', 'Naa Saami Ranga… ee flop ento!'],
+    "Rashmika": ['Crush ki kuda heartbreak untadi. Ee deck naa heart break chesindi.', 'Srivalli ki kuda Pushpa leni roju untadi. Flop!', 'Madam ki sorry cheppala? Ee sari nene cheptunna. Sorry, out!', 'Chalo… intiki. Ee round naadi kaadu.', 'Dear Comrade, ee deck tho fight odipoya.', 'National Crush, local flop. Repu chuddam.', 'Smile intact, banisa crash. Next game lo comeback.', 'Ee flop ki kuda expressions ichi cheptha. Saripotunda?', 'Pan-India range, kani ee table lo zero.', 'Crush list nunchi flop list loki. Temporary maatrame!'],
+    "Nayanthara": ['Superstar ki kuda okkosari silence. Next game lo vastha.', 'Lady Superstar ki ee roju rest day.', 'Hero leni film chesa, kani luck leni game odipoya.', 'Collector order kuda ee deck vinaledu. Flop!', 'Lady Superstar ki ee deck script nachaledu.', 'Coco plan perfect, deck matram twist ichindi.', 'Narmada ki kuda okka bad day. Repu malli.', 'Range lo emi maaraledu, luck matram maarindi.', 'Title untadi, ee round matram poyindi.', 'Lady Superstar out. Mee celebrations short time maatrame.'],
+    "Anushka": ['Devasena ki kuda chains vesaru. Next game lo vidipinchukunta.', 'Arundhati ki kuda okka bad night untadi. Flop!', 'Moodu baanaalu vesa, moodu miss ayyayi.', 'Bhaagamathie bangala lo deyyam naa cards tesukundi.', 'Rudhramadevi ki kuda yudham lo okka retreat untadi.', 'Sweety ki ee roju bitter result.', 'Size Zero diet laga, naa luck kuda zero ayyindi.', 'Kunthala rajyam lo ee roju varsham. Repu sunshine.', 'Raani out ayyindi. Rajyam matram naade.', 'Jejamma ki kuda rest kavali. Malli vastha.'],
+    "Samantha": ['Ye maaya chesave? Naa banisa maayam ayyindi!', 'Eega ki kuda okkosari swatter tagilindi.', 'Ramalakshmi ki ee roju village lo current ledu.', 'Oh! Baby… ee deck naa patience ni test chesindi.', 'Jessie la confuse ayya. Flop!', 'Majili lo inka okka stop. Next game.', 'Yashoda plan leak ayyindi. Out!', 'Sam ki short break. Malli full form.', 'Raji mission fail. Repu reload.', 'Kushi poyindi, flop vachindi. Temporary eh.'],
+    "Sai Pallavi": ['Okkate piece, kani ee deck rendu pieces chesindi.', 'Bhanumathi ki kuda okkosari tension. Next game lo chupistha.', 'Fidaa aipoya… naa flop ki.', 'Love Story lo twist, ee game lo flop.', 'Natural ga aadina, natural ga out. Saripoyindi.', 'Vennela ki ee roju amavasya.', 'Hybrid pilla ki kuda okka bad hybrid day.', 'Dance step miss ayyindi. Flop!', 'Maitreyi poorvajanma luck ivvala raledu.', 'Malar teacher ki kuda exam lo fail. Repu rewrite.'],
+    "Keerthy Suresh": ['Mahanati ki kuda okka flop film untadi. Idi ade.', 'Sailaja ki ee roju sad mode.', 'Vennela ki Dasara lo kuda cheekati.', 'Good Luck Sakhi… luck matram raledu.', 'Miss India kaadu, Miss Turn ayyindi.', 'Award winner ki kuda okkosari nomination maatrame.', 'Kalaavathi ki ee roju kalisiraaledu.', 'Expressions perfect, result flop.', 'Savitri garu, mee blessings next game ki kavali.', 'Classic ga out ayya. Style tho.'],
+    "Sreeleela": ['Dhamaka anukunna, tussu ayyindi.', 'Vijji papa ki inka training kavali.', 'Dance step slip ayyindi, banisa kuda.', 'Ammu ki ee roju kaaram ekkuvaindi.', 'Pelli SandaD lo noise, naa game lo silence.', 'Exam ki chadivina, ee deck syllabus lo ledu.', 'Young energy undi, luck matram ledu.', 'Kesari training full avvaledu. Next game.', 'Fast step vesa, deck inka fast.', 'Dhamaka postpone ayyindi. Repu blast.'],
+    "Vijayashanti": ['Lady Amitabh ki kuda okka bad shot.', 'IPS officer ni kuda deck arrest chesindi.', 'Osey Ramulamma… ee sari odipoyindi.', 'Fight scene lo rope tegindi. Flop!', 'Vyjayanthi ki ee case unsolved.', 'Eighties luck ivvala office ki raledu.', 'Counter attack ki inka time undi. Wait cheyyandi.', 'Lady Amitabh retire kaadu, re-release vastundi.', 'Body double unte bagundedi ee round lo.', 'Karthavyam complete kaaledu. Next game lo.'],
     "": ['Flop talk aa?! Re-release lo chuskundam…', 'Ayyo! Theatre lo whistles aagipoyayi.', 'Hero flop kaadu, naa luck flop.', 'Matinee ki ne shows cancel.', 'Review: 1/5. Banisa padipoyindi.', 'OTT ki direct ga vellipoya.', 'Interval varaku hit, interval tarvata flop.', 'Producer ki sorry cheppali ippudu.', 'Climax ki mundu ne credits paddayi.', 'Theatre khali. Popcorn matram baagundi.']
   };
 
@@ -6287,7 +6326,7 @@ const EB = (() => {
     const av = myAv(), h = myHero(), me = {pid: myPid, name: myName(), av, hero: h};
     return `<section class="eb-box eb-you"><div class="eb-yrow">${avHTML(me, 'eb-avbig')}<div class="eb-youc">
       <label class="eb-lab">Your name<input id="ebname" maxlength="16" value="${esc(myName())}" autocomplete="nickname"></label>
-      <div class="eb-parts">${AVP.map(([n], i) => `<button class="eb-chip" data-ebpart="${i}">${n} ›</button>`).join('')}<button class="eb-chip" data-ebpart="r" aria-label="Random look">🎲</button></div></div></div>
+      <div class="eb-parts">${AVP.map(([n], i) => `<button class="eb-chip" data-ebpart="${i}">${n} ›</button>`).join('')}<button class="eb-chip" data-ebpart="r" aria-label="Random look">🎲</button><button class="eb-chip" data-ebher aria-label="Random women's look">💃 Her look</button></div></div></div>
       <p class="eb-fanlab">Fan of</p><div class="eb-fans">${FANS.map(([n, t, c]) => `<button class="eb-chip${h === n ? ' on' : ''}" style="--fc:${c}" data-ebfan="${esc(n)}" aria-pressed="${h === n}">${heroHead(n) || '<span class="dot"></span>'}${esc(t)}</button>`).join('')}</div></section>`;
   }
   function passSetup() {
@@ -6671,6 +6710,7 @@ const EB = (() => {
     if (d.ebhelp != null) { G0.help = 1; return paint(); }
     if (d.ebbg != null) { const n = (bgNow() + 1) % BGS.length; if (G && G.s && G.s.g0 != null) { bgMine.g0 = G.s.g0; bgMine.n = n; store.set('eb:bglast', n); } else if (G) G.bgLocal = n; else G0.bg = n; el.dataset.bg = BGS[n][0]; au('pop'); return toast(BGS[n][1]); }
     if (d.ebsnd != null) { sfxOn = !sfxOn; store.set('sfx', sfxOn); const sb = document.getElementById('sfxb'); if (sb) sb.setAttribute('aria-pressed', sfxOn); b.textContent = sfxOn ? '🔊' : '🔇'; b.setAttribute('aria-pressed', sfxOn); if (sfxOn) au('whistles'); return toast(sfxOn ? 'Sounds on: whistles ready 😗' : 'Muted'); }
+    if (d.ebher != null) { store.set('eb:av', avRandF(Math.random())); au('flip'); const bx = el.querySelector('.eb-avbig'); if (bx) bx.outerHTML = avHTML({pid: myPid, av: myAv(), hero: myHero()}, 'eb-avbig'); return; }
     if (d.ebpart) { const c = avParse(myAv()); if (d.ebpart === 'r') { store.set('eb:av', avRand(Math.random())); au('flip'); } else { const i = +d.ebpart; c[i] = (c[i] + 1) % AVP[i][1]; store.set('eb:av', c.join('')); au('tick'); } const bx = el.querySelector('.eb-avbig'); if (bx) bx.outerHTML = avHTML({pid: myPid, av: myAv(), hero: myHero()}, 'eb-avbig'); return; }
     if (d.ebfan) { const was = myHero(), n = was === d.ebfan ? '' : d.ebfan; store.set('eb:hero', n); el.querySelectorAll('[data-ebfan]').forEach(x => { const on = x.dataset.ebfan === n; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); const bx = el.querySelector('.eb-avbig'); if (bx) bx.style.setProperty('--fc', fanCol(n)); if (n) au('whistles'); return toast(n ? `${fanTitle(n)} 🔥` : 'No fan club. Neutral and brave.'); }
     if (d.ebhelpclose != null) { G0.help = 0; return paint(); }
@@ -6681,7 +6721,7 @@ const EB = (() => {
     if (d.ebx != null) { if (G && G.s && G.s.ph === 'play' && !(onClick.x > Date.now())) { onClick.x = Date.now() + 2500; return toast(G.mode === 'online' ? 'Tap ✕ again to leave the room' : 'Tap ✕ again to close. Your game is saved.', 2400); } return leave(); }
     if (d.ebmenu != null) { if (G && G.net) G.net.close(); clearInterval(tm); G = null; return paint(); }
     if (d.ebbots) { store.set('eb:bots', Math.max(1, Math.min(MAXP - 1, store.get('eb:bots', 2) + +d.ebbots))); return paint(); }
-    if (d.ebplay != null) { const n = store.get('eb:bots', 2), pool = [...BOTS].sort(() => Math.random() - .5).slice(0, n); return startLocal('bots', [meSeat(), ...pool.map(([t, h], i) => ({pid: 'bot' + i, name: t + ' Banisa', hero: h, av: avRand(t), bot: 1}))]); }
+    if (d.ebplay != null) { const n = store.get('eb:bots', 2), pool = [...BOTS].sort(() => Math.random() - .5).slice(0, n); return startLocal('bots', [meSeat(), ...pool.map(([t, h], i) => ({pid: 'bot' + i, name: t + ' Banisa', hero: h, av: HEROINES.has(h) ? avRandF(t) : avRand(t), bot: 1}))]); }
     if (d.ebresume != null) { const last = store.get('eb:last', null); if (!last) return; G = {mode: last.mode, host: true, me: myPid, s: last.s, sel: [], seenFx: last.s.fx.n, shown: null, peekSeen: 0, botAt: 0}; loop(); return paint(); }
     if (d.ebpass != null) { let ns = []; try { if (joined()) ns = (D.gangPack.members || []).slice(0, 4).map(m => m.nick).filter(Boolean); } catch (er) {} if (ns.length < 2) ns = [myName(), 'Friend 2', 'Friend 3']; G = {mode: 'pass', setup: 1, names: ns.slice(0, 4)}; return paint(); }
     if (d.ebadd != null) { G.names.push('Friend ' + (G.names.length + 1)); return paint(); }
@@ -6692,7 +6732,7 @@ const EB = (() => {
     if (d.ebcopyweb != null) { const u = WEB + '#banisa'; try { navigator.clipboard.writeText(u).then(() => toast('GOLA web link copied. Paste it in the gang chat!'), () => toast(u, 5000)); } catch (er) { toast(u, 5000); } return; }
     if (d.ebcopy != null) { try { navigator.clipboard.writeText(roomLink(G.code)).then(() => toast('Room link copied. Paste it in the gang chat!'), () => toast(roomLink(G.code), 5000)); } catch (er) { toast(roomLink(G.code), 5000); } return; }
     if (d.ebrehost != null) { const hs = store.get('eb:host', null); if (!hs) return; online(hs.code, true).then(() => { if (G && G.host && !G.netFail) { G.seats = hs.seats; G.s = hs.s; G.seenFx = hs.s.fx.n; G.s.tt = Date.now(); publish(); paint(); } }); return; }
-    if (d.ebaddbot != null && G && G.host && G.seats.length < MAXP) { const used = new Set(G.seats.map(x => x.name)); const pick = BOTS.find(([t]) => !used.has(t + ' Banisa')) || BOTS[0]; G.seats.push({pid: 'bot' + G.seats.length + Math.random().toString(36).slice(2, 5), name: pick[0] + ' Banisa', hero: pick[1], av: avRand(pick[0]), bot: 1}); publish(); return paint(); }
+    if (d.ebaddbot != null && G && G.host && G.seats.length < MAXP) { const used = new Set(G.seats.map(x => x.name)); const pick = BOTS.find(([t]) => !used.has(t + ' Banisa')) || BOTS[0]; G.seats.push({pid: 'bot' + G.seats.length + Math.random().toString(36).slice(2, 5), name: pick[0] + ' Banisa', hero: pick[1], av: HEROINES.has(pick[1]) ? avRandF(pick[0]) : avRand(pick[0]), bot: 1}); publish(); return paint(); }
     if (d.ebstart != null && G && G.host && G.seats.length >= 2) { G.s = tableFor(newGame(G.seats, (Math.random() * 4294967296) >>> 0, true, G.dk || myDeck())); G.s.wr = store.get('eb:wr', {}); G.seenFx = 0; G.botAt = Date.now() + 2800; syncSeen(); commit(); store.set('eb:host', {code: G.code, s: G.s, seats: G.seats, at: Date.now()}); return; }
     if (d.ebagain != null && G && G.host) { const ps = G.s.P.map(p => ({pid: p.pid, name: p.name, hero: p.hero, av: p.av, bot: p.bot})); const coachWas = G.coach; const wr = G.s.wr; G.s = tableFor(newGame(ps, (Math.random() * 4294967296) >>> 0, G.mode === 'online', G.s.dk)); G.s.wr = wr || store.get('eb:wr', {}); G.seenFx = 0; G.shown = null; G.coach = coachWas; G.bgLocal = null; G.botAt = Date.now() + 2800; if (G.mode === 'online') syncSeen(); return commit(); }
     if (d.ebdeck) { if (!DECKS[d.ebdeck]) return; store.set('eb:deck', d.ebdeck); if (G && G.mode === 'online' && G.host && !G.s) { G.dk = d.ebdeck; publish(); } au('tick'); return paint(); }
@@ -6737,7 +6777,7 @@ const EB = (() => {
     if (d.ebplace) { const v = d.ebplace === 'slider' ? +(el.querySelector('#ebpos') || {}).value || 0 : +d.ebplace; G.pos = 0; return act({t: 'place', pos: v}); }
   }
   document.addEventListener('input', e => { if (e.target && e.target.id === 'ebpos' && G && G.s) { G.pos = +e.target.value; const l = el && el.querySelector('#ebposl'); if (l) l.textContent = posLabel(G.pos, G.s.deck.length); } });
-  return {open, join: code => { open(); return online(code, false); }, icon: k => k === 'bomb' ? FLAT.B : ICON(k), _t: {heroPics: m => Object.assign(HERO_PICS, m), newGame, apply, tick, bot, C, DECKS, deckCount, can, cue, g: () => G, paint: () => paint(), art: () => D && D.art ? D.art.available : null, FUN, au, POWER, FANS, WINS, FLOPS, winPick, winLine}};
+  return {open, join: code => { open(); return online(code, false); }, icon: k => k === 'bomb' ? FLAT.B : ICON(k), _t: {heroPics: m => Object.assign(HERO_PICS, m), avRand, avRandF, avatarSVG, BOTS, newGame, apply, tick, bot, C, DECKS, deckCount, can, cue, g: () => G, paint: () => paint(), art: () => D && D.art ? D.art.available : null, FUN, au, POWER, FANS, WINS, FLOPS, winPick, winLine}};
 })();
 window.__eb = EB._t;
 
