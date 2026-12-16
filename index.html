@@ -140,6 +140,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .d.skp>span:not(.lbl){display:inline-block;transform:translateX(-4px)}
 .d .stk.ph{display:block;width:9px;height:9px;right:5px;top:5px;background:var(--acc);box-shadow:0 0 0 1.5px #111;transform:rotate(45deg);border-radius:2px}
 .card-big{margin:10px 0 6px}.card-big img{display:block;width:100%;max-width:420px;margin:0 auto;border-radius:16px;background:#fff;box-shadow:0 0 0 2.5px #111,4px 4px 0 2.5px #111}
+.big.sr,.sr{position:absolute;width:1px;height:1px;margin:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .card-big.ph span{display:grid;place-items:center;width:150px;height:150px;margin:0 auto;border-radius:50%;border:2.5px dashed currentColor;font:400 18px/1.05 GolaMark,"Bebas Neue",sans-serif;letter-spacing:.06em;text-align:center;opacity:.5;transform:rotate(-6deg)}
 .stk-big{margin:8px 0 4px;display:grid;place-items:center}.stk-big img{width:min(62vw,220px);height:auto;border-radius:18px;background:#fff;box-shadow:0 0 0 2px #111;transform:rotate(-2deg)}
 .stk-big.ph span{display:grid;place-items:center;width:132px;height:132px;border-radius:50%;border:2.5px dashed currentColor;font:400 17px/1.05 GolaMark,"Bebas Neue",sans-serif;letter-spacing:.06em;text-align:center;opacity:.55;transform:rotate(-6deg)}
@@ -2162,9 +2163,9 @@ function dateSheet(iso) {
     } else if (e.callout) {
       const txt = `${e.callout.caption.teLatn}\n— ${e.label.en}, ${nice(iso)} · GOLA 2027`;
       if (String(e.callout.artKey || '').startsWith('card-')) {
-        const k = e.callout.artKey, has = artOK(k);
-        body += refsHTML(e.callout) + (has ? `<figure class="card-big"><img src="${esc(D.art.base + k + D.art.ext)}" alt="${esc(e.callout.art)}" loading="lazy" decoding="async"></figure>` : `<figure class="card-big ph" aria-hidden="true"><span>CARD DROPPING SOON</span></figure>`)
-          + `<p class="big">${esc(e.callout.caption.teLatn)}</p>` + reactHTML(iso) + (artOK('cardc-' + iso) ? `<div class="tools" style="margin-top:8px"><button class="btn dark" data-cardshare="${iso}">📤 Share this card</button></div>` : '') + shareBar(txt, {iso, cap: e.callout.caption.teLatn, gloss: '', label: e.label.en});
+        const lk = 'cardl-' + iso, ltr = artOK(lk), k = ltr ? lk : e.callout.artKey, has = artOK(k);  // cardl: the artist lettered the caption into the drawing
+        body += refsHTML(e.callout) + (has ? `<figure class="card-big"><img src="${esc(D.art.base + k + D.art.ext)}" alt="${esc(ltr ? e.callout.art + ': ' + e.callout.caption.teLatn : e.callout.art)}" loading="lazy" decoding="async"></figure>` : `<figure class="card-big ph" aria-hidden="true"><span>CARD DROPPING SOON</span></figure>`)
+          + `<p class="big${ltr ? ' sr' : ''}">${esc(e.callout.caption.teLatn)}</p>` + reactHTML(iso) + (artOK('cardc-' + iso) ? `<div class="tools" style="margin-top:8px"><button class="btn dark" data-cardshare="${iso}">📤 Share this card</button></div>` : '') + shareBar(txt, {iso, cap: e.callout.caption.teLatn, gloss: '', label: e.label.en});
         body += '</div>'; continue;
       }
       const sk = stickerFor(iso) === e.callout.artKey ? e.callout.artKey : null;
@@ -4967,7 +4968,7 @@ const EB = (() => {
   const fanOf = h => { h = h === 'NTR' ? 'Jr NTR' : h; return h ? FANS.find(([n, t]) => h === n || h === t) || null : null; };
   // v70: the artist's hero drawings: art/hero-NN.webp (figure) and art/heroh-NN.webp (head). Which hero each one shows
   // is filled in here once Yusuf names them; a hero without one keeps the coloured dot and the plain win card.
-  const HERO_PICS = {'Chiranjeevi': [1, 11], 'Mahesh Babu': [2], 'Ram Charan': [3], 'Jr NTR': [4], 'Ravi Teja': [5, 9], 'Pawan Kalyan': [6], 'Nagarjuna': [7], 'Prabhas': [8, 10], 'Allu Arjun': [12]};   // named by Yusuf, Dec 16
+  const HERO_PICS = {'Chiranjeevi': [1, 11], 'Mahesh Babu': [2, 14], 'Ram Charan': [3, 15], 'Jr NTR': [4], 'Ravi Teja': [5, 9], 'Pawan Kalyan': [6, 13], 'Nagarjuna': [7], 'Prabhas': [8, 10], 'Allu Arjun': [12], 'Nani': [16], 'Balakrishna': [17], 'Vijay Deverakonda': [18]};   // named by Yusuf, Dec 16 (13-18 added the same day)
   const heroPics = n => (HERO_PICS[n] || []).filter(i => artOK('hero-' + pad2(i)));
   const heroHead = n => { const xs = heroPics(n); return xs.length && artOK('heroh-' + pad2(xs[0])) ? `<img class="eb-hh" src="art/heroh-${pad2(xs[0])}.webp" alt="" decoding="async" data-drop>` : ''; };
   // the winner's hero, the same drawing on every phone: the shared win line (s.wl = fan:index) picks it
